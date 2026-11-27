@@ -48,11 +48,11 @@ The `z/OSMF Authentication Provider` is the alternative provider which allows th
 Use the following properties of the API Gateway to enable the `z/OSMF Authentication Provider`:
 ```yaml
 components.gateway.apiml.security.auth.provider: zosmf
-components.gateway.apiml.security.auth.zosmfServiceId: ibmzosmf  # Default z/OSMF service ID
+components.gateway.apiml.security.auth.zosmf.serviceId: ibmzosmf  # Default z/OSMF service ID
 ```
 
-**`components.gateway.apiml.security.auth.zosmfServiceId`**  
- Change only if you customized the z/OSMF service ID in your static API definition. The value must match the `serviceId` of the z/OSMF static definition that Zowe generates during configuration.  
+**`components.gateway.apiml.security.auth.zosmf.serviceId`**  
+ Change only if you customized the z/OSMF service ID in your static API definition. The value must match the `serviceId` of the z/OSMF static definition that Zowe generates during configuration. The z/OSMF APPLID is taken from the global zOSMF.applId and is not set by this property. 
  **Default:** `ibmzosmf`.
 
  ### Handling multiple z/OSMF instances
@@ -66,7 +66,14 @@ Use this option if your z/OSMF instances are identical and you want the API Gate
 
   **Example:**
   ```
-  components.gateway.apiml.security.auth.zosmfServiceId: ibmzosmf
+  components:
+    gateway:
+      apiml:
+        security:
+          auth:
+            zosmf:
+              serviceId: ibmzosmf
+
   ```
 
 - **Distinct instances (different LPARs with different configs):** 
@@ -75,7 +82,13 @@ Use this option if your z/OSMF instances are identical and you want the API Gate
   
   **Example:**
   ```
-  components.gateway.apiml.security.auth.zosmfServiceId: ibmzosmf-lpar2
+  components:
+    gateway:
+      apiml:
+        security:
+          auth:
+            zosmf:
+              serviceId: ibmzosmf-lpar2
   ```
 
 ## Validating authentication

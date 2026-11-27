@@ -13,7 +13,7 @@ As a system administrator, you can customize the API Catalog UI to have a simila
 It is possible to customize the logotype and selected style options directly in `zowe.yaml`.
 
 1. Open the file `zowe.yaml`.
-2. Configure the following properties by setting them under `configs.apiml.catalog.customStyles`:
+2. Configure the following properties by setting them under `components.api-catalog.apiml.catalog.customStyle`:
 
    - **logo**  
    Specifies the location of the logo that will replace the default Zowe logo in the API Catalog header. The supported image formats are: `svg`, `png` and `jpg/jpeg`.
@@ -36,15 +36,16 @@ It is possible to customize the logotype and selected style options directly in 
      **Example:**
 
        ```yaml
-         configs:
-            apiml:
-               catalog:
-                   customStyles:
+         components:
+            api-catalog:
+               apiml:
+                 catalog:
+                   customStyle:
                        logo: /path/to/logo.png
-                       titlesColor: #F7190E
+                       titlesColor: red
                        fontFamily: Roboto
                        headerColor: grey
-                       backgroundColor: #FFFFFF
+                       backgroundColor: white
                        textColor: blue
                        docLink: Custom Documentation|https://somedoc.com
        ```

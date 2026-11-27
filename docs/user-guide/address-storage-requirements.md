@@ -55,11 +55,11 @@ If limits need to be set, it is recommended to verify your environment with the 
 #### Setting a direct memory buffer limit
 
 To set a direct memory buffer limit, set the following property:
-  `zowe.environments.JAVA_OPTS`: `-XX:MaxDirectMemorySize=<value><k|K|m|M|g|G>`
+  `components.gateway.jvm.<option>`
 
-* **`<value><k|K|m|M|g|G>`**  
+<* **`<value><k|K|m|M|g|G>`**  <!-- I expect this should be removed. What do I replace it with? -->
 Specifies the limit size and unit.  
-**Example:** `64M` is a 64 Megabyte limit.
+**Example:** `64M` is a 64 Megabyte limit.>
 
 #### Establishing a fixed thread pool
 

@@ -238,7 +238,7 @@ Specifies a list of trusted hostnames and domain patterns, exact IPv4/IPv6 addre
   :::
 
 - **zowe.externalPort**  
- Specifies the port that is to be exposed to external Zowe users. By default, this value is set based on Zowe APIML Gateway port.
+ Specifies the port that is to be exposed to external Zowe users. By default, this value is set based on Zowe API ML Gateway port.
  In Sysplex deployment, this is the DVIPA port defined in Sysplex Distributor. For more information, see [Configure Sysplex Distributor](../user-guide/configure-sysplex.md#configuring-sysplex-distributor). 
  In Kubernetes deployment, this value is the Gateway Service port to be exposed externally.
 
@@ -580,7 +580,7 @@ The high-level configuration `zOSMF` supports the following definitions:
  Specifies the port of your z/OSMF instance.
 
 - **zOSMF.applId**  
- Specifies the application ID of your z/OSMF instance.
+ Specifies the application ID of your z/OSMF instance. The API Gateway uses this value for the startup-mapped z/OSMF APPLID.
 
 ### YAML configurations - components
 
@@ -661,8 +661,8 @@ Specifies the active Spring profiles for the Gateway component. Set to `"debug-c
 - **apiml.health.protected**  
   Specifies if the health check, information, and version endpoints are accessible with or without authentication. This property governs the following endpoints: `/application/health`, `/application/info`, `/application/version`, `/gateway/version`, and `/gateway/api/v1/version`. The default value is `true`.
 
-- **apiml.gateway.timeoutMillis**  
- Specifies the timeout for the connection to the services in milliseconds.
+- **components.gateway.apiml.connection.timeout**
+  Specifies the global timeout in milliseconds for connections from the Gateway to services. To set a timeout for a single service, use the service's `apiml.connectTimeout` metadata instead.
 
 - **apiml.gateway.servicesToDisableRetry**  
  Specifies a comma-separated list of service IDs for which automatic retries are disabled. Disabling retry for services where retries are not required helps prevent potential memory issues when handling requests with large payloads to the service. This parameter applies to Zowe version 3.3.0 and later versions. 
@@ -694,7 +694,7 @@ If Zowe and z/OSMF run on different LPARs with separate, unshared security data 
 2. Remove `jwtAutoconfiguration`: Do not configure this property (for example, `ltpa` or `jwt`) when using the `saf` provider. Those token settings are exclusive to the `zosmf` provider and are ignored when Zowe bypasses z/OSMF.
 :::
 - **apiml.security.auth.zosmf.serviceId**  
- Allows customization of the service id in case `zosmf` is specified as an authentication provider. The default value is `ibmzosmf`
+ Allows customization of the service id in case `zosmf` is specified as an authentication provider. The default value is `ibmzosmf`. The z/OSMF APPLID that Zowe maps at startup comes from the global `zOSMF.applId`, not from this property.
 
 - **apiml.security.auth.zosmf.jwtAutoconfiguration**  
  Customizes the behavior of the Gateway with respect to how JWTs are produced. Valid options are `jwt` and `ltpa`.  `jwt` is the default option. `ltpa` allows API ML to produce JWTs instead of the z/OSMF service. `jwt` is the default and recommended option.
@@ -716,7 +716,10 @@ If Zowe and z/OSMF run on different LPARs with separate, unshared security data 
   Specifies if Personal Access Tokens are enabled. The default value is `false`.  
 
 - **apiml.security.forwardHeader.trustedProxies**  
-  Specifies the IP address regular expression pattern used to identify trusted proxies from which `X-Forwarded-*` headers are accepted and forwarded. API ML gateways (including cloud gateways) in [Multitenancy Configuration](/user-guide/api-mediation/api-mediation-multi-tenancy) are trusted by default. For example: to trust all proxies from range 10.10.10.0-10.10.10.255, use `10\.10\.10\..*`. This parameter applies to Zowe version 3.3.0 and later versions.
+  Specifies the IP address regular expression pattern used to identify trusted proxies from which `X-Forwarded-*` headers are accepted and forwarded. API ML gateways (including cloud gateways) in [Multitenancy Configuration](/user-guide/api-mediation/api-mediation-multi-tenancy) are trusted by default. For example: to trust all proxies from range 10.10.10.0-10.10.10.255, use `10\.10\.10\..*`. This parameter applies to Zowe version 3.3.0 and later versions.  
+  :::note
+  In single-service mode, this setting is not yet mapped.
+  :::
 
 - **apiml.security.useInternalMapper**  
   This property is a global feature toggle. Set the value to `true` to enable the Internal Mapper. The default value is `true`.
@@ -792,6 +795,10 @@ User authorization is required to use the `IRR.RUSERMAP` resource within the `FA
 - **server.webSocket.requestBufferSize**  
   This property handles the maximum request size allowed in the WebSocket handshake requests. The default is 8K.
 
+  :::note
+  In single-service mode, `server.webSocket.*` are not yet mapped.
+  :::
+
 
 #### Configure component discovery
 
@@ -809,10 +816,7 @@ Specifies whether standard debug logging is enabled for the Discovery component.
  Specifies if API ML is to verify certificates of services in `strict` mode. Set to `true` to enable `strict` mode where API ML validates both trust in the certificate in the truststore, and also if the certificate Common Name or Subject Alternate Name (SAN) matches the service hostname.
 
 - **apiml.security.ssl.nonStrictVerifySslCertificatesOfServices**  
- Specifies if API ML is to verify certificates of services in `non-strict` mode. Set to `true` to enable the `non-strict` mode where API ML validates if the certificate is trusted in the truststore, but ignores the certificate Common Name or Subject Alternate Name (SAN) check. Zowe ignores this configuration if `strict` mode is enabled with `apiml.security.ssl.verifySslCertificatesOfServices`.
-
-- **alternativeStaticApiDefinitionsDirectories**  
- Specifies the alternative directories of static definitions. A valid value is the list of directories separated by commas. 
+ Specifies if API ML is to verify certificates of services in `non-strict` mode. Set to `true` to enable the `non-strict` mode where API ML validates if the certificate is trusted in the truststore, but ignores the certificate Common Name or Subject Alternate Name (SAN) check. Zowe ignores this configuration if `strict` mode is enabled with `apiml.security.ssl.verifySslCertificatesOfServices`. 
 
 - **apiml.server.maxTotalConnections**  
  Specifies the total number of connections for all services registered under API Mediation Layer.
@@ -851,10 +855,10 @@ Specifies whether standard debug logging is enabled for the API Catalog componen
 - **apiml.catalog.customStyle.backgroundColor**  
   Specifies the HTML color of the main background across the API Catalog.
 
-- **apiml.catalog.customStyle.titlesColor`**  
+- **apiml.catalog.customStyle.titlesColor**  
   Specifies the title color.
 
-- **`apiml.catalog.customStyle.headerColor**  
+- **apiml.catalog.customStyle.headerColor**  
   Specifies the HTML color of the header element in the API Catalog home page.
 
 - **apiml.catalog.customStyle.textColor**  
@@ -1089,6 +1093,16 @@ Each line of Zowe YAML configuration has a matching environment variable during 
 - `ZWE_zowe_setup_dataset_authPluginLib` is the data set configured to store APF authorized ZIS plug-ins load library.
 - `ZWE_zowe_setup_security_users_zowe` is the name of Zowe runtime user.
 - `ZWE_configs_port` is your component port number you can use in your start script. It points to the value of `haInstances.<current-ha-instance>.components.<your-component>.port`, or fall back to `components.<my-component>.port`, or fall back to `configs.port` defined in your component manifest.
+
+### Single- and multi- service settings
+
+The following table presents git add -Athe deployment-mode, paths and precedence for single- and multi- service settings.
+
+|          Setting          |              Multi-service path             |            Single-service path            |                   Precedence                   |
+|:-------------------------:|:-------------------------------------------:|:-----------------------------------------:|:----------------------------------------------:|
+| Global connection timeout | `components.gateway.apiml.connection.timeout` | `components.apiml.apiml.connection.timeout` | Confirm against `apiml-package/.../start.sh:307` |
+| OIDC client registration  | `components.gateway.…`                        | `components.apiml.…`                        | Component-local `ZWE_configs_* `                 |
+| JVM options               | `components.gateway.jvm.*`                    | `components.apiml.jvm.*`                    | Confirm against `parse_jvm_args.sh:21`           |
 
 ### Troubleshooting your YAML with the Red Hat VS Code extension
 

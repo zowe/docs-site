@@ -114,16 +114,24 @@ You can override ciphers that are used by the HTTPS servers in API ML services b
 
 The default value for each service can be found in the [application.yml](https://github.com/zowe/api-layer/blob/v3.x.x/gateway-service/src/main/resources/application.yml) file. The default configuration is packed in `.jar` files. 
 
-### Overriding Ciphers on z/OS
-Modify the component launch parameters in the shell script located at  
-```
-<RUNTIME_DIR>/components/<APIML_COMPONENT>/bin/start.sh 
-```
-by adding the following Java property:
+### Configuring Ciphers in the `zowe.yaml` file
+
+Set the following ciphers in the `zowe.yaml` file:
 
 ```
--Dapiml.security.ciphers=<cipher-list>
+zowe:
+  network:
+    server:
+      tls:
+        ciphers: <cipher-list>
+    client:
+      tls:
+        ciphers: <cipher-list>
 ```
+
+:::note
+The client list defaults to the server list. You can also set the ciphers under `components.gateway.zowe.network.*`.
+:::
 
 ### Overriding Ciphers on Localhost (Development)
 
