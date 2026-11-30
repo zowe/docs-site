@@ -57,6 +57,8 @@ Specifies the list of cluster nodes (members). Ensure that all the members liste
 (Optional) The port number used by Infinispan to exchange the encryption key among Caching Service instances.  
 **Default:** `7601`
 
+  The AT-TLS stack does not include the separate `SSL_KEY_EXCHANGE` protocol or socket.
+
   :::note
   We recommend you define this value to avoid potential problems or errors in future Zowe upgrades, for example
   from version 2.x through v3.1 to v3.2 and newer versions.
@@ -98,7 +100,7 @@ The Caching Service startup scripts set this property to `false` by default, whi
           useVirtualThreads: false   # default; explicitly disable virtual threads
   ```
 
-  **Example of Caching Service HA configuration using Infinispan:**
+  **Example of Caching Service HA configuration using Infinispan with virtual threads disabled:**
   ```yaml
   components:
     caching-service:
