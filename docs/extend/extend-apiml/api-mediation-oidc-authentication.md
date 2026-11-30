@@ -229,7 +229,6 @@ components:
          client:
            registration:
              <provider-id>:
-               issuer: <issuer-URL>
                clientId: <client-id>
                clientSecret: <secret>
            provider:
@@ -242,12 +241,12 @@ components:
 
 
 ```
+
+The following settings are passed to the Gateway as `component-local ZWE_configs_spring_security_oauth2_client_*` inputs. In single-service mode, set them under `components.apiml.spring.security.oauth2.client.*`.
+
 - **provider-id**  
   The ID of the Identity provider. Currently supported options are `okta` and `entra`.
-- **components.gateway.spring.security.oauth2.client.registration.\<provider-id>.issuer**    
-  The URL of the Token issuer.  
-  Example: `https://dev-okta.com/oauth2`.
-- **components.gateway.spring.security.oauth2.client.registration.\<provider-id>.clientId**    
+- **components.gateway.spring.security.oauth2.client.registration.\<provider-id>.issuer**       
   The Client application ID.
 - **components.gateway.spring.security.oauth2.client.registration.\<provider-id>.clientSecret**    
   The Client application secret.

@@ -555,23 +555,12 @@ Ensure that the `RemoteAddr` setting in the rules accounts for the following con
 * All outbound connections need to include the IP range for all LPARs. Make sure to allow traffic not only to other LPARs but also to the LPAR where the rules are defined, as outbound requests continue to go through AT-TLS.
 
 ## Multi-tenancy deployment
-
+<!-- Claude tells me there's no user-facing override. Should we just remove this section? -->
 :::note
 Multi-tenancy deployment is not required for most installations.
 :::
 
-When the Central API ML runs on z/OS with AT-TLS enabled, it is necessary to override the external URL protocol so that the URL protocol matches the outbound AT-TLS behavior. The Central API ML uses this external URL to call the domain API ML and needs to reflect the outbound AT-TLS rule.
-
-In this scenario, update your domain API ML configuration:
-
-```yaml
-zowe:
-  components:
-    gateway:
-      apiml:
-        gateway:
-          externalProtocol: http
-```
+When the Central API ML runs on z/OS with AT-TLS enabled, the external URL protocol is derived from the server TLS at `server.ssl.enabled` or the AT-TLS setting.
 
 ## AT-TLS Troubleshooting
 
