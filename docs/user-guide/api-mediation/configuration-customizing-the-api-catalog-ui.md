@@ -42,10 +42,10 @@ It is possible to customize the logotype and selected style options directly in 
                  catalog:
                    customStyle:
                        logo: /path/to/logo.png
-                       titlesColor: red
+                       titlesColor: "#F7190E"
                        fontFamily: Roboto
                        headerColor: grey
-                       backgroundColor: white
+                       backgroundColor: "#FFFFFF"
                        textColor: blue
                        docLink: Custom Documentation|https://somedoc.com
        ```

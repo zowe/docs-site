@@ -52,7 +52,8 @@ components.gateway.apiml.security.auth.zosmf.serviceId: ibmzosmf  # Default z/OS
 ```
 
 **`components.gateway.apiml.security.auth.zosmf.serviceId`**  
- Change only if you customized the z/OSMF service ID in your static API definition. The value must match the `serviceId` of the z/OSMF static definition that Zowe generates during configuration. The z/OSMF APPLID is taken from the global zOSMF.applId and is not set by this property. 
+ Change only if you customized the z/OSMF service ID in your static API definition. The value must match the `serviceId` of the z/OSMF static definition that Zowe generates during configuration. The z/OSMF APPLID is taken from the global `zOSMF.applId` and is not set by this property.
+  
  **Default:** `ibmzosmf`.
 
  ### Handling multiple z/OSMF instances

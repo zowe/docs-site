@@ -9,14 +9,15 @@ Use the following procedure to change the global timeout value for an API Mediat
 2. Configure the following properties:
 
   * **components.gateway.apiml.connection.timeout**  
-  Specifies the value in milliseconds which corresponds to the period in which API ML should establish a single, non-managed connection with the service. If omitted, the default value of 6000 specified in the API ML Gateway service configuration is used.
-  * **components.gateway.apiml.connection.idleConnectionTimeoutSeconds**
+  Specifies the value in milliseconds which corresponds to the period in which API ML should establish a single, non-managed connection with the service. If omitted, the default value of 6000 is used.
+  * **components.gateway.apiml.connection.idleConnectionTimeoutSeconds**  
   Default value of 5 seconds.
-  * **components.gateway.apiml.connection.timeToLive**
+  * **components.gateway.apiml.connection.timeToLive**  
   Default value of 10000.  
-  :::note
-  Per-service `connectTimeout` in registration metadata only applies to the specified service.
-  :::
+
+:::note
+Per-service `apiml.connectTimeout` in registration metadata only applies to the specified service.
+:::
 
 **Example:**
 

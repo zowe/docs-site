@@ -54,12 +54,11 @@ If limits need to be set, it is recommended to verify your environment with the 
 
 #### Setting a direct memory buffer limit
 
-To set a direct memory buffer limit, set the following property:
-  `components.gateway.jvm.<option>`
+To set a direct memory buffer limit, set the following property in the `zowe.yaml` configuration file:
+  ``components.gateway.jvm.XX_MaxDirectMemorySize``
 
-<* **`<value><k|K|m|M|g|G>`**  <!-- I expect this should be removed. What do I replace it with? -->
-Specifies the limit size and unit.  
-**Example:** `64M` is a 64 Megabyte limit.>
+Specifies the limit size as `<value><k|K|m|M|g|G>`
+**Example:** `64M` is a 64 Megabyte limit.
 
 #### Establishing a fixed thread pool
 
@@ -83,7 +82,6 @@ zowe:
   environments:
     SERVER_TOMCAT_THREADS_MIN_SPARE: 100
     SERVER_TOMCAT_THREADS_MAX: 100
-    JAVA_OPTS: "-XX:MaxDirectMemorySize=64M"
 
 components:
   gateway:
@@ -91,15 +89,19 @@ components:
     heap:
       init: 256
       max: 256
+    jvm: 
+    XX_MaxDirectMemorySize: 64M
   discovery:
     enabled: true
     heap:
       init: 256
       max: 256
+    jvm:
   api-catalog:
     heap:
       init: 512
       max: 512
+    jvm:
   caching-service:
     heap:
       init: 512
