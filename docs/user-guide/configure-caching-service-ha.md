@@ -30,10 +30,9 @@ If you are running the Caching Service off platform, such as a Linux or Windows 
 :::
 
 :::note
-The `inMemory`, `redis`, and `VSAM` storage methods apply only to supported multi-service deployments. In single-service deployment mode, startup validation requires `infinispan`.
+The `inMemory`, `redis`, and `VSAM` storage methods apply only to supported multi-service deployments. In the recommended single-service deployment mode, startup validation requires `infinispan`.
 
 In an installed Zowe configuration, the launcher `defaults.yaml` selects `infinispan`. The standalone API ML script and schema fall back to `inMemory` when no storage mode is provided. The single-service API ML startup script falls back to `infinispan`.
-<!-- AI-INFERENCE (not in issue #5216): the single-service fallback to `infinispan` is derived from api-layer apiml-package start.sh (-Dcaching.storage.mode default). -->
 :::
 
 For more information about how the Caching Service can be used, see [Using the Caching Service](../user-guide/api-mediation/api-mediation-caching-service.md).
