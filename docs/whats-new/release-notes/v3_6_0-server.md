@@ -390,3 +390,25 @@ Zowe server Version 3.6.0 contains the bug fixes that are described in the follo
 
 -	Fixed log injection in the IP Explorer data service by removing control characters from query-string filter values before they are written to the log, preventing crafted requests from forging log entries. ([#55](https://github.com/zowe/explorer-ip/pull/55))
 -	Fixed a NULL-pointer dereference in the ports query that occurred when the reserved name filter was not specified. ([#59](https://github.com/zowe/explorer-ip/pull/59))
+
+### Vulnerabilities fixed
+
+Zowe discloses fixed vulnerabilities in a timely manner giving you sufficient time to plan your upgrades. Zowe does not disclose the vulnerabilities fixed in the latest release as we respect the need for at least 45 days to decide when and how you upgrade Zowe. When a new release is published, Zowe publishes the vulnerabilities fixed in the previous release. For more information about the Zowe security policy, see the [Security page](https://www.zowe.org/security.html) on the Zowe website.
+
+The following security issues were fixed by the Zowe security group in version 3.5:
+
+- CVE-2025-66412
+- CVE-2026-22610
+- BDSA-2025-40344
+- BDSA-2026-0384 (CVE-2026-22610)
+- CVE-2025-48976 (BDSA-2025-5248)
+- CVE-2025-58754 (BDSA-2025-11547)
+- BDSA-2025-5572
+- BDSA-2025-27523
+- CVE-2025-67735 (BDSA-2025-62789)
+- CVE-2025-12816 (BDSA-2025-34467)
+- CVE-2025-66030 (BDSA-2025-35153)
+- CVE-2025-66031 (BDSA-2025-35154)
+- CVE-2025-15284 (BDSA-2025-87749)
+- CVE-2026-22036 (BDSA-2026-0521)
+- CVE-2025-12758 (BDSA-2025-35151)
