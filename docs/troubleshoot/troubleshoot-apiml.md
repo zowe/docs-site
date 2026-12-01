@@ -323,7 +323,7 @@ Manually restart the Discovery service. The new instance will not be in self pre
     F ZWESLSTC,APPL=START(discovery)
     ```
 
-    **Note:** `discovery` is the component ID used in the command. In single-service deployment mode, the Discovery Service is embedded and cannot be stopped or started independently. To restart it, stop and start the entire single-service address space.
+    **Note:** `discovery` is the component ID used in the command. In single-service deployment mode, the Discovery Service is embedded and cannot be stopped or started independently. To restart `discovery`, stop and start the entire single-service address space.
     <!-- AI Inference: Component ID `discovery` is from the story; the single-service restart guidance is derived from the story and not verified at runtime. -->
 
 * **Adjust the threshold of services in eviction status**  

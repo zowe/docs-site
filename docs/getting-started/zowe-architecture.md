@@ -18,8 +18,12 @@ Zowe API Mediation Layer is comprised of the following components:
 * Caching Service
 * Zowe Authentication & Authorization Service (ZAAS)
 
-The following table summarizes the default ports and z/OS jobname suffixes of the components in multi-service deployment mode. In single-service deployment mode, the Gateway, Discovery Service, API Catalog, and Caching Service run in one address space with the jobname suffix `AG`, and ZAAS functionality is embedded rather than run as a separate service.
 
+In the recommended single-service deployment mode, the API Gateway, Discovery Service, API Catalog, and Caching Service run in one address space with the jobname suffix `AG`, and ZAAS functionality is embedded rather than run as a separate service.
+
+<details>
+<summary>Click here for details about default ports and z/OS jobname suffixes of API ML components in multi-service deployment mode. </summary>
+The following table summarizes the default ports and z/OS jobname suffixes of the components in multi-service deployment mode. 
 | Component | Default port | Jobname suffix |
 |---|---|---|
 | API Gateway | 7554 | `AG` |
@@ -28,14 +32,14 @@ The following table summarizes the default ports and z/OS jobname suffixes of th
 | Caching Service | 7555 | `CS` |
 | ZAAS | 7558 | `AZ` |
 
-<!-- AI Inference: The port/suffix table is taken from the story's acceptance criteria and docs/user-guide/address-network-requirements.md; not verified against the runtime. -->
+</details>
 
 The following diagram illustrates the internal relationships between these core API ML components and how they interact with external services and clients.
 
 ![Zowe API Mediation Layer Architecture](../images/api-mediation/api-ml-architecture1.png)
 
 ### API Gateway 
-The API Gateway is a proxy server, built on Spring Cloud Gateway (WebFlux), and centralized entry point that provides standardized access to mainframe infrastructure REST APIs. The API Gateway dynamically routes requests from clients on its northbound edge (such as web browsers or Zowe CLI) to appropriate servers on the API Gateway's southbound (downstream) edge. Additionally, the API Gateway enforces secure communication and integrates with ZAAS to generate authentication tokens for Single Sign-On (SSO) functionality.
+The API Gateway is a proxy server, built on Spring Cloud Gateway, and centralized entry point that provides standardized access to mainframe infrastructure REST APIs. The API Gateway dynamically routes requests from clients on its northbound edge (such as web browsers or Zowe CLI) to appropriate servers on the API Gateway's southbound (downstream) edge. Additionally, the API Gateway enforces secure communication and integrates with ZAAS to generate authentication tokens for Single Sign-On (SSO) functionality.
 
 <details>
 <summary>Click here for details about the API Gateway. </summary>
@@ -46,7 +50,7 @@ The API Gateway is a proxy server, built on Spring Cloud Gateway (WebFlux), and 
 
 * When the API Gateway is running, this server is accessible at `https://<ZOWE_HOST_ADDRESS>:7554/`.
 * When running on z/OS in single-service deployment mode, the server uses the jobname suffix of `AG`.
-*  When running in multi-service deployment, the server uses the suffix `AG`.
+* When running in multi-service deployment, the server uses the suffix `AG`.
 
 **Key capabilities of the API Gateway:**
 
