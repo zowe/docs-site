@@ -1,6 +1,6 @@
 # API Mediation Layer
 
-The API Mediation Layer provides a single point of access for mainframe service REST APIs. The layer offers enterprise, cloud-like features such as high-availability, scalability, dynamic API discovery, consistent security, a single sign-on experience, and documentation. The API Mediation Layer facilitates secure communication across loosely coupled microservices through the API Gateway. The API Mediation Layer consists of four components: the Gateway, the Discovery Service, the Catalog and the Caching Service. The Gateway provides secure communication across loosely coupled API services. The Discovery Service enables you to determine the location and status of service instances running inside the API ML ecosystem. The Catalog provides an easy-to-use interface to view all discovered services, their associated APIs, and Swagger documentation in a user-friendly manner. The Caching Service provides stateful storage of key/value pairs.  
+The API Mediation Layer provides a single point of access for mainframe service REST APIs. The layer offers enterprise, cloud-like features such as high-availability, scalability, dynamic API discovery, consistent security, a single sign-on experience, and documentation. The API Mediation Layer facilitates secure communication across loosely coupled microservices through the API Gateway. The API Mediation Layer consists of five components in multi-service deployment: the Gateway, the Discovery Service, the Catalog, the Caching Service, and the Zowe Authentication and Authorization Service (ZAAS). In single-service deployment, these components run in one address space and ZAAS functionality is embedded. The Gateway provides secure communication across loosely coupled API services. The Discovery Service enables you to determine the location and status of service instances running inside the API ML ecosystem. The Catalog provides an easy-to-use interface to view all discovered services, their associated APIs, and Swagger documentation in a user-friendly manner. The Caching Service provides stateful storage of key/value pairs. ZAAS validates user credentials and issues authentication tokens (JWT and PassTickets).  
 
 ## Key features  
 * Consistent Access: API routing and standardization of API service URLs through the Gateway component provides users with a consistent way to access mainframe APIs at a predefined address.
@@ -20,7 +20,7 @@ The API Layer consists of the following key components:
 
 ### API Gateway
 
-Services that comprise the API ML service ecosystem are located behind a gateway (reverse proxy). All end users and API client applications interact through the Gateway. Each service is assigned a unique service ID that is used in the access URL. Based on the service ID, the Gateway forwards incoming API requests to the appropriate service. Multiple Gateway instances can be started to achieve high-availability. The Gateway access URL remains unchanged. The Gateway is built using Netflix Zuul and Spring Boot technology.
+Services that comprise the API ML service ecosystem are located behind a gateway (reverse proxy). All end users and API client applications interact through the Gateway. Each service is assigned a unique service ID that is used in the access URL. Based on the service ID, the Gateway forwards incoming API requests to the appropriate service. Multiple Gateway instances can be started to achieve high-availability. The Gateway access URL remains unchanged. The Gateway is built using Spring Cloud Gateway (WebFlux) and Spring Boot technology.
 
 ### Discovery Service
 
@@ -36,6 +36,11 @@ Access to the API Catalog can be protected with an Enterprise z/OS Security Mana
 
 The Caching service aims to provide an API which offers the possibility to store, retrieve and delete data associated with keys. The service is used only by internal Zowe applications and is not exposed to the internet. 
 For more information, see [Using the Caching Service](../api-mediation/api-mediation-caching-service).
+
+### Zowe Authentication and Authorization Service (ZAAS)
+
+ZAAS validates user identity and issues authentication tokens, such as JSON Web Tokens (JWT) and PassTickets, that support single sign-on. In multi-service deployment, ZAAS runs as a separate service. In single-service deployment, ZAAS functionality is embedded in the API Gateway address space and is not a separate service.
+<!-- AI Inference: Description condensed from docs/getting-started/zowe-architecture.md. -->
 
 ## Extending API ML by Onboarding new APIs
 The most important part of the ecosystem are the real API services that provide useful APIs. Use the following topics to understand what options you have for adding new APIs to the Mediation Layer:

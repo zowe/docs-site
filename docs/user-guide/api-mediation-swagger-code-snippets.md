@@ -8,11 +8,11 @@ As part of the *Try it out* functionality, the API Catalog provides **Code Snipp
 * Java
 * JavaScript
 * Node.js
-* PHP
 * Python
 * cURL
 
-Each of these languages supports a specific HTTP Snippet library (i.e. Java Unirest, Java okhttp etc.).
+Each of these languages supports a specific HTTP Snippet library (for example, Java Unirest).
+<!-- AI Inference: The language list was not compared with the live UI. PHP and okhttp were removed per the story. Verify the remaining languages against the current API Catalog UI. -->
 
 The basic code snippets provide REST API call samples. To show to the user the real usage of the SDKs, the service onboarder can specify a customized snippet as part of the service configuration:
 
