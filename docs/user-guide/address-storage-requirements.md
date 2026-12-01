@@ -55,10 +55,10 @@ If limits need to be set, it is recommended to verify your environment with the 
 #### Setting a direct memory buffer limit
 
 To set a direct memory buffer limit, set the following property in the `zowe.yaml` configuration file:
-  ``components.gateway.jvm.XX_MaxDirectMemorySize``
+  `components.gateway.jvm.XX_MaxDirectMemorySize`.  
+In single-service deployments, use `components.apiml.jvm.XX_MaxDirectMemorySize`.
 
-Specifies the limit size as `<value><k|K|m|M|g|G>`
-**Example:** `64M` is a 64 Megabyte limit.
+Specifies the limit size as `<value><k|K|m|M|g|G>` Example: 64M.
 
 #### Establishing a fixed thread pool
 
@@ -70,7 +70,9 @@ The initial number of threads
 The maximum number of threads  
 **Default:** Up to 200 threads
 
-**Note:** Updating these environment values impacts all Java-based services running as part of the Zowe Server.
+:::note
+These are Spring Boot environment overrides passed to every Java service, not dedicated zowe.yaml properties. Updating these environment values impacts all Java-based services running as part of the Zowe Server.
+:::
 
 The following example shows the configuration of all applicable parameters:
 
@@ -90,18 +92,16 @@ components:
       init: 256
       max: 256
     jvm: 
-    XX_MaxDirectMemorySize: 64M
+      XX_MaxDirectMemorySize: 64M
   discovery:
     enabled: true
     heap:
       init: 256
       max: 256
-    jvm:
   api-catalog:
     heap:
       init: 512
       max: 512
-    jvm:
   caching-service:
     heap:
       init: 512

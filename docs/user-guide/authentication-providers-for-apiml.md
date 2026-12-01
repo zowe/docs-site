@@ -56,6 +56,8 @@ components.gateway.apiml.security.auth.zosmf.serviceId: ibmzosmf  # Default z/OS
   
  **Default:** `ibmzosmf`.
 
+ In multi-service deployments, you can also set this value under `components.zaas.apiml.security.auth.zosmf.serviceId`, which takes precedence. In single-service deployments set it under `components.gateway` or `components.apiml` (gateway takes precedence).
+
  ### Handling multiple z/OSMF instances
 
  If your environment utilizes multiple z/OSMF instances, choose one of the following configuration options based on your architectural needs:
@@ -66,7 +68,7 @@ Use this option if your z/OSMF instances are identical and you want the API Gate
   Use the same service ID (`ibmzosmf`). The Gateway discovers all instances and load-balances.
 
   **Example:**
-  ```
+  ```yaml
   components:
     gateway:
       apiml:
@@ -82,7 +84,7 @@ Use this option if your z/OSMF instances are identical and you want the API Gate
   Assign a unique service ID to each distinct z/OSMF instance. This unique value must exactly match the custom serviceId specified in the corresponding z/OSMF static API definition that Zowe generates during configuration.
   
   **Example:**
-  ```
+  ```yaml
   components:
     gateway:
       apiml:

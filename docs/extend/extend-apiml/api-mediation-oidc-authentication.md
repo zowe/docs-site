@@ -240,7 +240,7 @@ components:
                jwkSetUri: <issuer-URL>/v1/keys
 ```
 
-The Gateway reads these settings from the component-local `ZWE_configs_spring_security_oauth2_client_*` environemnt variables. In single-service mode, set them under `components.apiml.spring.security.oauth2.client.*`.
+The Gateway reads these settings from the component-local `ZWE_configs_spring_security_oauth2_client_*` environment variables. In single-service mode, set them under `components.apiml.spring.security.oauth2.client.*`. The provider id cannot contain an underscore.
 
 - **provider-id**  
   The ID of the Identity provider. Currently supported options are `okta` and `entra`.
@@ -360,7 +360,7 @@ API ML Gateway exposes a validate token operation which is suitable during the O
 Use the following curl command to make a REST request with the OIDC token to the validate token endpoint:
 
 ```shell
-curl --location 'https://"$HOSTNAME:$PORT"/gateway/api/v1/auth/oidc-token/validate --data '{"token": "$OIDC_TOKEN","serviceId": "$SERVICE_ID"}'
+curl --location --request POST "https://HOSTNAME:PORT/gateway/api/v1/auth/oidc-token/validate" --header 'Content-Type: application/json' --data "{\"token\": \"$OIDC_TOKEN\", \"serviceId\": \"$SERVICE_ID\"}"
 ```
 
 An HTTP `204` code is returned if the validation passes. Failure to validate returns an HTTP `40x` error.
