@@ -555,7 +555,7 @@ Ensure that the `RemoteAddr` setting in the rules accounts for the following con
 * All outbound connections need to include the IP range for all LPARs. Make sure to allow traffic not only to other LPARs but also to the LPAR where the rules are defined, as outbound requests continue to go through AT-TLS.
 
 ## Multi-tenancy deployment
-<!-- Claude tells me there's no user-facing override. Should we just remove this section? -->
+
 :::note
 Multi-tenancy deployment is not required for most installations.
 :::
