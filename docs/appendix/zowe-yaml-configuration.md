@@ -890,15 +890,12 @@ These configurations can be used under the `components.caching-service` section:
 - **storage.mode**  
   Sets the storage type used to persist data in the Caching Service. The valid values are `VSAM`, `inMemory`, `redis`, and `infinispan`.
 
-  The effective default depends on the layer. In an installed Zowe configuration, the launcher `defaults.yaml` selects `infinispan`. The standalone API ML script and schema fall back to `inMemory` when no value is supplied. The single-service API ML startup script falls back to `infinispan`.
-  <!-- AI-INFERENCE (not in issue #5216): the single-service fallback to `infinispan` is derived from api-layer apiml-package start.sh (-Dcaching.storage.mode default). -->
+  In single-service deployment mode, the API ML startup script falls back to `infinispan` when no value is supplied. In multi-service deployment mode, the startup script and schema fall back to `inMemory` when no value is supplied. In an installed Zowe configuration, the launcher `defaults.yaml` selects `infinispan`.
 
-  :::note
-  The storage mode `VSAM` is deprecated.
-  :::
+  :::note Notes
+  * **Single-service deployment mode:** Only `infinispan` is supported. Any other value, such as `VSAM`, fails startup validation.
 
-  :::note
-  In single-service deployment mode, only `infinispan` is supported and other values fail startup validation. The `inMemory`, `redis`, and `VSAM` modes apply only to supported multi-service deployments.
+  * **Multi-service deployment mode:** The `inMemory`, `redis`, `VSAM`, and `infinispan` modes are available. The `VSAM` mode is deprecated but remains functional, and the Caching Service logs a deprecation warning when it is selected.
   :::
 
 - **storage.size**  

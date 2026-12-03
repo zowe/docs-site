@@ -23,7 +23,7 @@ Zowe uses the Caching Service to centralize the state data persistent in high av
 
 * **Infinispan**
 * **inMemory**
-* **VSAM** (deprecated)
+* **VSAM** (deprecated; available only in multi-service deployment mode)
 
 :::note
 If you are running the Caching Service off platform, such as a Linux or Windows container image, it is also possible to specify `redis` as your storage method.  
