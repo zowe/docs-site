@@ -33,11 +33,16 @@ For this reason, we have determined that keeping insecure behavior in place to a
 
 To reduce the risk of disruption when you upgrade to a release that contains breaking changes:
 
-1. **Read the release notes first.** Review every item marked with a **breaking change** label for the release you are upgrading to, and for any releases you are skipping. Each entry describes what changed and who is affected.
-2. **Identify what applies to you.** Check whether you use the affected component, feature, or setting. Many breaking changes affect only specific configurations.
-3. **Test in a non-production environment.** Upgrade a development or test system first, and run your usual scripts, automation, and integrations against the test system.
-4. **Apply the new behavior where possible.** Update your configuration, scripts, or credentials as the release note describes.
-5. **(Optional) Temporarily opt out of a change.** Where possible, a breaking change includes an opt-out feature flag or configuration setting that restores the prior behavior, so you can adopt changes in smaller steps. The release note for each change describes the opt-out, if an opt-out exists.
+1. **Read the release notes first.**  
+Review every item marked with a **breaking change** label for the release you are upgrading to, and for any releases you are skipping. Each entry describes what changed and who is affected.
+2. **Identify what applies to you.**  
+Check whether you use the affected component, feature, or setting. Many breaking changes affect only specific configurations.
+3. **Test in a non-production environment.**  
+Upgrade a development or test system first, and run your usual scripts, automation, and integrations against the test system.
+4. **Apply the new behavior where possible.**  
+Update your configuration, scripts, or credentials as the release note describes.
+5. **(Optional) Temporarily opt out of a change.**  
+Where possible, a breaking change includes an opt-out feature flag or configuration setting that restores the prior behavior, so you can adopt changes in smaller steps. The release note for each change describes the opt-out, if an opt-out exists.
 
 ## Adapting to the change instead of opting out
 
