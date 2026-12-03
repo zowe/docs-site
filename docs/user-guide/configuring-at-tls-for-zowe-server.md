@@ -562,27 +562,6 @@ Ensure that the `RemoteAddr` setting in the rules accounts for the following con
 * Southbound services to the Discovery Service on this LPAR, or another LPAR. This applies during onboarding.
 * All outbound connections need to include the IP range for all LPARs. Make sure to allow traffic not only to other LPARs but also to the LPAR where the rules are defined, as outbound requests continue to go through AT-TLS.
 
-## Multi-tenancy deployment
-
-:::note
-
-Most installations do not need this feature
-
-:::
-
-When the Central API ML runs on z/OS with AT-TLS enabled, you must override the external URL protocol so that it matches the outbound AT-TLS behavior. The Central API ML uses this external URL to call the domain API ML and needs to reflect the outbound AT-TLS rule.
-
-In this scenario, update your domain API ML configuration:
-
-```yaml
-zowe:
-  components:
-    gateway:
-      apiml:
-        gateway:
-          externalProtocol: http
-```
-
 ## AT-TLS Troubleshooting
 
 This section describes some common issues when using AT-TLS with Zowe and how to resolve these issues.
