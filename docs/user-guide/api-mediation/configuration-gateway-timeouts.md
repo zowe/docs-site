@@ -28,7 +28,7 @@ components:
       connection:
         timeout: 30000
           idleConnectionTimeoutSeconds: 5
-            timeToLive: 10000
+          timeToLive: 10000
 ```
 
 3. Restart Zowe.

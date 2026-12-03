@@ -580,7 +580,7 @@ The high-level configuration `zOSMF` supports the following definitions:
  Specifies the port of your z/OSMF instance.
 
 - **zOSMF.applId**  
- Specifies the application ID of your z/OSMF instance. The API Gateway uses this value for the startup-mapped z/OSMF APPLID. If unset, the default is `IZUDFLT`.
+ Specifies the application ID of your z/OSMF instance. If not set, the default is `IZUDFLT`.
 
 ### YAML configurations - components
 
@@ -793,7 +793,7 @@ User authorization is required to use the `IRR.RUSERMAP` resource within the `FA
   This timeout handles how long before the server fails with an unsuccessful response when trying to write a message to the Websocket connection. The default is 60 seconds (60000 milliseconds).
 
 - **server.webSocket.requestBufferSize**  
-  This property handles the maximum request size allowed in the WebSocket handshake requests. he default is 24576 bytes in multi-service deployments and 8192 bytes in single-service deployments.
+  This property handles the maximum request size allowed in the WebSocket handshake requests. The default is 24576 bytes in multi-service deployments and 8192 bytes in single-service deployments.
 
 :::note 
 WebSocket timeout settings are not yet mapped in all deployment modes.
