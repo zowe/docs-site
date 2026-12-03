@@ -44,6 +44,10 @@ Information from cached APIs is stored as a JSON in the following format:
 
 The Caching Service supports the following storage solutions, which provide the option to add custom implementation.  
 
+:::note
+In the recommended single-service deployment mode, only Infinispan is supported. The VSAM, Redis, and InMemory storage methods apply only to supported multi-service deployments.
+:::
+
 For information about configuring your storage method for the Caching Service for high availability, see [Configuring the Caching Service for high availability](../../user-guide/configure-caching-service-ha.md).
 
 ### Infinispan (recommended)
@@ -102,11 +106,13 @@ Deletes a key/value pair
 The Caching Service uses the standard YAML structure for configuration. The service is built on top of the Spring enabler. As such, it dynamically registers to the API Mediation Layer. The service appears in the API Catalog under the tile, "Zowe Applications".
 
 * **`components.caching-service.storage.size`**  
-This property limits the size of the Caching Service. In the VSAM and InMemory implementations, this property represents the number of records stored before the eviction strategy is initiated. The default value is `100`.  
+This property limits the size of the Caching Service. In the VSAM and InMemory implementations, this property represents the number of records stored before the eviction strategy is initiated. The default value is `10000`.  
+<!-- AI-INFERENCE (not in issue #5216): the default is derived from api-layer start.sh scripts (-Dcaching.storage.size default 10000), replacing the earlier documented value of 100. -->
+
 **Note:** Different implementations may implement this property differently.
 
 * **`components.caching-service.storage.evictionStrategy`**  
-This parameter specifies service behavior when the limit of records is reached. The default value is `Reject`.
+This parameter specifies service behavior when the limit of records is reached. The default value is `reject`.
 
   where:
   
