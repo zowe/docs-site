@@ -412,3 +412,110 @@ The following security issues were fixed by the Zowe security group in version 3
 - CVE-2025-15284 (BDSA-2025-87749)
 - CVE-2026-22036 (BDSA-2026-0521)
 - CVE-2025-12758 (BDSA-2025-35151)
+
+
+
+### Exploitability in the Zowe codebase — 48 advisories fixed in 3.5.0
+
+Validated 2026-12-01. Method: `exploitability-method.md`. Checklist: `cves-exploitability.md`. Records: `results/exploit-ledger.jsonl`.
+Judged against the release that contained the vulnerable artifact — api-layer `v3.4.10` (Zowe 3.4.0) and zlx-server-framework `v3.4.0` — with a note on whether the path still exists in 3.5.19.
+
+#### Result
+
+**1 of 48 is exploitable: CVE-2026-24880.** 47 have no attacker-reachable path in the shipped code. 0 unclear.
+
+| blocker category | count |
+|---|---|
+| the vulnerable class/module is not packaged | 10 |
+| config/feature Zowe never enables | 17 |
+| Netty is client-only — no inbound pipeline exists | 13 |
+| no remote input reaches the code (local keystore, trusted peer) | 4 |
+| no reachable consumer/sink for the vulnerable parser | 2 |
+| needs a malicious or compromised onboarded service | 1 |
+| **exploitable** | **1** |
+
+#### The one exploitable advisory
+
+**CVE-2026-24880 — Tomcat invalid chunk-extension request smuggling (Tomcat 10.1.0-M1 … 10.1.52; 3.4.0 shipped 10.1.49).**
+
+- Path: unauthenticated HTTP/1.1 request with `Transfer-Encoding: chunked` to any gateway route (`/gateway/api/v1/auth/login` is enough). The chunk-size line carries extension bytes 10.1.49 accepts while only counting extension length; a hop that parses chunk-ext strictly frames the message differently and the attacker's trailing bytes become the prefix of the next request on the reused connection.
+- Verified independently: 10.1.49 `ChunkedInputFilter` carries `parsingExtension`/`extensionSize` and **no** `ChunkExtension` class; 10.1.54 replaces them with `org.apache.tomcat.util.http.parser.ChunkExtension` + `extensionState`. Mechanism confirmed, not just the version range.
+- No configuration needed: chunked bodies are accepted by default by the Tomcat NIO connector; APIML installs no connector filter and sets no relaxation.
+- **Caveat that keeps it at medium confidence:** the smuggling *impact* needs a front end in front of the gateway that frames chunk extensions differently (a reverse proxy / LB). A direct client→gateway connection can only poison its own connection. The code path is genuinely exercised either way, which is why this is `yes` and not `unclear`.
+
+#### What the 47 "no" verdicts rest on
+
+- **Not packaged (10)** — the vulnerable class is not in the artifact at all: `BDSA-2026-8087, BDSA-2026-8091, BDSA-2026-8092, BDSA-2026-9430, CVE-2025-58754, CVE-2026-29146, CVE-2026-33701, CVE-2026-34486, CVE-2026-34487, CVE-2026-34500`. The strongest form of "no": e.g. `org/apache/catalina/tribes/**` has zero entries in `tomcat-embed-core-10.1.49.jar`, so every EncryptInterceptor/Kubernetes-membership advisory is moot regardless of version; `netty-codec-redis` and `spring-boot-devtools`, `spring-rabbit`, the Cassandra driver and the OTel RMI module are absent from both shipped bundles.
+- **Config never enabled (17)** — the code is there but the enabling switch is not, and Zowe never sets it: OCSP/revocation checking (no `ocsp*` property anywhere), access-log valves (no valve installed at all), session persistence, `spring.pid.file`, `${random.*}` secrets, JdbcOneTimeTokenService (no DataSource in the repo), NimbusJwtDecoder (ZAAS parses JWTs with nimbus-jose-jwt/jose4j), one-time-token and DaoAuthenticationProvider paths, file:/resource-chain static handling, OTEL propagator (`otel.sdk.disabled=true` in every service's yml *and* start.sh), CMS/composite signature verification, FrodoKEM, BC's LDAP cert store, logback config reload.
+- **Netty client-only (13)** — APIML has no Netty server: `spring-boot-starter-reactor-netty` is excluded at `gateway-service/build.gradle:63`, and `spring.main.web-application-type=reactive` is served by **Tomcat** (`TomcatReactiveWebServerFactory`). Inbound HTTP framing is Tomcat's Coyote parser, so no Netty decoder ever sees client bytes. Two extra confirmations: the outbound client is pinned to `DefaultAddressResolverGroup.INSTANCE` (no netty DNS resolver), and no outbound proxy is configured (no CONNECT path).
+- **No remote input (4)** — node-forge ×3 and undici: forge only parses the admin-configured keystore at boot (`lib/util.js:281`), and zlx uses undici `Client.request`, not `fetch`, against the configured APIML caching service with TLS verification.
+- **No reachable consumer/sink (2)** — Spring WebFlux multipart reader (SCG streams raw bodies, no multipart consumer) and Thymeleaf SSTI (no template-source injection; a probe on 3.1.3.RELEASE confirms values are never re-parsed as expressions, and `T(java.lang.Runtime)` is ACL-blocked).
+- **Needs a malicious backend (1)** — BDSA-2026-9440 (Netty 1xx response mispairing): the HttpClientCodec path is real, but the trigger is an onboarded service answering with crafted informational responses, i.e. service-registration access, not an unauthenticated remote position.
+
+#### Where this disagrees with the ticket triage
+
+| advisory | ticket said | code says | why |
+|---|---|---|---|
+| BDSA-2026-7597 (Spring WebFlux multipart DoS) | "exploitable, no mitigation, upgrade only" | no | Spring Cloud Gateway proxies the raw body; no WebFlux handler in APIML consumes multipart, so `MultipartHttpMessageReader` never runs |
+| CVE-2026-1225 (logback 1.5.21) | exploitable (no n/e label) | no | trigger is the logger configuration file — needs local write access plus a restart; `scan="true"` is not set, so no reload path exists |
+| BDSA-2026-2347 (Tomcat client-cert/SNI) | exploitable on one ticket, unknown on the other | no | advisory excludes apps that enforce cert auth at the application layer (APIML does), and there is no second SSLHostConfig; every service uses `clientAuth=want` with one `_default_` host config |
+| BDSA-2026-8089 (`${random.*}` PRNG) | potentially vulnerable | no | no property in the repo resolves a `random.*` placeholder; secrets come from keystores |
+| BDSA-2026-7218 (BouncyCastle composite signature) | not-exploitable / potential | no | only `JcaPEMWriter` is used — no `ContentVerifierProvider`, no CMS parsing |
+| CVE-2026-24880 (Tomcat chunk-ext smuggling) | exploitable | **yes** | agrees; independently re-verified at bytecode level |
+
+#### Limits
+
+A `no` means "no path in the code as shipped in 3.4.0, given the configuration Zowe sets". It is not a claim that the code is safe forever: enabling any of those switches later (OCSP, access logging, session persistence, an OTEL propagator, a Netty-based server) would reopen the corresponding advisory. The `reachable_in_3_5` field on each record says whether the 3.5 line changed the picture — for the node-forge/undici/WebFlux items the call site is unchanged, so the `no` rests on the same reasoning there.
+
+#### Per-advisory table
+
+| CVE | package | verdict | blocker | confidence |
+|---|---|---|---|---|
+| BDSA-2026-2347 | tomcat-embed-core | no | config never enabled | medium |
+| BDSA-2026-7218 | bcprov-jdk18on | no | config never enabled | high |
+| BDSA-2026-7597 | spring-webflux | no | no reachable consumer | high |
+| BDSA-2026-7607 | spring-webmvc | no | config never enabled | high |
+| BDSA-2026-7608 | spring-webmvc | no | config never enabled | high |
+| BDSA-2026-8086 | spring-boot | no | config never enabled | high |
+| BDSA-2026-8087 | spring-boot | no | not packaged | high |
+| BDSA-2026-8089 | spring-boot | no | config never enabled | high |
+| BDSA-2026-8091 | spring-boot | no | not packaged | high |
+| BDSA-2026-8092 | spring-boot | no | not packaged | high |
+| BDSA-2026-9077 | thymeleaf | no | no reachable sink | high |
+| BDSA-2026-9168 | netty-codec-http | no | netty client-only | high |
+| BDSA-2026-9426 | netty-codec-http3 | no | netty client-only | high |
+| BDSA-2026-9427 | netty-codec-http | no | netty client-only | high |
+| BDSA-2026-9428 | netty-codec-http | no | netty client-only | high |
+| BDSA-2026-9430 | netty-codec-redis | no | not packaged | high |
+| BDSA-2026-9431 | netty-codec-http | no | netty client-only | high |
+| BDSA-2026-9432 | netty-codec-http | no | netty client-only | high |
+| BDSA-2026-9433 | netty-resolver-dns | no | netty client-only | high |
+| BDSA-2026-9440 | netty-codec-http | no | needs malicious backend | medium |
+| BDSA-2026-9442 | netty-codec-http | no | netty client-only | high |
+| BDSA-2026-9445 | netty-codec-compression | no | netty client-only | high |
+| BDSA-2026-9446 | netty-transport | no | netty client-only | medium |
+| CVE-2025-12816 | node-forge | no | no remote input | high |
+| CVE-2025-58754 | axios | no | not packaged | high |
+| CVE-2025-66030 | node-forge | no | no remote input | high |
+| CVE-2025-66031 | node-forge | no | no remote input | high |
+| CVE-2025-67735 | netty-codec-http | no | netty client-only | medium |
+| CVE-2026-0636 | bcprov-jdk18on | no | config never enabled | high |
+| CVE-2026-1225 | logback-core | no | config never enabled | high |
+| CVE-2026-22036 | undici | no | no remote input | high |
+| CVE-2026-22746 | spring-security-core | no | config never enabled | high |
+| CVE-2026-22748 | spring-security-core | no | config never enabled | high |
+| CVE-2026-22751 | spring-security-core | no | config never enabled | high |
+| CVE-2026-24880 | tomcat-embed-core | **YES** | EXPLOITABLE | medium |
+| CVE-2026-25854 | tomcat-embed-core | no | config never enabled | high |
+| CVE-2026-29145 | tomcat-embed-core | no | config never enabled | medium |
+| CVE-2026-29146 | tomcat-embed-core | no | not packaged | high |
+| CVE-2026-33701 | opentelemetry-instrumentation-api | no | not packaged | high |
+| CVE-2026-33870 | netty-codec-http | no | netty client-only | high |
+| CVE-2026-33871 | netty-codec-http2 | no | netty client-only | high |
+| CVE-2026-34483 | tomcat-embed-core | no | config never enabled | high |
+| CVE-2026-34486 | tomcat-embed-core | no | not packaged | high |
+| CVE-2026-34487 | tomcat-embed-core | no | not packaged | high |
+| CVE-2026-34500 | tomcat-embed-core | no | not packaged | high |
+| CVE-2026-40973 | spring-boot | no | config never enabled | high |
+| CVE-2026-45292 | opentelemetry-api | no | config never enabled | high |
+| CVE-2026-5598 | bcprov-jdk18on | no | config never enabled | high |
