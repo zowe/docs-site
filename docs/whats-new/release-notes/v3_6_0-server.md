@@ -415,7 +415,7 @@ The following security issues were fixed by the Zowe security group in version 3
 
 
 
-### Exploitability in the Zowe codebase — 48 advisories fixed in 3.5.0
+### Exploitability in the Zowe codebase — 48 advisories fixed in release 3.5.0
 
 Validated 2026-12-01. Method: `exploitability-method.md`. Checklist: `cves-exploitability.md`. Records: `results/exploit-ledger.jsonl`.
 Judged against the release that contained the vulnerable artifact — api-layer `v3.4.10` (Zowe 3.4.0) and zlx-server-framework `v3.4.0` — with a note on whether the path still exists in 3.5.19.
