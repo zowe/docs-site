@@ -39,7 +39,7 @@ For more information, see [Using the Caching Service](../api-mediation/api-media
 
 ### Zowe Authentication and Authorization Service (ZAAS)
 
-ZAAS validates user credentials against the z/OS security manager and issues authentication tokens, such as JSON Web Tokens (JWT) and PassTickets, that support single sign-on. Services and clients use ZAAS to authenticate users and obtain tokens without implementing mainframe security themselves. In multi-service deployment, ZAAS runs as a separate service. In single-service deployment, ZAAS functionality is embedded in the API Gateway address space and is not a separate service. 
+ZAAS validates user credentials through the configured authentication provider, such as SAF or z/OSMF, and issues authentication tokens, such as JSON Web Tokens (JWT) and PassTickets, that support single sign-on. Services and clients call ZAAS to authenticate users and obtain tokens. In multi-service deployment, ZAAS runs as a separate service. In single-service deployment, ZAAS functionality is embedded in the API Gateway address space and is not a separate service.
 
 ## Extending API ML by Onboarding new APIs
 The most important part of the ecosystem are the real API services that provide useful APIs. Use the following topics to understand what options you have for adding new APIs to the Mediation Layer:

@@ -22,8 +22,10 @@ Zowe API Mediation Layer is comprised of the following components:
 In the recommended single-service deployment mode, the API Gateway, Discovery Service, API Catalog, and Caching Service run in one address space with the jobname suffix `AG`, and ZAAS functionality is embedded rather than run as a separate service.
 
 <details>
-<summary>Click here for details about default ports and z/OS jobname suffixes of API ML components in multi-service deployment mode. </summary>
-The following table summarizes the default ports and z/OS jobname suffixes of the components in multi-service deployment mode. 
+<summary>Click here for details about default ports and z/OS jobname suffixes of API ML components in multi-service deployment mode.</summary>
+
+The following table summarizes the default ports and z/OS jobname suffixes of the components in multi-service deployment mode.
+
 | Component | Default port | Jobname suffix |
 |---|---|---|
 | API Gateway | 7554 | `AG` |

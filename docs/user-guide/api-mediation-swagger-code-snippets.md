@@ -2,16 +2,16 @@
 
 As part of the *Try it out* functionality, the API Catalog provides **Code Snippets** in different languages for each service API operation. The following languages are supported:
 
-* C
+* C (libcurl)
 * C#
 * Go
-* Java
-* JavaScript
+* Java (Unirest)
+* JavaScript (jQuery AJAX and XHR)
 * Node.js
 * Python
 * cURL
 
-Each of these languages supports a specific HTTP Snippet library (for example, Java Unirest).
+Each listed language uses a specific HTTP snippet library, for example, Java Unirest.
 
 The basic code snippets provide REST API call samples. To show to the user the real usage of the SDKs, the service onboarder can specify a customized snippet as part of the service configuration:
 
