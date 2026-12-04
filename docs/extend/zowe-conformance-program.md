@@ -17,7 +17,7 @@ The [Zowe Conformance Program Explained](https://medium.com/zowe/zowe-conformanc
 
 ## How to participate
 
-To participate in the Zowe Conformance Program, follow the process on the [Zowe Conformance Program website](https://openmainframeproject.org/our-projects/zowe-conformance-program/). You can also find a list of products that have earned Zowe Conformant status.  
+To participate in the Zowe Conformance Program, review the criteria in the [Zowe Conformance Test Evaluation Guide](/docs/extend/zowe-conformance-test-evaluation-guide/zowe-conformance-test-evaluation-guide-overview.md), then follow the submission process on the [Zowe Conformance Program website](https://openmainframeproject.org/our-projects/zowe-conformance-program/). The website also lists the products that have earned Zowe Conformant status.  
 
 ## How to suggest updates to the Zowe conformance program
 
