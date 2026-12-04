@@ -1,9 +1,8 @@
 # Zowe Conformance Test Evaluation Guide Overview
 
-The Zowe Conformance Test Evaluation Guide is a set of self-certifying and self-service tests to help the development community integrate and extend specific technology into the
-Zowe framework.
+The Zowe Conformance Test Evaluation Guide is a set of self-certifying and self-service tests to help the development community integrate and extend specific technology into the Zowe framework. 
 
-This guide describes the requirements of the four available conformance programs. Items marked(required) are required for an application to be conformant. Items marked(best
+This guide describes the requirements of the four available conformance programs. Items marked(required) are required for an application to be conformant. Items marked (best
 practice) are considered best practices for conformant applications.
 
 These Zowe Conformance criteria are applicable to the lastest Zowe LTS Release.
