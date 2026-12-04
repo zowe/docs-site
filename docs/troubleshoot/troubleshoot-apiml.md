@@ -308,20 +308,24 @@ Relaunch the services that appear to be registered. After the message disappears
 * **Restart the Discovery service**  
 Manually restart the Discovery service. The new instance will not be in self preservation mode. In a few minutes, the running services re-register.
 
-    **Note:**
+  :::note
 
-    The Discovery service can be stopped with the following command:  
-    ```F <instance-job-name>,APPL=STOP(<component_name>)```
+  The Discovery service can be stopped with the following command:  
+  ```F <instance-job-name>,APPL=STOP(<component_name>)```
 
-    The Discovery service can be started again with the following command:  
-    ```F <instance-job-name>,APPL=START(<component_name>)```
+  The Discovery service can be started again with the following command:  
+  ```F <instance-job-name>,APPL=START(<component_name>)```
 
-    **Example:**
+  **Example:**
 
-    ```
-    F ZWESLSTC,APPL=STOP(discovery-service)
-    F ZWESLSTC,APPL=START(discovery-service)
-    ```
+  ```
+  F ZWESLSTC,APPL=STOP(discovery)
+  F ZWESLSTC,APPL=START(discovery)
+  ```
+
+  In the command, `discovery` is the component ID. In single-service deployment mode, the Discovery Service is embedded in the API Gateway address space and cannot be stopped or started independently. To restart the Discovery Service, stop and start the entire single-service address space.
+
+  :::
 
 * **Adjust the threshold of services in eviction status**  
 Change the frequency of the Discovery service from entering self preservation mode by adjusting the threshold of services in eviction status.
