@@ -16,15 +16,15 @@ Items marked **Required** are required for an application to be conformant. Item
 | 6 | v3 | x | | | Services must provide API ID to provide grouping of APIs provided by multiple services. The API ID is for example used for Automated CLI Client Configuration. The API ID must be prefixed by the organization/provider name. Example of the API ID: zowe.apiml.apicatalog<br />Note: API ID isn't part of the URL |
 | 7 | v3 | x | | | The published service URL must follow the gateway URL conventions |
 | 8 | | | | | **Versioned:** For versioned APIs, service URLs must contain a service ID in the first place in the path, before the service version (all formats). Example formats (mark only one section - Versioned or Non-Versioned): |
-| 8a | v3 | x | | | - {serviceId}/api/v1 reserved for REST APIs |
-| 8b | v3 | x | | | - {serviceId}/ui/v1 reserved for UIs |
-| 8c | v3 | x | | | - {serviceId}/ws/v1 reserved for WebSockets |
-| 8d | v3 | x | | | - {serviceId}/graphql reserved for GraphQL APIs |
+| 8a | v3 | x | | | - `{serviceId}/api/v1` reserved for REST APIs |
+| 8b | v3 | x | | | - `{serviceId}/ui/v1` reserved for UIs |
+| 8c | v3 | x | | | - `{serviceId}/ws/v1` reserved for WebSockets |
+| 8d | v3 | x | | | - `{serviceId}/graphql` reserved for GraphQL APIs |
 | 8 | | | | | **Non-Versioned:** For non-versioned APIs or APIs versioned differently (e.g. z/OSMF), use the following formats: |
-| 8e | v3 | x | | | - {serviceId}/api reserved for REST APIs |
-| 8f | v3 | x | | | - {serviceId}/ui reserved for UIs |
-| 8g | v3 | x | | | - {serviceId}/ws reserved for WebSockets |
-| 8h | v3 | x | | | - {serviceId}/graphql reserved for GraphQL APIs |
+| 8e | v3 | x | | | - `{serviceId}/api` reserved for REST APIs |
+| 8f | v3 | x | | | - `{serviceId}/ui` reserved for UIs |
+| 8g | v3 | x | | | - `{serviceId}/ws` reserved for WebSockets |
+| 8h | v3 | x | | | - `{serviceId}/graphql` reserved for GraphQL APIs |
 | 9 | | | | | Registration of the service must be performed via one of the supported methods (mark which one applies, (a), (b) or (c)): |
 | 9a | v3 | x | | | a. Dynamic registration of an application |
 | 9b | v3 | x | | | b. Copying the static API definition YAML file to the workspace api-definitions directory |
