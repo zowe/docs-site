@@ -1,4 +1,4 @@
-module.exports = {
+﻿module.exports = {
   "whats-new": [
     //id of the sidebar
     "whats-new/zowe-announcements",
@@ -747,7 +747,27 @@ module.exports = {
   ],
   "extending": [
     "extend/extend-zowe-overview",
-    "extend/zowe-conformance-program",
+    {
+      type: "category",
+      label: "Zowe Conformance Program",
+      link: { type: "doc", id: "extend/zowe-conformance-program" },
+      items: [
+        {
+          type: "category",
+          label: "Zowe Conformance Test Evaluation Guide",
+          link: {
+            type: "doc",
+            id: "extend/zowe-conformance-test-evaluation-guide/zowe-conformance-test-evaluation-guide-overview",
+          },
+          items: [
+            "extend/zowe-conformance-test-evaluation-guide/zowe-cli-cteg",
+            "extend/zowe-conformance-test-evaluation-guide/zowe-api-ml-cteg",
+            "extend/zowe-conformance-test-evaluation-guide/zowe-application-framework-cteg",
+            "extend/zowe-conformance-test-evaluation-guide/zowe-explorer-vscode-cteg",
+          ],
+        },
+      ],
+    },
     {
       type: "category",
       label: "Developing server-side components",
