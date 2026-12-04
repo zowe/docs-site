@@ -56,8 +56,7 @@ In single-service deployment mode, jobname filters require updating, and rules a
 
 Single-service deployment mode runs all API ML components in a single JVM process. For backward compatibility reasons, this single JVM process handles connections to both the Gateway Service and the Discovery Service ports.
 
-The single-service API ML address space uses ports defined in `components.gateway.port` and `components.discovery.port` (defaults 7554 and 7553). The Discovery port is served by a separate listener whose bind address is configurable. The default binding of `0.0.0.0` does not make this port reachable only internally.
-<!-- AI Inference: Based on the story's description. The configuration property for the Discovery bind address is not named because it was not verified. -->
+The single-service API ML address space uses ports defined in `components.gateway.port` and `components.discovery.port` (defaults `7554` and `7553`). The Discovery port is served by a separate listener whose bind address is configurable. The default binding of `0.0.0.0` does not make this port reachable only internally.
 
 Update the network permissions to reflect this change. Ensure that both ports are under z/OS address space `ZWE1AG`.
 
@@ -89,7 +88,6 @@ Note that the message code `ZWEAM000I` remains unchanged.
 ### Stopping and starting components
 
 In single-service deployment mode, the Gateway, Discovery Service, API Catalog, Caching Service, and embedded authentication run in one JVM process under the jobname suffix `AG`. Embedded services cannot be stopped or started independently. To restart any of them, stop and start the entire single-service address space.
-<!-- AI Inference: Derived from the story's acceptance criteria. Not verified against the runtime behavior of the modify command in single-service mode. -->
 
 :::note
 This change affects only logs printed to spool or USS files. WTOs remain unchanged.

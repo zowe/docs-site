@@ -49,8 +49,7 @@ The API Gateway is a proxy server, built on Spring Cloud Gateway, and centralize
 ![Zowe API Mediation Layer](../getting-started/diagrams/api-ml-homepage-single-instance.png)
 
 * When the API Gateway is running, this server is accessible at `https://<ZOWE_HOST_ADDRESS>:7554/`.
-* When running on z/OS in single-service deployment mode, the server uses the jobname suffix of `AG`.
-* When running in multi-service deployment, the server uses the suffix `AG`.
+* When running on z/OS in single-service as well as multi-service deployment modes, the server uses the jobname suffix of `AG`.
 
 **Key capabilities of the API Gateway:**
 
@@ -70,9 +69,8 @@ The Discovery Service is the service registry of active services within Zowe API
 <details>
 <summary>Click here for details about the Discovery Service. </summary>
 
+* When running in a single-service deployment, port `7553` is served by a separate listener whose bind address is configurable. External user requests are handled through the API Gateway on port `7554`. Restrict access to port `7553` by configuring the bind address, firewall, or AT-TLS rules as appropriate for your environment. Do not rely on the default binding to keep this port internal.
 * When running in multi-service deployment, the Discovery Service can be accessed through the default URL `https://<ZOWE_HOST_ADDRESS>:7553`, making it possible to view a list of registered API services on the API discovery homepage.
-* When running in a single-service deployment, port `7553` is served by a separate listener whose bind address is configurable. External user requests are handled through the API Gateway on port `7554`. Restrict access to port `7553` by configuring the bind address, firewall, or AT-TLS rules as appropriate for your environment; do not rely on the default binding to keep this port internal.
-<!-- AI Inference: Wording based on the story's description of the Discovery listener. The configuration property that sets the bind address is not named because it was not verified. -->
 
 ![Zowe API Discovery](../getting-started/diagrams/api-discovery-single-service.png)
 
@@ -103,7 +101,6 @@ The API Catalog provides a list of the API services that have registered themsel
 
 * When the API Gateway is running, this server is accessible at `https://<ZOWE_HOST_ADDRESS>:7554/apicatalog/ui/v1`.
 * When the API Catalog is running, the API documentation of this server is accessible at `https://<ZOWE_HOST_ADDRESS>:7554/apicatalog/ui/v1/#/service/apicatalog`. The dashboard is available at `https://<ZOWE_HOST_ADDRESS>:7554/apicatalog/ui/v1/#/dashboard`.
-<!-- AI Inference: Route format `#/service/<serviceId>` and `#/dashboard` is from the story. The serviceIds used on this page (apicatalog, cachingservice, zlux, zss) are assumed from the old tile URLs and have not been verified through a running Gateway. -->
 * When running on z/OS in single-service deployment mode, the API Catalog is part of the API Gateway, which uses the jobname suffix of `AG`.
 * When running in multi-service deployment, the API Catalog uses the suffix `AC`.
 
@@ -131,8 +128,8 @@ For more information about the Caching service, see [Using the Caching Service](
 
 * When the API Gateway is running, this server is accessible at `https://<ZOWE_HOST_ADDRESS>:7554/cachingservice/api/v1`.
 * When the API Catalog is running, the API documentation of this server is accessible at `https://<ZOWE_HOST_ADDRESS>:7554/apicatalog/ui/v1/#/service/cachingservice`.
-* When configured in a multi-service deployment, the Caching Service runs on its own default port of `7555`.
 * When running on z/OS in single-service deployment mode, the Caching Service is part of the API Gateway, which uses the jobname suffix of `AG`.
+* When configured in a multi-service deployment, the Caching Service runs on its own default port of `7555`.
 * When running on z/OS in multi-service deployment mode, the Caching Service uses the jobname suffix of `CS`.
 
 **Key capabilities of the Caching Service:**
@@ -155,8 +152,8 @@ ZAAS is a core security service that validates user identity and manages access 
 
 The Zowe Authentication & Authorization Service (ZAAS) validates user identity and manages access control. It integrates directly with the API Gateway to ensure that incoming client requests are properly authenticated and authorized before they are routed to the appropriate downstream Zowe or z/OS services.
 
+* When running in single-service deployment, ZAAS is not a separate service. The authentication functionality of ZAAS is embedded in the API Gateway address space (jobname suffix `AG`) and is accessed via port `7554`. Port `7558` is not used.
 * When configured in a multi-service deployment mode, ZAAS runs as a separate service on its own default port of `7558`, with the jobname suffix `AZ`.
-* When running in single-service deployment, ZAAS is not a separate service. Its authentication functionality is embedded in the API Gateway address space (jobname suffix `AG`) and is accessed via port `7554`. Port `7558` is not used.
 
 **Key capabilities of ZAAS:**
 

@@ -16,7 +16,7 @@ The following diagram illustrates the single point of access through the Gateway
 ![API Mediation Layer Architecture diagram](./diagrams/service-relationship-diagram.png)
 
 ## Components
-The API Layer consists of the following key components:
+API Mediation Layer consists of the following key components:
 
 ### API Gateway
 
@@ -39,8 +39,7 @@ For more information, see [Using the Caching Service](../api-mediation/api-media
 
 ### Zowe Authentication and Authorization Service (ZAAS)
 
-ZAAS validates user identity and issues authentication tokens, such as JSON Web Tokens (JWT) and PassTickets, that support single sign-on. In multi-service deployment, ZAAS runs as a separate service. In single-service deployment, ZAAS functionality is embedded in the API Gateway address space and is not a separate service.
-<!-- AI Inference: Description condensed from docs/getting-started/zowe-architecture.md. -->
+ZAAS validates user credentials against the z/OS security manager and issues authentication tokens, such as JSON Web Tokens (JWT) and PassTickets, that support single sign-on. Services and clients use ZAAS to authenticate users and obtain tokens without implementing mainframe security themselves. In multi-service deployment, ZAAS runs as a separate service. In single-service deployment, ZAAS functionality is embedded in the API Gateway address space and is not a separate service. 
 
 ## Extending API ML by Onboarding new APIs
 The most important part of the ecosystem are the real API services that provide useful APIs. Use the following topics to understand what options you have for adding new APIs to the Mediation Layer:
