@@ -1,4 +1,4 @@
-# Upgrade checklist
+# Zowe server-side upgrade checklist
 
 The Zowe server-side upgrade checklist helps you plan, track, and perform an upgrade from an earlier Zowe v3.x version to Zowe v3.6.
 
