@@ -775,6 +775,7 @@ module.exports = {
               type: "category",
               label: "API Mediation Layer Quick start for development",
               items: [
+                "extend/extend-apiml/api-ml-tls-requirements",
                 "extend/extend-apiml/certificate-management-in-zowe-apiml",
                 "extend/extend-apiml/quick-start-for-development",
                 "extend/extend-apiml/api-mediation-layer-development-setup",
