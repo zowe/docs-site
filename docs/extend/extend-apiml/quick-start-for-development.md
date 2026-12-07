@@ -1,4 +1,4 @@
-# Quick Start for Development
+# API ML quick start for development
 
 To validate that a service is working properly with the API Mediation Layer, you first need to have a running instance of API Mediation Layer. Choose from the following options: 
 
