@@ -1,4 +1,4 @@
-const LATEST_VERSION = "v3.6.x";
+const LATEST_VERSION = "v3.7.x";
 const versionsArray = require("./versions.json");
 
 module.exports = {
@@ -238,6 +238,9 @@ module.exports = {
             current: {
               path: "stable",
               label: `${LATEST_VERSION}` + " LTS",
+            },
+            "v3.6.x": {
+              label: "v3.6.x LTS",              
             },
             "v3.5.x": {
               label: "v3.5.x LTS",              
