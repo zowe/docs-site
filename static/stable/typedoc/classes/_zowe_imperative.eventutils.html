@@ -3,8 +3,8 @@
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<title>EventUtils | Zowe Node.js SDK - v3.6.0</title>
-	<meta name="description" content="Documentation for Zowe Node.js SDK - v3.6.0">
+	<title>EventUtils | Zowe Node.js SDK - v3.7.0</title>
+	<meta name="description" content="Documentation for Zowe Node.js SDK - v3.7.0">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="stylesheet" href="../assets/css/main.css">
 </head>
@@ -22,7 +22,7 @@
 						<li class="state loading">Preparing search index...</li>
 						<li class="state failure">The search index is not available</li>
 					</ul>
-					<a href="../index.html" class="title">Zowe Node.js SDK - v3.6.0</a>
+					<a href="../index.html" class="title">Zowe Node.js SDK - v3.7.0</a>
 				</div>
 				<div class="table-cell" id="tsd-widgets">
 					<div id="tsd-filter">
@@ -95,17 +95,24 @@
 						<section class="tsd-index-section ">
 							<h3>Methods</h3>
 							<ul class="tsd-index-list">
+								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static"><a href="_zowe_imperative.eventutils.html#assertdirectory" class="tsd-kind-icon">assert<wbr>Directory</a></li>
+								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static"><a href="_zowe_imperative.eventutils.html#asserteventfile" class="tsd-kind-icon">assert<wbr>Event<wbr>File</a></li>
 								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-static"><a href="_zowe_imperative.eventutils.html#createevent" class="tsd-kind-icon">create<wbr>Event</a></li>
 								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-static"><a href="_zowe_imperative.eventutils.html#createsubscription" class="tsd-kind-icon">create<wbr>Subscription</a></li>
+								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static"><a href="_zowe_imperative.eventutils.html#ensuredirectory" class="tsd-kind-icon">ensure<wbr>Directory</a></li>
 								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-static"><a href="_zowe_imperative.eventutils.html#ensureeventsdirexists" class="tsd-kind-icon">ensure<wbr>Events<wbr>Dir<wbr>Exists</a></li>
 								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-static"><a href="_zowe_imperative.eventutils.html#ensurefileexists" class="tsd-kind-icon">ensure<wbr>File<wbr>Exists</a></li>
 								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-static"><a href="_zowe_imperative.eventutils.html#geteventcontents" class="tsd-kind-icon">get<wbr>Event<wbr>Contents</a></li>
 								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-static"><a href="_zowe_imperative.eventutils.html#geteventdir" class="tsd-kind-icon">get<wbr>Event<wbr>Dir</a></li>
+								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static"><a href="_zowe_imperative.eventutils.html#geteventsroot" class="tsd-kind-icon">get<wbr>Events<wbr>Root</a></li>
 								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-static"><a href="_zowe_imperative.eventutils.html#getlistofapps" class="tsd-kind-icon">get<wbr>List<wbr>OfApps</a></li>
 								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-static"><a href="_zowe_imperative.eventutils.html#issharedevent" class="tsd-kind-icon">is<wbr>Shared<wbr>Event</a></li>
 								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-static"><a href="_zowe_imperative.eventutils.html#isuserevent" class="tsd-kind-icon">is<wbr>User<wbr>Event</a></li>
+								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static"><a href="_zowe_imperative.eventutils.html#openeventfile" class="tsd-kind-icon">open<wbr>Event<wbr>File</a></li>
 								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-static"><a href="_zowe_imperative.eventutils.html#setupwatcher" class="tsd-kind-icon">setup<wbr>Watcher</a></li>
 								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-static"><a href="_zowe_imperative.eventutils.html#validateappname" class="tsd-kind-icon">validate<wbr>App<wbr>Name</a></li>
+								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static"><a href="_zowe_imperative.eventutils.html#validateeventpath" class="tsd-kind-icon">validate<wbr>Event<wbr>Path</a></li>
+								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static"><a href="_zowe_imperative.eventutils.html#validatepathcomponent" class="tsd-kind-icon">validate<wbr>Path<wbr>Component</a></li>
 								<li class="tsd-kind-method tsd-parent-kind-class tsd-is-static"><a href="_zowe_imperative.eventutils.html#writeevent" class="tsd-kind-icon">write<wbr>Event</a></li>
 							</ul>
 						</section>
@@ -114,6 +121,52 @@
 			</section>
 			<section class="tsd-panel-group tsd-member-group ">
 				<h2>Methods</h2>
+				<section class="tsd-panel tsd-member tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+					<a name="assertdirectory" class="tsd-anchor"></a>
+					<h3><span class="tsd-flag ts-flagStatic">Static</span> <span class="tsd-flag ts-flagPrivate">Private</span> assert<wbr>Directory</h3>
+					<ul class="tsd-signatures tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+						<li class="tsd-signature tsd-kind-icon">assert<wbr>Directory<span class="tsd-signature-symbol">(</span>directoryPath<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">void</span></li>
+					</ul>
+					<ul class="tsd-descriptions">
+						<li class="tsd-description">
+							<aside class="tsd-sources">
+								<ul>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L60">@zowe/imperative/src/events/src/EventUtils.ts:60</a></li>
+								</ul>
+							</aside>
+							<h4 class="tsd-parameters-title">Parameters</h4>
+							<ul class="tsd-parameters">
+								<li>
+									<h5>directoryPath: <span class="tsd-signature-type">string</span></h5>
+								</li>
+							</ul>
+							<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
+						</li>
+					</ul>
+				</section>
+				<section class="tsd-panel tsd-member tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+					<a name="asserteventfile" class="tsd-anchor"></a>
+					<h3><span class="tsd-flag ts-flagStatic">Static</span> <span class="tsd-flag ts-flagPrivate">Private</span> assert<wbr>Event<wbr>File</h3>
+					<ul class="tsd-signatures tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+						<li class="tsd-signature tsd-kind-icon">assert<wbr>Event<wbr>File<span class="tsd-signature-symbol">(</span>filePath<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">BigIntStats</span></li>
+					</ul>
+					<ul class="tsd-descriptions">
+						<li class="tsd-description">
+							<aside class="tsd-sources">
+								<ul>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L76">@zowe/imperative/src/events/src/EventUtils.ts:76</a></li>
+								</ul>
+							</aside>
+							<h4 class="tsd-parameters-title">Parameters</h4>
+							<ul class="tsd-parameters">
+								<li>
+									<h5>filePath: <span class="tsd-signature-type">string</span></h5>
+								</li>
+							</ul>
+							<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">BigIntStats</span></h4>
+						</li>
+					</ul>
+				</section>
 				<section class="tsd-panel tsd-member tsd-kind-method tsd-parent-kind-class tsd-is-static">
 					<a name="createevent" class="tsd-anchor"></a>
 					<h3><span class="tsd-flag ts-flagStatic">Static</span> create<wbr>Event</h3>
@@ -124,7 +177,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventUtils.ts#L155">@zowe/imperative/src/events/src/EventUtils.ts:155</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L248">@zowe/imperative/src/events/src/EventUtils.ts:248</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -137,6 +190,9 @@
 									</dd>
 									<dt>throws</dt>
 									<dd><p>{ImperativeError} If the application name is not recognized.</p>
+									</dd>
+									<dt>throws</dt>
+									<dd><p>{ImperativeError} If either name is not a single safe path component.</p>
 									</dd>
 									<dt>throws</dt>
 									<dd><p>{ImperativeError} If we are unable to create the &#39;.events&#39; directory.</p>
@@ -176,7 +232,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventUtils.ts#L183">@zowe/imperative/src/events/src/EventUtils.ts:183</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L277">@zowe/imperative/src/events/src/EventUtils.ts:277</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -221,6 +277,29 @@
 						</li>
 					</ul>
 				</section>
+				<section class="tsd-panel tsd-member tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+					<a name="ensuredirectory" class="tsd-anchor"></a>
+					<h3><span class="tsd-flag ts-flagStatic">Static</span> <span class="tsd-flag ts-flagPrivate">Private</span> ensure<wbr>Directory</h3>
+					<ul class="tsd-signatures tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+						<li class="tsd-signature tsd-kind-icon">ensure<wbr>Directory<span class="tsd-signature-symbol">(</span>directoryPath<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">void</span></li>
+					</ul>
+					<ul class="tsd-descriptions">
+						<li class="tsd-description">
+							<aside class="tsd-sources">
+								<ul>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L67">@zowe/imperative/src/events/src/EventUtils.ts:67</a></li>
+								</ul>
+							</aside>
+							<h4 class="tsd-parameters-title">Parameters</h4>
+							<ul class="tsd-parameters">
+								<li>
+									<h5>directoryPath: <span class="tsd-signature-type">string</span></h5>
+								</li>
+							</ul>
+							<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
+						</li>
+					</ul>
+				</section>
 				<section class="tsd-panel tsd-member tsd-kind-method tsd-parent-kind-class tsd-is-static">
 					<a name="ensureeventsdirexists" class="tsd-anchor"></a>
 					<h3><span class="tsd-flag ts-flagStatic">Static</span> ensure<wbr>Events<wbr>Dir<wbr>Exists</h3>
@@ -231,7 +310,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventUtils.ts#L116">@zowe/imperative/src/events/src/EventUtils.ts:116</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L198">@zowe/imperative/src/events/src/EventUtils.ts:198</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -242,6 +321,9 @@
 									<dt>throws</dt>
 									<dd><p>{ImperativeError} If we are unable to create the &#39;.events&#39; directory.</p>
 									</dd>
+									<dt>throws</dt>
+									<dd><p>{ImperativeError} If the path is outside the event tree or an event directory is a link.</p>
+									</dd>
 								</dl>
 							</div>
 							<h4 class="tsd-parameters-title">Parameters</h4>
@@ -249,7 +331,7 @@
 								<li>
 									<h5>directoryPath: <span class="tsd-signature-type">string</span></h5>
 									<div class="tsd-comment tsd-typography">
-										<p>The path to the directory.</p>
+										<p>The application directory directly beneath the configured &#39;.events&#39; directory.</p>
 									</div>
 								</li>
 							</ul>
@@ -267,7 +349,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventUtils.ts#L132">@zowe/imperative/src/events/src/EventUtils.ts:132</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L216">@zowe/imperative/src/events/src/EventUtils.ts:216</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -277,6 +359,9 @@
 								<dl class="tsd-comment-tags">
 									<dt>throws</dt>
 									<dd><p>{ImperativeError} If we are unable to create the event file required for event emission.</p>
+									</dd>
+									<dt>throws</dt>
+									<dd><p>{ImperativeError} If the path is unsafe, linked, or not a regular event file.</p>
 									</dd>
 								</dl>
 							</div>
@@ -303,7 +388,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventUtils.ts#L90">@zowe/imperative/src/events/src/EventUtils.ts:90</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L167">@zowe/imperative/src/events/src/EventUtils.ts:167</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -343,7 +428,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventUtils.ts#L105">@zowe/imperative/src/events/src/EventUtils.ts:105</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L186">@zowe/imperative/src/events/src/EventUtils.ts:186</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -370,6 +455,23 @@
 						</li>
 					</ul>
 				</section>
+				<section class="tsd-panel tsd-member tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+					<a name="geteventsroot" class="tsd-anchor"></a>
+					<h3><span class="tsd-flag ts-flagStatic">Static</span> <span class="tsd-flag ts-flagPrivate">Private</span> get<wbr>Events<wbr>Root</h3>
+					<ul class="tsd-signatures tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+						<li class="tsd-signature tsd-kind-icon">get<wbr>Events<wbr>Root<span class="tsd-signature-symbol">(</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span></li>
+					</ul>
+					<ul class="tsd-descriptions">
+						<li class="tsd-description">
+							<aside class="tsd-sources">
+								<ul>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L39">@zowe/imperative/src/events/src/EventUtils.ts:39</a></li>
+								</ul>
+							</aside>
+							<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">string</span></h4>
+						</li>
+					</ul>
+				</section>
 				<section class="tsd-panel tsd-member tsd-kind-method tsd-parent-kind-class tsd-is-static">
 					<a name="getlistofapps" class="tsd-anchor"></a>
 					<h3><span class="tsd-flag ts-flagStatic">Static</span> get<wbr>List<wbr>OfApps</h3>
@@ -380,7 +482,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventUtils.ts#L39">@zowe/imperative/src/events/src/EventUtils.ts:39</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L115">@zowe/imperative/src/events/src/EventUtils.ts:115</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -413,7 +515,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventUtils.ts#L78">@zowe/imperative/src/events/src/EventUtils.ts:78</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L155">@zowe/imperative/src/events/src/EventUtils.ts:155</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -445,7 +547,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventUtils.ts#L68">@zowe/imperative/src/events/src/EventUtils.ts:68</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L145">@zowe/imperative/src/events/src/EventUtils.ts:145</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -467,6 +569,32 @@
 						</li>
 					</ul>
 				</section>
+				<section class="tsd-panel tsd-member tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+					<a name="openeventfile" class="tsd-anchor"></a>
+					<h3><span class="tsd-flag ts-flagStatic">Static</span> <span class="tsd-flag ts-flagPrivate">Private</span> open<wbr>Event<wbr>File</h3>
+					<ul class="tsd-signatures tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+						<li class="tsd-signature tsd-kind-icon">open<wbr>Event<wbr>File<span class="tsd-signature-symbol">(</span>filePath<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span>, flags<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">number</span></li>
+					</ul>
+					<ul class="tsd-descriptions">
+						<li class="tsd-description">
+							<aside class="tsd-sources">
+								<ul>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L87">@zowe/imperative/src/events/src/EventUtils.ts:87</a></li>
+								</ul>
+							</aside>
+							<h4 class="tsd-parameters-title">Parameters</h4>
+							<ul class="tsd-parameters">
+								<li>
+									<h5>filePath: <span class="tsd-signature-type">string</span></h5>
+								</li>
+								<li>
+									<h5>flags: <span class="tsd-signature-type">number</span></h5>
+								</li>
+							</ul>
+							<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4>
+						</li>
+					</ul>
+				</section>
 				<section class="tsd-panel tsd-member tsd-kind-method tsd-parent-kind-class tsd-is-static">
 					<a name="setupwatcher" class="tsd-anchor"></a>
 					<h3><span class="tsd-flag ts-flagStatic">Static</span> setup<wbr>Watcher</h3>
@@ -477,12 +605,14 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventUtils.ts#L202">@zowe/imperative/src/events/src/EventUtils.ts:202</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L298">@zowe/imperative/src/events/src/EventUtils.ts:298</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
 								<div class="lead">
-									<p>Sets up a file watcher for a specific event, triggering callbacks when the event file is updated.</p>
+									<p>Sets up a file watcher for a specific event, triggering callbacks when the event file is updated.
+										Returning a watcher is not a readiness signal: registration may be queued until the next native I/O poll.
+									On macOS, file watchers are re-armed only after the native callback and its Promise continuations finish.</p>
 								</div>
 								<dl class="tsd-comment-tags">
 									<dt>throws</dt>
@@ -529,7 +659,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventUtils.ts#L51">@zowe/imperative/src/events/src/EventUtils.ts:51</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L127">@zowe/imperative/src/events/src/EventUtils.ts:127</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -557,6 +687,64 @@
 						</li>
 					</ul>
 				</section>
+				<section class="tsd-panel tsd-member tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+					<a name="validateeventpath" class="tsd-anchor"></a>
+					<h3><span class="tsd-flag ts-flagStatic">Static</span> <span class="tsd-flag ts-flagPrivate">Private</span> validate<wbr>Event<wbr>Path</h3>
+					<ul class="tsd-signatures tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+						<li class="tsd-signature tsd-kind-icon">validate<wbr>Event<wbr>Path<span class="tsd-signature-symbol">(</span>eventPath<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span>, isFile<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span></li>
+					</ul>
+					<ul class="tsd-descriptions">
+						<li class="tsd-description">
+							<aside class="tsd-sources">
+								<ul>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L48">@zowe/imperative/src/events/src/EventUtils.ts:48</a></li>
+								</ul>
+							</aside>
+							<div class="tsd-comment tsd-typography">
+								<div class="lead">
+									<p>Check containment and the fixed app/event layout before touching the filesystem.
+									The CLI home, event directories, and their ancestors must not be writable by untrusted users.</p>
+								</div>
+							</div>
+							<h4 class="tsd-parameters-title">Parameters</h4>
+							<ul class="tsd-parameters">
+								<li>
+									<h5>eventPath: <span class="tsd-signature-type">string</span></h5>
+								</li>
+								<li>
+									<h5>isFile: <span class="tsd-signature-type">boolean</span></h5>
+								</li>
+							</ul>
+							<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">string</span></h4>
+						</li>
+					</ul>
+				</section>
+				<section class="tsd-panel tsd-member tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+					<a name="validatepathcomponent" class="tsd-anchor"></a>
+					<h3><span class="tsd-flag ts-flagStatic">Static</span> <span class="tsd-flag ts-flagPrivate">Private</span> validate<wbr>Path<wbr>Component</h3>
+					<ul class="tsd-signatures tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+						<li class="tsd-signature tsd-kind-icon">validate<wbr>Path<wbr>Component<span class="tsd-signature-symbol">(</span>value<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span>, label<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">void</span></li>
+					</ul>
+					<ul class="tsd-descriptions">
+						<li class="tsd-description">
+							<aside class="tsd-sources">
+								<ul>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L31">@zowe/imperative/src/events/src/EventUtils.ts:31</a></li>
+								</ul>
+							</aside>
+							<h4 class="tsd-parameters-title">Parameters</h4>
+							<ul class="tsd-parameters">
+								<li>
+									<h5>value: <span class="tsd-signature-type">string</span></h5>
+								</li>
+								<li>
+									<h5>label: <span class="tsd-signature-type">string</span></h5>
+								</li>
+							</ul>
+							<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
+						</li>
+					</ul>
+				</section>
 				<section class="tsd-panel tsd-member tsd-kind-method tsd-parent-kind-class tsd-is-static">
 					<a name="writeevent" class="tsd-anchor"></a>
 					<h3><span class="tsd-flag ts-flagStatic">Static</span> write<wbr>Event</h3>
@@ -567,13 +755,18 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventUtils.ts#L231">@zowe/imperative/src/events/src/EventUtils.ts:231</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventUtils.ts#L329">@zowe/imperative/src/events/src/EventUtils.ts:329</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
 								<div class="lead">
 									<p>Writes event data to the corresponding event file in JSON format.</p>
 								</div>
+								<dl class="tsd-comment-tags">
+									<dt>throws</dt>
+									<dd><p>{ImperativeError} If the event path is unsafe, linked, or changes while being opened.</p>
+									</dd>
+								</dl>
 							</div>
 							<h4 class="tsd-parameters-title">Parameters</h4>
 							<ul class="tsd-parameters">
@@ -644,11 +837,20 @@
 							<li class="current tsd-kind-class tsd-parent-kind-module">
 								<a href="_zowe_imperative.eventutils.html" class="tsd-kind-icon">Event<wbr>Utils</a>
 								<ul>
+									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+										<a href="_zowe_imperative.eventutils.html#assertdirectory" class="tsd-kind-icon">assert<wbr>Directory</a>
+									</li>
+									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+										<a href="_zowe_imperative.eventutils.html#asserteventfile" class="tsd-kind-icon">assert<wbr>Event<wbr>File</a>
+									</li>
 									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-static">
 										<a href="_zowe_imperative.eventutils.html#createevent" class="tsd-kind-icon">create<wbr>Event</a>
 									</li>
 									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-static">
 										<a href="_zowe_imperative.eventutils.html#createsubscription" class="tsd-kind-icon">create<wbr>Subscription</a>
+									</li>
+									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+										<a href="_zowe_imperative.eventutils.html#ensuredirectory" class="tsd-kind-icon">ensure<wbr>Directory</a>
 									</li>
 									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-static">
 										<a href="_zowe_imperative.eventutils.html#ensureeventsdirexists" class="tsd-kind-icon">ensure<wbr>Events<wbr>Dir<wbr>Exists</a>
@@ -662,6 +864,9 @@
 									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-static">
 										<a href="_zowe_imperative.eventutils.html#geteventdir" class="tsd-kind-icon">get<wbr>Event<wbr>Dir</a>
 									</li>
+									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+										<a href="_zowe_imperative.eventutils.html#geteventsroot" class="tsd-kind-icon">get<wbr>Events<wbr>Root</a>
+									</li>
 									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-static">
 										<a href="_zowe_imperative.eventutils.html#getlistofapps" class="tsd-kind-icon">get<wbr>List<wbr>OfApps</a>
 									</li>
@@ -671,11 +876,20 @@
 									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-static">
 										<a href="_zowe_imperative.eventutils.html#isuserevent" class="tsd-kind-icon">is<wbr>User<wbr>Event</a>
 									</li>
+									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+										<a href="_zowe_imperative.eventutils.html#openeventfile" class="tsd-kind-icon">open<wbr>Event<wbr>File</a>
+									</li>
 									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-static">
 										<a href="_zowe_imperative.eventutils.html#setupwatcher" class="tsd-kind-icon">setup<wbr>Watcher</a>
 									</li>
 									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-static">
 										<a href="_zowe_imperative.eventutils.html#validateappname" class="tsd-kind-icon">validate<wbr>App<wbr>Name</a>
+									</li>
+									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+										<a href="_zowe_imperative.eventutils.html#validateeventpath" class="tsd-kind-icon">validate<wbr>Event<wbr>Path</a>
+									</li>
+									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-private tsd-is-static">
+										<a href="_zowe_imperative.eventutils.html#validatepathcomponent" class="tsd-kind-icon">validate<wbr>Path<wbr>Component</a>
 									</li>
 									<li class=" tsd-kind-method tsd-parent-kind-class tsd-is-static">
 										<a href="_zowe_imperative.eventutils.html#writeevent" class="tsd-kind-icon">write<wbr>Event</a>
