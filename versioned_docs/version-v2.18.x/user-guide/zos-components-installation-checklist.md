@@ -16,7 +16,7 @@ Choose from the following installation options to install Zowe server-side compo
 
 | Task | Results | Time Estimate |  
 |--------------------|----|------|
-|  **Option 1: [Install Zowe with SMP/E](./install-zowe-smpe)** <br />(Optionally install via [Server Install Wizard](./install-zowe-server-install-wizard.md))<br /><br /> **Option 2: [Install Zowe with z/OSMF from a portable software instance](./install-zowe-pswi)** <br /><br /> **Option 3: [Install Zowe SMP/E build with z/OSMF workflow](./install-zowe-smpe-zosmf-workflow)** <br /><br /> **Option 4: [Install Zowe via a convenience build (PAX file)](../user-guide/install-zowe-zos-convenience-build.md)**<br />(Optionally install via [Server Install Wizard](./install-zowe-server-install-wizard.md))                     | Executables and binaries are unpaxed on the mainframe                |   1 hour                     |
+|  **Option 1: [Install Zowe with SMP/E](./install-zowe-smpe.md)** <br />(Optionally install via [Server Install Wizard](./install-zowe-server-install-wizard.md))<br /><br /> **Option 2: [Install Zowe with z/OSMF from a portable software instance](./install-zowe-pswi.md)** <br /><br /> **Option 3: [Install Zowe SMP/E build with z/OSMF workflow](./install-zowe-smpe-zosmf-workflow.md)** <br /><br /> **Option 4: [Install Zowe via a convenience build (PAX file)](../user-guide/install-zowe-zos-convenience-build.md)**<br />(Optionally install via [Server Install Wizard](./install-zowe-server-install-wizard.md))                     | Executables and binaries are unpaxed on the mainframe                |   1 hour                     |
 
 ## Configuring Zowe z/OS Components 
 
@@ -68,7 +68,7 @@ You can configure your system to enable HA. This configuration is not required t
 | [Configure Sysplex for high availability](../user-guide/configure-sysplex.md) | The Parallel Sysplex environment is set up.  | 30 minutes | 
  [Configure z/OSMF for high availability in Sysplex](../user-guide/systemrequirements-zosmf-ha.md)| The z/OSMF server is set up to provide continuous availability of REST services.  | 30 minutes | 
 [Configure the Caching Service for HA](../user-guide/configure-caching-service-ha.md)| State data persistent in HA mode is centralized.  | 30 minutes |
-[Define the `haInstances` section in your zowe.yaml](../appendix/zowe-yaml-configuration/#yaml-configurations---hainstances)| A dedicated section for `haInstances` is created in your zowe.yaml file. | 30 minutes |
+[Define the `haInstances` section in your zowe.yaml](../appendix/zowe-yaml-configuration.md/#yaml-configurations---hainstances)| A dedicated section for `haInstances` is created in your zowe.yaml file. | 30 minutes |
 
 ## Starting and Stopping Zowe  
 

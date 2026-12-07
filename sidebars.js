@@ -9,6 +9,17 @@ module.exports = {
       link: { type: "doc", id: "whats-new/release-notes/release-notes-overview" },
       collapsed: false,
       items: [
+        {
+          type: "category", // doc(default), 'link'(external links), 'ref'(page without without sidebar)
+          label: "Version 3.6.0",
+          className: "ToCheadercolor",
+          link: { type: "doc", id: "whats-new/release-notes/v3_6_0" },
+          items: [
+            "whats-new/release-notes/v3_6_0-client", 
+            "whats-new/release-notes/v3_6_0-server",             
+          ],        
+        },
+        "whats-new/release-notes/v3_5_0",        
         "whats-new/release-notes/v3_4_1",
         "whats-new/release-notes/v3_4_0",
         "whats-new/release-notes/v3_3_1",
@@ -25,6 +36,7 @@ module.exports = {
       className: "ToCheadercolor",
       collapsed: true,
       items: [  
+        "whats-new/release-notes/v2_18_6",          
         "whats-new/release-notes/v2_18_5",  
         "whats-new/release-notes/v2_18_4",  
         "whats-new/release-notes/v2_18_3",   
@@ -51,7 +63,7 @@ module.exports = {
         "whats-new/release-notes/v2_2_0",
         "whats-new/release-notes/v2_1_0",
         "whats-new/release-notes/v2_0_0",
-      ],
+      ]
     },
   ],
   "getting-started": [
@@ -88,9 +100,9 @@ module.exports = {
         "getting-started/zowe-high-availability"
       ],
     },
+    "getting-started/zowe-resources",
     "getting-started/zowe_faq",
     "appendix/zowe-glossary",
-    "getting-started/zowe-resources",
     {
       type: "category", // doc(default), 'link'(external links), 'ref'(page without without sidebar)
       label: "Zowe V3",
@@ -99,8 +111,7 @@ module.exports = {
         "whats-new/zowe-v3-frequently-asked-questions",
         "whats-new/zowe-v3-office-hours",
         "whats-new/zowe-v3-conformance-criteria",
-        "whats-new/zowe-v3-migration",
-        "whats-new/upgrade-from-convenience-build-to-pswi-smpe",
+        "whats-new/api-ml-v3.6-upgrade-and-security-enhancements",
       ],
     },
     {
@@ -110,16 +121,10 @@ module.exports = {
       items: [
         "getting-started/zowe_v2_faq",
         "getting-started/zowe-office-hours",
-        {
-          type: "doc",
-          label: "Migrating from Zowe V1 to Zowe V2",
-          className: "ToCitemcolor",
-          id: "extend/migrate-extensions",
-        },
       ],
     },
     "whats-new/zowe-compatibility-statement-v3",
-  ],
+  ],  
   "setup": [
     "user-guide/install-overview",
     {
@@ -138,6 +143,7 @@ module.exports = {
             "user-guide/install-nodejs-zos",
             "user-guide/address-security-requirements",
             "user-guide/address-authentication-requirements",
+            "user-guide/api-mediation/configuring-passtickets-for-zosmf-authentication",
             "user-guide/configure-uss",
             "user-guide/address-storage-requirements",
             "user-guide/address-network-requirements",
@@ -147,6 +153,7 @@ module.exports = {
         {
           type: "category",
           label: "Installing",
+          link: { type: "doc", id: "user-guide/installing" },
           items: [
            {
               type: "category",
@@ -230,16 +237,27 @@ module.exports = {
               label: "Configuring certificates",
               link: { type: "doc", id: "user-guide/configure-certificates" },
               items: [
-                "user-guide/certificates-configuration-questionnaire",
-                "user-guide/certificate-configuration-scenarios",
-                "user-guide/import-certificates",
-                "user-guide/generate-certificates",
-                "user-guide/use-certificates",
-                "user-guide/certificates-setup",
-                "user-guide/tls-configuration",
-                "user-guide/configuring-at-tls-for-zowe-server-single-service",
-                "user-guide/configuring-at-tls-for-zowe-server",
-                "user-guide/using-icsf-hardware-private-keys",
+                {
+                  type: "category",
+                  label: "Zowe Assisted Certificate Setup",
+                  items: [
+                    "user-guide/certificates-configuration-questionnaire",
+                    "user-guide/certificates-configuration-scenarios",
+                    "user-guide/certificates-workflow-setup"
+                  ]
+                },
+                {
+                  type: "category",
+                  label: "Advanced Certificate Topics",
+                  items: [
+                    "user-guide/certificates-trust-off-platform",
+                    "user-guide/tls-configuration",
+                    "user-guide/configuring-at-tls-for-zowe-server-single-service",
+                    "user-guide/configuring-at-tls-for-zowe-server",
+                    "user-guide/using-icsf-hardware-private-keys",
+                  ]
+                },
+                "user-guide/certificates-finalize-configuration"
               ],
             },
             {
@@ -260,10 +278,15 @@ module.exports = {
             }
           ]
         },
-        "user-guide/start-zowe-zos",
+        { 
+          "type": "category", 
+          "label": "Starting and Stopping Zowe",
+          "link": { "type": "doc", "id": "user-guide/start-zowe-zos" },
+          "items": [
+            "user-guide/zos-preflight"
+          ]
+        },
         "user-guide/verify-zowe-runtime-install",
-        "user-guide/upgrade-zos",
-        "user-guide/backout-zos",
         {
           type: "category",
           label: "Advanced server-side configuration",
@@ -300,7 +323,7 @@ module.exports = {
                   "items": [
                     "user-guide/api-mediation/configuration-multi-tenancy-routing",
                     "user-guide/api-mediation/configuration-cors",
-                    "user-guide/api-mediation/configuration-url-handling",
+                    "user-guide/api-mediation/configuration-using-strict-url-validation",
                     "user-guide/api-mediation/configuration-gateway-retry-policy",
                     "user-guide/api-mediation/configuration-unique-cookie-name-for-multiple-zowe-instances",
                     "user-guide/api-mediation/configuration-access-specific-instance-of-service",
@@ -339,16 +362,28 @@ module.exports = {
                     "extend/extend-apiml/api-mediation-redis"
                   ]
                 },
+                {
+                  "type": "category",
+                  "label": "Configuring API ML observability",
+                  "link": { "type": "doc", "id": "user-guide/api-mediation/observability/configuring-apiml-observability" },
+                  "items": [
+                    "user-guide/api-mediation/observability/quick-start-configuration-of-apiml-observability",
+                    "user-guide/api-mediation/observability/advanced-configuration-of-apiml-observability-with-an-otel-collector",
+                    "user-guide/api-mediation/observability/index-of-otel-zos-attributes",
+                    "user-guide/api-mediation/observability/sample-output-from-apiml-otel",
+                  ]
+                },
                 "user-guide/api-mediation/configuration-customizing-the-api-catalog-ui",
                 "user-guide/api-mediation/configuration-logging",
                 "user-guide/api-mediation/wto-message-on-startup",
+                "user-guide/api-mediation/config-allowed-domains-for-service-reg",
               ]
             },
             "user-guide/configmgr-using",
             "user-guide/install-configure-zos-extensions",
             "user-guide/mvd-configuration",
           ],
-        }
+        },
       ],
     },
     {
@@ -363,6 +398,7 @@ module.exports = {
           link: { type: "doc", id: "user-guide/cli-install-configure-zosmf" },
           items: [
             "user-guide/cli-install-configure-zosmf-security",
+            "user-guide/configure-workload-management",
           ],
         },
         {
@@ -389,7 +425,6 @@ module.exports = {
                 "user-guide/cli-configure-cli-on-os-where-scs-unavailable",
               ],
             },
-            "user-guide/cli-updatingcli",
             {
               type: "category",
               label: "Configuring Zowe CLI",
@@ -411,7 +446,6 @@ module.exports = {
             "user-guide/cli-uninstall",
           ],
         },
-
         {
           type: "category",
           label: "Zowe Explorer installation",
@@ -427,6 +461,14 @@ module.exports = {
               items: [
                 "user-guide/ze-install-zowe-explorer-cics-ext",
                 "user-guide/ze-ftp-install-ze-ftp-ext",
+              ],
+            },
+            {
+              type: "category",
+              label: "Configuring and deploying Zowe Remote SSH",
+              link: { type: "doc", id: "getting-started/ze-configuring-zowe-remote-ssh" },
+              items: [
+                "getting-started/ze-zrs-install-methods",
               ],
             },
             "user-guide/ze-profiles",
@@ -448,6 +490,31 @@ module.exports = {
       ],
     },
   ],
+ "upgrade": [
+  "upgrade/upgrading-zowe",
+  {
+    type: "category",
+    label: "Zowe server-side components",
+    collapsed: false,
+    items: [
+      "upgrade/upgrading-zowe-v3",
+      "upgrade/upgrade-zowe-v2",
+      "upgrade/upgrade-zowe-no-downtime",
+      "upgrade/upgrade-to-single-service-apiml-deployment",
+      "upgrade/migrate-from-convenience-build-to-pswi-smpe",
+      "upgrade/downgrade-to-a-previous-zowe-version",
+    ]
+  },
+  {
+    type: "category",
+    label: "Zowe client-side components",
+    collapsed: false,
+    items: [
+      "upgrade/cli-updatingcli",
+      "upgrade/ze-updatingze",
+    ]
+  }
+],
   "use": [
     "user-guide/zowe-getting-started-tutorial",
     {
@@ -523,6 +590,17 @@ module.exports = {
               items: [
               ],
             },
+                        {
+              type: "category",
+              label: "Using API ML observability",
+              link: { type: "doc", id: "user-guide/api-mediation/observability/using-observability/using-apiml-observability" },
+              items: [
+            "user-guide/api-mediation/observability/using-observability/understanding-apiml-telemetry-signals",
+            "user-guide/api-mediation/observability/using-observability/apiml-observability-use-cases",
+            "user-guide/api-mediation/observability/using-observability/customizing-and-interpreting-apiml-otel-log-signals",
+            "user-guide/api-mediation/observability/using-observability/log-signal-examples-and-attribute-mapping",
+              ],
+            },
             {
               type: "category",
               label: "Using API Catalog",
@@ -542,6 +620,7 @@ module.exports = {
       label: "Zowe client-side components",
       collapsed: false,
       items: [
+          "user-guide/ways-to-connect-to-mainframe",        
         {
           type: "category",
           label: "Using Zowe CLI",
@@ -611,6 +690,7 @@ module.exports = {
           items: [
             "user-guide/ze-managing-profiles",
             "user-guide/ze-authentication-methods",
+            "user-guide/zowe-remote-ssh",
             "user-guide/ze-usage-tips",
             "user-guide/ze-using-using-environment-variables",
             "user-guide/ze-working-with-data-sets",
@@ -837,7 +917,7 @@ module.exports = {
         {
           type: "category",
           label: "Troubleshooting Zowe API Mediation Layer",
-          link: { type: "doc", id: "troubleshoot/troubleshoot-apiml", },
+          link: { type: "doc", id: "troubleshoot/troubleshoot-apiml" },
           items: [
             "troubleshoot/troubleshoot-apiml-error-codes",
             "troubleshoot/known-issues-with-apiml",
@@ -912,7 +992,6 @@ module.exports = {
     type: "category",
     label: "Troubleshooting z/OS Services",
     collapsed: false,
-    link: { type: "doc", id: "troubleshoot/troubleshooting" },
     items: [
       "troubleshoot/zOS_services/Unable-to-generate-unique-CeaTso-APPTAG",
           ],
@@ -952,6 +1031,7 @@ module.exports = {
 
     "appendix/zowe-cli-command-reference",
     "appendix/zowe-yaml-configuration",
+    "appendix/security-breaking-changes",
     {
       type: "category",
       label: "ZWE Server Command Reference",
@@ -961,13 +1041,13 @@ module.exports = {
           type: "autogenerated",
           dirName: "appendix/zwe_server_command_reference"
         }
-      ]
+      ]  
     },
     "appendix/bill-of-materials",
     {
       type: "link",
       label: "Third Party Software Requirements",
-      href: "https://github.com/zowe/docs-site/tree/master/tpsr/tpsr-v3.4.1.md",
+      href: "https://github.com/zowe/docs-site/tree/master/tpsr/tpsr-v3.6.x.md",
     },
   ],
 }

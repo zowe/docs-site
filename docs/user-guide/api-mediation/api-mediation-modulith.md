@@ -1,13 +1,12 @@
-# Enabling Single-Service deployment of API Mediation Layer
+# Enabling single-service deployment of API Mediation Layer
 
 Zowe version 3.3.0 introduced the option to switch the execution mode for API Mediation Layer (API ML) 
-configuration from the previous multiple-service option to a single-service option based on "[modulith](https://medium.com/@harsard/understanding-monolith-modulith-and-microservices-f96555545c0c)" architecture. 
+configuration from the previous multiple-service option to a single-service option based on "[modulith](https://medium.com/zowe/from-microservices-to-modulith-how-zowe-api-ml-evolved-for-simplicity-and-performance-aaf3a8c501a7)" architecture. 
 
 From Zowe version 3.4.0 onwards, we recommend the single-service option. The workflow for new installations 
 will set the single-service deployment option in `zowe.yaml`. 
 
-:::info
-Required roles: System Programmer, Network Administrator
+:::info Required roles: System Programmer, Network Administrator
 :::
 
 This **single-service deployment mode** (which is also referred to as modulith mode) is an alternative to the multi-service scheme which brings the following performance benefits and simplification in configuration for new installations:
@@ -16,7 +15,8 @@ This **single-service deployment mode** (which is also referred to as modulith m
 Enhanced performance, faster startup times, reduced CPU and memory consumption
 * **Operational Efficiency**  
 Simplified deployment processes, a single JVM process, decreased network traffic
-* **Unified configuration options**
+* **Unified configuration options**  
+Manage parameters for all API ML services within a single `apiml` configuration block in the zowe.yaml file, thereby reducing the complexity of maintaining separate settings for the Gateway, Discovery, API Catalog, and Caching services.
 * **Simplified debugging**  
 Tracking communication between the API ML services to determine the cause and source of issues not required 
 
@@ -32,6 +32,10 @@ Review the following architecture of API ML single-service deployment mode.
 ## Limitations
 
 Kubernetes is not supported in Zowe 3.4 single-service deployment mode.
+
+### System Requirements 
+
+Single-service deployment mode requires a **minimum of 1024 MB (1 GB)** of Java heap memory. Ensure that your z/OS address space has sufficient memory available. For details about configuring heap size for the single-service deployment, see [Customizing Java Heap Sizes](./configuration-customizing-java-heap-sizes.md).
 
 ## Breaking Changes
 
@@ -59,7 +63,7 @@ Update the network permissions to reflect this change. Ensure that both ports ar
 The remaining ports described under the `API Mediation Layer` category in the multi-service deployment section of article [Address Network Requirements](../address-network-requirements.md#component-ports) (defaults 7552, 7555, and 7558) are no longer used in single-service deployment mode. 
 
 :::note
-The Caching Service is enabled in single-service deployment mode and the default is `infinispan`. Note that the  `infinispan` storage solution requires additional ports. For more information, see [Caching Service Infinispan ports](../address-network-requirements.md#caching-service-infinispan-ports).
+In single-service deployment mode, the Caching Service is enabled by default, and **`infinispan` is the required storage option**. Startup validation rejects the `inMemory`, `redis`, and `VSAM` storage modes. The `inMemory`, `redis`, and `VSAM` storage modes apply only to supported multi-service deployments. Note that the `infinispan` storage solution requires additional ports. For more information, see [Caching Service Infinispan ports](../address-network-requirements.md#caching-service-infinispan-ports).
 :::
 
 ### Update log prefix
@@ -87,7 +91,7 @@ This change affects only logs printed to spool or USS files. WTOs remain unchang
 
 ### Update AT-TLS rules
 
-If your installation is configured with AT-TLS, you will need to update the rules. Perform the following updates to the PAGENT rules:
+If your installation is configured with AT-TLS, you are required to update the rules. Perform the following updates to the PAGENT rules:
 
 1. Update job name filters to use `ZWE1AG`.
    
@@ -96,7 +100,7 @@ If your installation is configured with AT-TLS, you will need to update the rule
 
     * Remove rules that apply to communication between Gateway, Discovery Service, API Catalog, and Caching Service.
     * Remove all rules that apply to the core components except for rules that apply to the Gateway Service (`ZWE1AG`).
-    * Remove ports which are no longer used from the server rules. See [Enabling AT-TLS rules](../../user-guide/configuring-at-tls-for-zowe-server#inbound-rules). 
+    * Remove ports which are no longer used from the server rules. For details, see [Enabling AT-TLS rules](../../user-guide/configuring-at-tls-for-zowe-server#inbound-rules). 
 
 :::note Notes:
 * In High Availability scenarios, TCP communication still exists between LPARs for the Discovery Service port.
@@ -120,7 +124,14 @@ To enable single-service deployment mode for API ML, perform the following chang
         enabled: true
     ```
 
-    **Note:** If the Caching Service is not configured on your system, follow the steps described in [Using the Caching Service](./api-mediation-caching-service.md) to configure the Caching Service. The Caching Service is enabled by default in the single-service deployment of API Mediation Layer.
+    :::note Notes:  
+    * If the Caching Service is not configured on your system, follow the steps described in [Using the Caching Service](./api-mediation-caching-service.md) to configure the Caching Service. The Caching Service is enabled by default in the single-service deployment of API Mediation Layer.
+
+    * To enable the debug mode in  single-service deployment, configure one of the following parameters:
+        * `components.apiml.logging.level: debug` (recommended)
+        * `components.apiml.debug: true` 
+    
+    ```
 
 2. Start the Zowe started task.
 
@@ -129,7 +140,7 @@ To enable single-service deployment mode for API ML, perform the following chang
 It is possible to revert to the original multi-service deployment mode by reverting changes in the `zowe.yaml` file:
 
 1. Disable the `apiml` component:
-    Set `components.apiml.enabled` to `false`.
+   Set `components.apiml.enabled` to `false`.
 
 2. Start the Zowe started task.
 

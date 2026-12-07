@@ -11,8 +11,14 @@ For more information about variable names in the following table, see the [Zowe 
 ## Component Ports
 
 Most Components of Zowe are HTTPS servers. The ports of each and their default jobnames are listed below.
-The ports can be customized for each component by editing the value of `components.<component-name>.port` within the Zowe YAML file.
-Each Jobname has a default prefix of ZWE1, but that can be customized via the `zowe.job.prefix` value in the Zowe YAML file. The ports used are different between single-service deployment and multi-service deployment.
+The ports can be customized for each component by editing the value of `components.component-name.port` within the Zowe YAML file.
+Each Jobname has a default prefix of ZWE1, but that can be customized via the `zowe.job.prefix` value in the Zowe YAML file. The ports used are different between single-service API ML deployment and multi-service API ML deployment.
+
+:::note
+**Internal and External Port Isolation**
+
+Zowe v3 supports the use of separate internal and external listeners to isolate communication for registration of the services to API ML from external communication. For information on how to configure these listeners and their associated ports, see [Interface Binding and Traffic Isolation](#interface-binding-and-traffic-isolation) later in this article.
+:::
 
 ### Single-service deployment
 
@@ -20,7 +26,7 @@ Each Jobname has a default prefix of ZWE1, but that can be customized via the `z
 |------|------|--------------|---------------------|------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 7553 | API Mediation Layer | discovery    | ZWE1**AG**          | AGW        | Discovery server port which dynamic API services can issue APIs to register or unregister themselves.                                                                                                                |
 | 7554 | API Mediation Layer | gateway      | ZWE1**AG**          | AGW        | The northbound edge of the API Gateway used to accept client requests.  This port must be exposed outside the z/OS network so clients (web browsers, VS Code, processes running the Zowe CLI) can reach the gateway. |
-| 7556 | App Framework | app-server   | ZWE1**DS** & ZWE1SV | D          | The Zowe Desktop (also known as ZLUX) port used to log in through web browsers.                                                                                                                                      |
+| 7556 | App Framework | app-server   | ZWE1**DS** & ZWE1**SV** | D          | The Zowe Desktop (also known as ZLUX) port used to log in through web browsers.                                                                                                                                      |
 | 7557 | App Framework | zss          | ZWE1**SZ**          | SZ         | Z Secure Services (ZSS) provides REST API services to ZLUX, used by the File Editor application and other ZLUX applications in the Zowe Desktop.                                                                     |
 
 ### Multi-service deployment
@@ -32,7 +38,7 @@ Each Jobname has a default prefix of ZWE1, but that can be customized via the `z
 | 7554 | API Mediation Layer | gateway | ZWE1**AG** | AGW | The northbound edge of the API Gateway used to accept client requests before routing them to registered API services.  This port must be exposed outside the z/OS network so clients (web browsers, VS Code, processes running the Zowe CLI) can reach the gateway. |
 | 7555 | API Mediation Layer | Caching Service | ZWE1**CS** | ACS | Port of the Caching Service that is used to share state between different Zowe instances in a high availability topology. |
 | 7558 | API Mediation Layer | zaas | ZWE1**AZ** | AZ | Used for the Zowe Authentication and Authorization Service. This port receives internal connections only. |
-| 7556 | App Framework | app-server | ZWE1**DS** & ZWE1SV | D | The Zowe Desktop (also known as ZLUX) port used to log in through web browsers. |
+| 7556 | App Framework | app-server | ZWE1**DS** & ZWE1**SV** | D | The Zowe Desktop (also known as ZLUX) port used to log in through web browsers. |
 | 7557 | App Framework | zss | ZWE1**SZ** | SZ | Z Secure Services (ZSS) provides REST API services to ZLUX, used by the File Editor application and other ZLUX applications in the Zowe Desktop. |
 
 ## Application Server Jobname for Port
@@ -52,16 +58,80 @@ The Caching Service will use these additional ports if enabled (`components.cach
 
 | Port number | zowe.yaml variable name | Purpose |
 |-------------|------|------|
-| 7601        | zowe.components.caching-service.storage.infinispan.jgroups.keyExchange.port | The port at which the key server in Infinispan is listening. If the port is not available, the next port is probed, up to port+5. Used by the key server (server) to create an SSLServerSocket and by clients to connect to the key server. |
-| 7600        | zowe.components.caching-service.storage.infinispan.jgroups.port | Bind port for the socket that is used to form an Infinispan cluster. |
+| 7601        | components.caching-service.storage.infinispan.jgroups.keyExchange.port | The port at which the key server in Infinispan is listening. Used by the key server to create an SSLServerSocket and by clients to connect to the key server. |
+| 7600        | components.caching-service.storage.infinispan.jgroups.port | Bind port for the socket that is used to form an Infinispan cluster. |
 
-## IP Addresses
+The AT-TLS stack does not include the separate `SSL_KEY_EXCHANGE` protocol or socket.
 
-Zowe's servers by default use the TCP IP address `0.0.0.0` which assigns the servers to be available on all network interfaces available to the jobs.
+## Network Configuration
 
-If this default is not desired, it is recommended to use [TCPIP port assignment statements](https://www.ibm.com/docs/en/zos/2.5.0?topic=assignments-profiletcpip-port) to restrict the IP & ports of each server by their jobnames. The jobnames of each Zowe component is derived from the property `zowe.job.prefix` and `<component-suffix>` as shown in the table prior.
+Configure how Zowe identifies and binds to network interfaces on your system. The default behavior binds to all interfaces, but it is possible to configure binding to just a specific subset of available Network Interfaces (NIC).
 
-When `zowe.job.prefix` is `ZWE1`, an example of port reservations with a fixed IP of `10.11.12.13` could be as follows with single-service deployment:
+### Interface Binding and Traffic Isolation
+
+By default, Zowe binds to the wildcard address `0.0.0.0`, making Zowe services available on all network interfaces. This configuration is recommended for environments where strict interface isolation is not required.
+
+Zowe V3 uses two listeners to separate internal traffic from external traffic:
+
+* **Internal Port**  
+Used for services to register themselves with the API Mediation Layer. This traffic is typically restricted to the internal network.
+
+* **External Port**  
+The primary access point for all external user access (Web UI, CLI, VS Code) and onboarded services. This is the port used for opening firewalls and defining external access rules.
+
+If you need to restrict Zowe to specific TCP/IP stacks or separate internal service traffic from external traffic, use the following properties in zowe.yaml:
+
+* **zowe.network.server.listenAddresses**  
+Defines the specific IP address or a comma-separated list of addresses for the server to bind to (replacing the default `0.0.0.0` wildcard).
+
+* **components.apiml.internal.discovery.address**  
+Defines the address used specifically for internal listeners (service-to-service communication). Configuring this parameter ensures that internal discovery traffic remains on a protected or local interface.
+
+* **zowe.externalPort**  
+Specifies the primary port number (default `7554`) used for external user access to Zowe services. This value defines the entry point for end-user traffic.
+
+* **zowe.externalDomains**    
+Specifies authorized domain names or hostnames through which Zowe expects to be contacted. 
+
+**Example:**
+```yaml
+zowe:
+  network:
+    server:
+      # Binds to two of the Network Interfaces available on the system.
+      listenAddresses: "10.11.12.13, 11.12.13.14"
+  
+  # The main external port for incoming traffic
+  externalPort: 7554
+
+  # List of valid domains for the Zowe instance
+  externalDomains: 
+    - "zowe.example.com"
+
+components:
+  apiml:
+    internal:
+      # Defines the address for the communication from z/OS services to the endpoint managing registration of the services. 
+      discovery:
+        address: "127.0.0.1"    
+```
+
+:::note Binding to Multiple TCP/IP Stacks 
+
+In environments with multiple TCP/IP stacks, you can bind Zowe to specific addresses across those stacks by providing a comma-separated list in the `zowe.network.server.listenAddresses` property. Zowe startup scripts automatically parse this list to ensure the services bind correctly to every specified interface.
+:::
+
+### TCP/IP Port Reservations
+
+The best practice is to use TCP/IP port assignment statements to restrict the IP and ports of each server by their jobnames. The jobnames of each Zowe component is derived from the property `zowe.job.prefix` and `component-suffix`. For details, see the topic _PROFILE.TCPIP port assignments_ in the IBM documentation.
+
+When `zowe.job.prefix` is set to `ZWE1`, the external IP is `10.11.12.13`. The port reservations should be configured to reflect traffic isolation.
+
+**Single-Service Deployment**
+
+In a single-service deployment, API ML components run under a single started task jobname (default `ZWE1AG`).
+
+**Example:**
 
 ```plaintext
    7553 TCP ZWE1AG BIND 10.11.12.13 ; Zowe Discovery
@@ -71,8 +141,11 @@ When `zowe.job.prefix` is `ZWE1`, an example of port reservations with a fixed I
    7557 TCP ZWE1SZ BIND 10.11.12.13 ; Zowe ZSS
 ```
 
+**Multi-Service Deployment**
 
-With multi-service deployment, it could be as follows:
+In a multi-service deployment, each API ML component runs in its own address space with a unique jobname suffix.
+
+**Example:**
 
 ```plaintext
    7552 TCP ZWE1AC BIND 10.11.12.13 ; Zowe API Catalog
@@ -85,4 +158,10 @@ With multi-service deployment, it could be as follows:
    7558 TCP ZWE1AZ BIND 10.11.12.13 ; Zowe ZAAS
 ```
 
-:::note This TCP IP setting is valid for the Zowe Server started with `JOBNAME=ZWE1SV` option, for example `S ZWESLSTC,JOBNAME=ZWE1SV`. :::
+:::note
+
+This TCP/IP setting is valid for the Zowe Server started with `JOBNAME=` parameter to match the prefix. For example `S ZWESLSTC,JOBNAME=ZWE1SV`.
+:::
+
+
+

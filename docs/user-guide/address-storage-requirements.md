@@ -1,6 +1,6 @@
 # Addressing storage requirements 
 
-:::info Roles required: storage administrator, system programmer
+:::info Required role: storage administrator, system programmer
 :::
 
 Ensure that you have sufficient storage depending on the installation method. Review the storage requirements according 
@@ -31,6 +31,7 @@ ZAAS | 128MB
 Discovery Service | 128MB
 API Catalog | 128MB
 Caching Service | 256MB
+API ML Single-Service (apiml) | 1024MB (1 GB minimum)
 
 ### JVM Memory
 
@@ -53,12 +54,11 @@ If limits need to be set, it is recommended to verify your environment with the 
 
 #### Setting a direct memory buffer limit
 
-To set a direct memory buffer limit, set the following property:
-  `zowe.environments.JAVA_OPTS`: `-XX:MaxDirectMemorySize=<value><k|K|m|M|g|G>`
+To set a direct memory buffer limit, set the following property in the `zowe.yaml` configuration file:
+  `components.gateway.jvm.XX_MaxDirectMemorySize`.  
+In single-service deployments, use `components.apiml.jvm.XX_MaxDirectMemorySize`.
 
-* **`<value><k|K|m|M|g|G>`**  
-Specifies the limit size and unit.  
-**Example:** `64M` is a 64 Megabyte limit.
+Specifies the limit size as `<value><k|K|m|M|g|G>` Example: 64M.
 
 #### Establishing a fixed thread pool
 
@@ -70,7 +70,9 @@ The initial number of threads
 The maximum number of threads  
 **Default:** Up to 200 threads
 
-**Note:** Updating these environment values impacts all Java-based services running as part of the Zowe Server.
+:::note
+These are Spring Boot environment overrides passed to every Java service, not dedicated zowe.yaml properties. Updating these environment values impacts all Java-based services running as part of the Zowe Server.
+:::
 
 The following example shows the configuration of all applicable parameters:
 
@@ -82,7 +84,6 @@ zowe:
   environments:
     SERVER_TOMCAT_THREADS_MIN_SPARE: 100
     SERVER_TOMCAT_THREADS_MAX: 100
-    JAVA_OPTS: "-XX:MaxDirectMemorySize=64M"
 
 components:
   gateway:
@@ -90,6 +91,8 @@ components:
     heap:
       init: 256
       max: 256
+    jvm: 
+      XX_MaxDirectMemorySize: 64M
   discovery:
     enabled: true
     heap:
@@ -115,7 +118,7 @@ It is recommended to set `REGION=0M` in the STC, which is the default setting. S
 For more details about specifying the region size, see the following links:  
 * [Specifying Region Size](https://www.ibm.com/docs/en/zos/3.1.0?topic=limit-specifying-region-size) in the IBM documenation
 * [Address space region size](../user-guide/configure-uss.md#address-space-region-size) in Zowe Docs
-* [Resources](../user-guide/install-zowe-pswi-deployment.md#resources-) in the article _Installing Product Software Using z/OSMF Deployments_ in Zowe Docs
+* [Memory Allocation Recommendation](../user-guide/install-zowe-pswi-deployment.md#memory-allocation-recommendation) in the article _Installing Product Software Using z/OSMF Deployments_ in Zowe Docs
 
 When setting a memory limit, consider all running Zowe services, the typical workload, and a buffer to the memory requirement.
 :::

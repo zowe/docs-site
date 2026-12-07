@@ -15,6 +15,17 @@ const data = [
       </>
     ),
   },
+    {
+    title: "Upgrade to Zowe V3",
+    link: "https://docs.zowe.org/stable/upgrade/upgrade-zowe-v3.html",
+    icon: "img/zowe-icon.png",
+    description: (
+      <>
+        Support for Zowe V2 ends March 30, 2027. Use <a href="https://docs.zowe.org/stable/upgrade/upgrade-zowe-v3.html">this guide</a> to upgrade
+        to Zowe V3, which transitions to maintenance on March 1, 2027. 
+      </>
+    ),
+  },
 ];
 
 function Resource({ title, link, icon, description }) {
@@ -27,7 +38,7 @@ function Resource({ title, link, icon, description }) {
         src={useBaseUrl(icon)}
       />
       <p>{description}</p>
-      <a className={clsx("margin-top--sm", styles.posAbsolute)} href={link}>
+      <a className={clsx("margin-top--lg", styles.posAbsolute)} href={link}>
         {title}
       </a>
     </div>

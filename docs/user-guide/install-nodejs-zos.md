@@ -9,8 +9,8 @@ To ensure a successful Zowe server-side installation on z/OS, certain components
 
 | Component | Prerequisite | Zowe v2.x (LTS) | Zowe v3.x (Current) | Notes |
 | :-------- | :----------- | :------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Zowe Application Framework (ZLUX / Desktop)** | Node.js | Node.js 20, or 22 | **Node.js 20, or 22** | The Zowe Desktop and many of its web-based applications are built on Node.js and require a 64-bit z/OS port of Node.js to function. **The Zowe Application Framework itself does not directly require Java.** |
-| **API Mediation Layer (APIML)** | Java | IBM Java SDK 11 (or OpenJDK 11).<br /> Java 21 is also supported in Zowe v2.18.2. and later v2.18 minor releases.<br />| **IBM Semeru Runtime Certified Edition for z/OS, Version 17** (or OpenJDK 17) <br /> Java 21 is also supported in Zowe v3.2. and later releases. <br />| The API Mediation Layer, as a core Zowe component, requires a 64-bit Java Runtime Environment (JRE) or Java Development Kit (JDK) for z/OS. **The API Mediation Layer itself does not directly require Node.js.** |
+| **Zowe Application Framework (ZLUX / Desktop)** | Node.js | Node.js 18, 20, 22 or 24 | **Node.js 18, 20, 22 or 24** | The Zowe Desktop and many of its web-based applications are built on Node.js and require a 64-bit z/OS port of Node.js to function. **The Zowe Application Framework itself does not directly require Java.** |
+| **API Mediation Layer (API ML) v3** | Java | IBM Java SDK 17 or 21| **IBM Semeru Runtime Certified Edition for z/OS, Version 17** (or OpenJDK 17) <br /> Java 21 is supported in Zowe v3.2 and later releases.  | The API Mediation Layer, as a core Zowe component, requires a 64-bit Java Runtime Environment (JRE) or Java Development Kit (JDK) for z/OS. **The API Mediation Layer v3 itself does not directly require Node.js if running API ML without the app-server enabled.** |
 | **General Zowe Setup & Integration** | z/OSMF | Highly Recommended | Highly Recommended | While Zowe can operate in limited scenarios without z/OSMF, it is **highly recommended** for full functionality, robust security integrations (SAF roles, certificates), simplified certificate management, and leveraging many underlying z/OS services. Zowe is architected for seamless integration with z/OSMF across all its components. | 
  
 
@@ -29,15 +29,19 @@ Node.js is not required if using Docker instead of z/OS, or if running Zowe with
 #### Application server Node.js requirements
 
 The app-server component requires one of the following Node.js versions:
+  * v18.x
   * v20.x
-  * v22.x 
+  * v22.x
+  * v24.x
 
 #### Supported Node.js versions
 
 <details>
 <summary> Click here for details about the node.js versions supported by Zowe. </summary>
 
-The following Node.js versions are supported to run Zowe. See the [Node.js hardware and software prerequisites for Zowe](#nodejs-hardware-and-software-prerequisites-for-zowe) section for the prerequisites that are required by Zowe.
+The following Node.js versions are supported to run Zowe. Node.js version `20.19.0` and version `22.19.0` are the minimum versions which are supported to run Zowe 3.6 and higher versions.
+
+See the [Node.js hardware and software prerequisites for Zowe](#nodejs-hardware-and-software-prerequisites-for-zowe) section for the prerequisites that are required by Zowe.
 
 The corresponding [IBM SDK for Node.js - z/OS documentation](https://www.ibm.com/docs/en/sdk-nodejs-zos) lists all the prerequisites for Node.js. Some software packages, which might be listed as prerequisites there, are **NOT** required by Zowe. Specifically, you do **NOT** need to install Python, Make, Perl, or C/C++ runtime or compiler.  If you can run `node --version` successfully, you have installed the prerequisites required by Zowe.
 
@@ -63,16 +67,12 @@ You can obtain IBM SDK for Node.js - z/OS for free in one of the following ways:
 
 For more information, see the blog ["Options on how to obtain IBM Open Enterprise SDK for Node.js"](https://community.ibm.com/community/user/ibmz-and-linuxone/blogs/bruce-armstrong/2022/07/27/options-on-how-to-obtain-ibm-open-enterprise-sdk-f).
 
-Here's a rewritten version of that section, aiming for improved readability, clarity, and flow while retaining all the essential information.
-
----
-
 ### Node.js Hardware and Software Prerequisites for Zowe
 
 To successfully install and run Node.js for Zowe on z/OS, ensure your system meets the following hardware and software requirements:
 
 **Hardware:**
-*   IBM zEnterprise® 196 (z196) or newer.
+*   IBM z13&trade; or newer.
 
 **Software:**
 *   z/OS UNIX System Services (USS) enabled.
@@ -155,6 +155,8 @@ When z/OSMF is present and configured, Zowe automatically detects and leverages 
 :::
 
 :::note
+Before you run Zowe on z/OS 2.5 with Java 21, ensure that you install the software update, PTF 'z/OS 2.5 PTF UI95696'. For more information, see [Java 21 users receiving CEE3728S under z/OS 2.5](https://www.ibm.com/support/pages/java-21-users-receiving-cee3728s-under-zos-25)
+For a full list of the latest supported versions of z/OS, Java, and Node.js, see the Zowe Compatibility Matrix in [zowe.org](https://www.zowe.org/compatibility).
 For specific z/OS security configuration options pertaining to the Zowe server-side components in your setup, consult [Security customization of your z/OS system](./configure-zos-system.md).
 ::: 
 
