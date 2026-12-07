@@ -16,6 +16,10 @@ Follow the steps described in this article to ensure a smooth upgrade to Zowe v3
 2. [**Upgrading the runtime**](#upgrading-the-runtime) to Zowe v3.6.
 3. [**Verify the upgrade**](#verifying-the-upgrade) with the post-upgrade checklist.
 
+:::tip
+Use the [Zowe server-side upgrade checklist](./zowe-server-side-upgrading-checklist.md) to plan and track the upgrade tasks in the order that you should perform them.
+:::
+
 :::note
 The workspace directory should be re-created only if you are using the app-server component. 
 :::
