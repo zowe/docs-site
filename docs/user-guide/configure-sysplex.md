@@ -58,15 +58,3 @@ The `VIPADISTRIBUTE` statement with `PREFERRED` and `BACKUP` settings is used to
 
 All Zowe instances are bound to the DVIPA x.x.x.V. With both z/OS systems active in the Sysplex, the preferred Zowe instance, SYSA receives all new incoming requests.
 If SYSA fails, new work requests to Zowe are routed to the server on SYSB. When SYSA resumes normal operations, new work requests for Zowe are routed to SYSA again.  This is the default behavior because the `AUTOSWITCHBACK` parameter of the `VIPADISTRIBUTE` statement is in effect by default.
-
-If you do not want the distributor to switch back to the preferred target when it becomes available, you can specify the `NOAUTOSWITCHBACK` parameter for the `VIPADISTRIBUTE` statement.
-
-```plaintext
-VIPADYNAMIC                                                      
-  VIPADEFINE  255.255.255.0 x.x.x.V
-  VIPADISTRIBUTE DEFINE DISTM HOTSTANDBY NOAUTOSWITCHBACK x.x.x.V 
-     PORT 7554 DESTIP
-        x.x.x.A  PREFERRED 
-        x.x.x.B  BACKUP                                         
-ENDVIPADYNAMIC
-```

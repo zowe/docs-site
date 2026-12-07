@@ -63,6 +63,16 @@ The file `_defaultVT.json` within the `vt-ng2` app folder `/config/storageDefaul
 }
 ```
 
+### Restrict TN3270 or VT connections
+
+Use the following settings to restrict terminal connections:
+- `components.<terminal>.allowList` - allowed hostnames, IP addresses, or CIDR subnets.
+- `components.<terminal>.allowPorts` - allowed ports or port ranges.
+
+Replace `<terminal>` with the component name `tn3270-ng2` or `vt-ng2`.
+
+See [terminal](https://github.com/zowe/zowe-install-packaging/blob/v3.x/staging/files/examples/components/terminals.yaml) and [HA terminal](https://github.com/zowe/zowe-install-packaging/blob/v3.x/staging/files/examples/components/terminals-ha.yaml) examples for more details.
+
 ## Network configuration
 
 :::note
@@ -248,7 +258,7 @@ You can check if a ZSS plug-in supports 64 bit or 31 bit ZSS by reading the `plu
 In each component or extension you have, its manifest file states if there are `appFw` plug-in entries.
 In each folder referenced by the `appFw` section, you see a `pluginDefinition.json` file.
 Within that file, if you see a section that says `type: 'service'`, then you can check its ZSS mode support.
-If the service has the property `libraryName64`, then it supports 64 bit. If it says `libraryName31`, then it supports 31 bit. Both might exist if it supports both. If it instead only contains `libraryName`, this is ambigious and deprecated, and most likely that plug-in only supports 31 bit ZSS. A plug-in only supporting 31 bit ZSS must be recompiled for 64 bit support, so you must contact the developers to accomplish that.
+If the service has the property `libraryName64`, then it supports 64 bit. If it says `libraryName31`, then it supports 31 bit. Both might exist if it supports both. If it instead only contains `libraryName`, this is ambiguous and deprecated, and most likely that plug-in only supports 31 bit ZSS. A plug-in only supporting 31 bit ZSS must be recompiled for 64 bit support, so you must contact the developers to accomplish that.
 
 Example: [the sample angular app supports both 31 bit and 64 bit zss](https://github.com/zowe/sample-angular-app/blob/083855582e8a82cf48abc21e15fa20bd59bfe180/pluginDefinition.json#L50-L53)
 
@@ -323,6 +333,10 @@ You can also control access to the JSON files. The files are accessible directly
 By default, RBAC is disabled and all authenticated Zowe users can access all dataservices. To enable RBAC, follow these steps:
 
 1. To enable RBAC, set the `components.zss.dataserviceAuthentication.rbac` and `components.app-server.dataserviceAuthentication.rbac` variables to `true` in the Zowe configuration file.
+
+:::note
+A dataservice can declare `requiresRbac: true` in its `pluginDefinition.json`. If `components.app-server.dataserviceAuthentication.rbac` is set to `false`, requests to this dataservice are rejected with HTTP status `403` and message `ZWED0315E`. For more information, see [Requiring RBAC for a dataservice](../extend/extend-desktop/mvd-dataservices.md#requiring-rbac-for-a-dataservice).
+:::
 
 ### Controlling app access for all users
 
@@ -504,4 +518,3 @@ When you `disable` cluster mode, you lose the following benefits:
 ### To turn the cluster mode off
 
 - Include `zowe.environments.ZLUX_NO_CLUSTER=1` in the `zowe.yaml` file.
-
