@@ -63,7 +63,7 @@ Update the network permissions to reflect this change. Ensure that both ports ar
 The remaining ports described under the `API Mediation Layer` category in the multi-service deployment section of article [Address Network Requirements](../address-network-requirements.md#component-ports) (defaults 7552, 7555, and 7558) are no longer used in single-service deployment mode. 
 
 :::note
-In single-service deployment mode, the Caching Service is enabled by default, and **`infinispan` is the required storage option**. Other storage modes are not supported in single-service deployment mode. Note that the `infinispan` storage solution requires additional ports. For more information, see [Caching Service Infinispan ports](../address-network-requirements.md#caching-service-infinispan-ports).
+In single-service deployment mode, the Caching Service is enabled by default, and **`infinispan` is the required storage option**. Startup validation rejects the `inMemory`, `redis`, and `VSAM` storage modes. The `inMemory`, `redis`, and `VSAM` storage modes apply only to supported multi-service deployments. Note that the `infinispan` storage solution requires additional ports. For more information, see [Caching Service Infinispan ports](../address-network-requirements.md#caching-service-infinispan-ports).
 :::
 
 ### Update log prefix

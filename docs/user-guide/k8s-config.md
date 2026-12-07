@@ -104,7 +104,7 @@ To create and modify [ConfigMaps](https://kubernetes.io/docs/concepts/configurat
 
 a. To make Zowe v2 certificates work in Kubernetes, in your `zowe.yaml` (in runtime directory), you need to:
 
-- set `zowe.verifyCertificate` to `STRICT` mode.
+- set `zowe.verifyCertificates` to `STRICT` mode.
 - set `zowe.setup.certificate.pkcs12.caAlias`. Default alias is `local_ca`.
 - set `zowe.setup.certificate.pkcs12.caPassword`. The value you set for your password must match the password that was used when the CA keystore was created.
 - make sure the certificate that you are using have defined the following domains in certificate Subject Alt Name (SAN):

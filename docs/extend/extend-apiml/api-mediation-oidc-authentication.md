@@ -229,7 +229,6 @@ components:
          client:
            registration:
              <provider-id>:
-               issuer: <issuer-URL>
                clientId: <client-id>
                clientSecret: <secret>
            provider:
@@ -239,15 +238,13 @@ components:
                userInfoUri: <issuer-URL>/v1/userinfo
                userNameAttribute: sub
                jwkSetUri: <issuer-URL>/v1/keys
-
-
 ```
+
+The Gateway reads these settings from the component-local `ZWE_configs_spring_security_oauth2_client_*` environment variables. In single-service mode, set them under `components.apiml.spring.security.oauth2.client.*`. The provider id cannot contain an underscore.
+
 - **provider-id**  
   The ID of the Identity provider. Currently supported options are `okta` and `entra`.
-- **components.gateway.spring.security.oauth2.client.registration.\<provider-id>.issuer**    
-  The URL of the Token issuer.  
-  Example: `https://dev-okta.com/oauth2`.
-- **components.gateway.spring.security.oauth2.client.registration.\<provider-id>.clientId**    
+- **components.gateway.spring.security.oauth2.client.registration.\<provider-id>.clientId**       
   The Client application ID.
 - **components.gateway.spring.security.oauth2.client.registration.\<provider-id>.clientSecret**    
   The Client application secret.
@@ -281,7 +278,7 @@ For more information about the Zowe CLI Identity Federation Plug-in, see the [RE
  In the zowe.yaml file, configure the following properties:
 
 - **components.gateway.apiml.security.oidc.enabled**  
-   Set the value to `true` to enable OIDC resource server functionality for authentication.
+   Set the value to `true` to enable OIDC resource server functionality for authentication. In single-service mode, set the values under `components.apiml.apiml.security.oidc.*`.
 
 - **components.gateway.apiml.security.oidc.registry**  
   Specifies the SAF registry used to group the identities recognized as having OIDC identity mapping. The registry name is the string used during the creation of the mapping between the distributed and mainframe user identities. For more information, see **distributed-identity-registry-name** value used in the [ESM configuration](#esm-configuration-prerequisites).
@@ -366,7 +363,7 @@ Use the following curl command to make a REST request with the OIDC token to the
 curl --location --request POST "https://HOSTNAME:PORT/gateway/api/v1/auth/oidc-token/validate" --header 'Content-Type: application/json' --data "{\"token\": \"$OIDC_TOKEN\", \"serviceId\": \"$SERVICE_ID\"}"
 ```
 
-An HTTP `204` code is returned if the validation passes. The single-service deployment returns HTTP `204` with no body. The standalone ZAAS deployment currently returns HTTP `200` with the token claims in the response body. Treat any `2xx` status as a successful validation. Failure to validate returns an HTTP `40x` error.
+An HTTP `204` code is returned if the validation passes. Failure to validate returns an HTTP `40x` error.
 :::
 
 :::note Azure Entra ID OIDC notes:
