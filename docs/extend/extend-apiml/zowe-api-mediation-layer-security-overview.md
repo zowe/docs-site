@@ -110,20 +110,26 @@ API ML requires TLS-secured HTTPS communication for all internal services. Each 
 
 You can override ciphers that are used by the HTTPS servers in API ML services by configuring properties of the Gateway, Discovery Service, and [API Catalog](#zowe-api-ml-services) (the web UI that displays registered API services).
 
-**Note:** You do not need to rebuild `.jar` files when you override the default values in shell scripts.
+The default value for each service can be found in the [application.yml](https://github.com/zowe/api-layer/blob/v3.x.x/gateway-service/src/main/resources/application.yml) file. The default configuration is packed in `.jar` files. 
 
-The default value for each service can be found in the [application.yml](https://github.com/zowe/api-layer/blob/master/gateway-service/src/main/resources/application.yml) file. The default configuration is packed in `.jar` files. 
+### Configuring Ciphers in the `zowe.yaml` file
 
-### Overriding Ciphers on z/OS
-Modify the component launch parameters in the shell script located at  
-```
-<RUNTIME_DIR>/components/<APIML_COMPONENT>/bin/start.sh 
-```
-by adding the following Java property:
+Set the following ciphers in the `zowe.yaml` file:
 
+```yaml
+zowe:
+  network:
+    server:
+      tls:
+        ciphers: <cipher-list>
+    client:
+      tls:
+        ciphers: <cipher-list>
 ```
--Dapiml.security.ciphers=<cipher-list>
-```
+
+:::note
+The client list defaults to the server list. You can also set the ciphers under `components.gateway.zowe.network.*`(all components) or, in single-service deployments, `components.apiml.zowe.network.*`. The first value set takes precedence in the order component → gateway → zowe.network. Set minTls and maxTls under the same tls keys.
+:::
 
 ### Overriding Ciphers on Localhost (Development)
 
@@ -152,10 +158,10 @@ The API ML authentication token in the form of JWT is signed with an asymmetric 
 - **Private Key Location:**  
 Stored under the alias localhost within the PKCS12 keystore located at: `${KEYSTORE_DIRECTORY}/localhost/localhost.keystore.p12`. The public key necessary to validate the JWT signature is read from the keystore.
 
-- Public Key Verification: Third-party applications can programmatically validate the JWT signature by pulling the public key in standard [JWK format](https://datatracker.ietf.org/doc/html/rfc7517) from the following Gateway endpoint:
-    ```
-    /gateway/api/v1/auth/keys/public
-    ```
+- Public Key Verification: Third-party applications can programmatically validate the JWT signature by retrieving the public key from one of the following Gateway endpoints:
+    - `/gateway/api/v1/auth/keys/public` returns the public key in PEM format.
+    - `/gateway/api/v1/auth/keys/public/all` and `/gateway/api/v1/auth/keys/public/current` return a JSON Web Key Set in [JWK format](https://datatracker.ietf.org/doc/html/rfc7517).
+    
 ## z/OSMF JSON Web Tokens Support
 
 Your z/OSMF instance can be enabled to support JWTs as described in [Enabling JSON Web Token support](https://www.ibm.com/support/knowledgecenter/SSLTBW_2.4.0/com.ibm.zos.v2r4.izua300/izuconfig_EnableJSONWebTokens.htm).
@@ -163,5 +169,5 @@ In this case, Zowe API ML adopts and passes through the z/OSMF-generated JWT ins
 
 Under this setup:
 
-- Core authentication endpoints like `/gateway/api/v1/login` and `/gateway/api/v1/check` remain fully functional and function in the same way as without z/OSMF JWT.
-- The Gateway endpoint `/gateway/api/v1/auth/keys/public` dynamically serves the z/OSMF JSON Web Key (JWK) to allow clients to verify token signatures natively.
+- Core authentication endpoints like `/gateway/api/v1/auth/login` and `/gateway/auth/check` remain fully functional and function in the same way as without z/OSMF JWT.
+- The Gateway endpoints `/gateway/api/v1/auth/keys/public/all` and `/gateway/api/v1/auth/keys/public/current` dynamically serve the z/OSMF JSON Web Key (JWK) to allow clients to verify token signatures natively.

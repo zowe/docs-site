@@ -23,10 +23,16 @@ Zowe uses the Caching Service to centralize the state data persistent in high av
 
 * **Infinispan**
 * **inMemory**
-* **VSAM** 
+* **VSAM** (deprecated; available only in multi-service deployment mode)
 
 :::note
 If you are running the Caching Service off platform, such as a Linux or Windows container image, it is also possible to specify `redis` as your storage method.  
+:::
+
+:::note
+The `inMemory`, `redis`, and `VSAM` storage methods apply only to supported multi-service deployments. In the recommended single-service deployment mode, startup validation requires `infinispan`.
+
+In an installed Zowe configuration, the launcher `defaults.yaml` selects `infinispan`. The standalone API ML script and schema fall back to `inMemory` when no storage mode is provided. The single-service API ML startup script falls back to `infinispan`.
 :::
 
 For more information about how the Caching Service can be used, see [Using the Caching Service](../user-guide/api-mediation/api-mediation-caching-service.md).
@@ -43,7 +49,7 @@ To enable Personal Access Token support when using the Caching Service, **Infini
 
   _Infinispan_ is designed to be run mainly on z/OS as this storage method offers high performance. To enable this method, set the value of `components.caching-service.storage.mode` to `infinispan` in the `zowe.yaml` configuration file.
 
-  _Infinispan_ environment variables are not currently following the v2 naming convention, so these variables must be defined in the `zowe.environments` section. For more information about these properties and their values, see [Infinispan configuration](../extend/extend-apiml/api-mediation-infinispan.md#infinispan-configuration).
+  Avoid raw environment variable overrides, because the startup script `-D` arguments replace the environment variable values. For more information about these properties and their values, see [Infinispan configuration](../extend/extend-apiml/api-mediation-infinispan.md#infinispan-configuration).
 
   ``` yaml
   components:
@@ -55,9 +61,15 @@ To enable Personal Access Token support when using the Caching Service, **Infini
           jgroups:
             port: 7600
             keyExchange:
-              port:7601
+              port: 7601
   ```
 
+  In single-service mode (when the Caching Service is deployed as an embedded component alongside the Gateway rather than as a standalone service), the configured port **7555** is ignored. Instead, the Gateway communicates with the Caching Service using an internal single-service port.
+
+:::note
+Infinispan introduced virtual threads on Java 21+. On z/OS, however, virtual threads cause JGroups cluster communication to stall, when running in High Availability (HA) mode, due to thread pinning. We recommend the enablement of this feature only on non-z/OS platforms. 
+The virtual threads functionality is disabled by default. To enable this feature, set `components.caching-service.storage.infinispan.useVirtualThreads` to `true` in your `zowe.yaml` configuration file.
+:::
 
 ### inMemory
 
@@ -65,24 +77,29 @@ To enable Personal Access Token support when using the Caching Service, **Infini
   
    To use this method, set the `components.caching-service.storage.mode` value to `inMemory` in the `zowe.yaml` configuration file. When this method is enabled, the Caching Service does not persist any data.  
 
+   :::note
+   The `inMemory` storage method applies only to supported multi-service deployments. Single-service deployment mode requires `infinispan`.
+   :::
+
    ``` yaml
     components:
       caching-service:
         enabled: true
         port: 7555
-          storage:
-            evictionStrategy: reject
-            mode: inMemory
-            size: 10000
+        storage:
+          evictionStrategy: reject
+          mode: inMemory
+          size: 10000
    ```
-   
-   In single-service mode (when the Caching Service is deployed as an embedded component alongside the Gateway rather than as a standalone service), the configured port **7555** is ignored. Instead, the Gateway communicates with the Caching Service using an internal single-service port.
-
 
 ### VSAM (Deprecated)
 
   :::note
   _VSAM_ support in the Caching Service will be removed in a future release.
+  :::
+
+  :::note
+  The `VSAM` storage method applies only to supported multi-service deployments. Single-service deployment mode requires `infinispan`.
   :::
 
   The _VSAM_ storage method allows you to use the VSAM dataset as storage for the Caching service. You can use `zwe init vsam` command to generate a proper dataset.
@@ -111,11 +128,10 @@ To enable Personal Access Token support when using the Caching Service, **Infini
   Specifies the data set name that the `ZWECSVSM` JCL creates, and is used to replace all occurrences of `#dsname` in the `ZWECSVSM` data set.
 
     :::note
-    The `ZWECSVSM` JCL defines the key length and record length of the VSAM instance. If the key length and record length of this JCL is changed,
-    `zowe.environments.CACHING_STORAGE_VSAM_KEYLENGTH` and `zowe.environments.CACHING_STORAGE_VSAM_RECORDLENGTH` must be set to the new values.
+    The `ZWECSVSM` JCL defines the key length and record length of the VSAM instance. The Caching Service startup scripts do not map VSAM key length, record length, or encoding settings from `zowe.yaml`. If you change the key length and record length in the `ZWECSVSM` JCL, set `zowe.environments.CACHING_STORAGE_VSAM_KEYLENGTH` and `zowe.environments.CACHING_STORAGE_VSAM_RECORDLENGTH` to the new values.
     :::
 
-  - **components.caching-service.storage.mode**  
+  - **zowe.setup.vsam.mode**  
   Specifies the access mode for the VSAM data set — either [`Record Level Sharing (RLS)`](https://www.ibm.com/support/pages/vsam-record-level-sharing-rls-overview)
  or `NONRLS`. Use `RLS` for Sysplex environments where concurrent access is required; otherwise, NONRLS is also supported.
 
@@ -141,11 +157,19 @@ To enable Personal Access Token support when using the Caching Service, **Infini
 
 ### Redis
 
+:::note
+The `redis` storage method applies only to supported multi-service deployments. Single-service deployment mode requires `infinispan`.
+:::
+
  _Redis_ is not available if you are running the API Mediation Layer on z/OS under Unix System Services.  _Redis_ is intended for when API ML is running off platform, such as in a Linux or Windows container as part of a hybrid cloud deployment.
 
 To enable this method, set the value of `components.caching-service.storage.mode` to `redis` in the `zowe.yaml` configuration file.  
    
-A range of values which control the redis nodes, sentinel and ssl properties also need to be set in the `zowe.yaml` file.  For more information on these properties and their values, see [Redis configuration](../extend/extend-apiml/api-mediation-redis.md#redis-configuration).  
+A range of values which control the redis nodes, sentinel and ssl properties also need to be set. For more information on these properties and their values, see [Redis configuration](../extend/extend-apiml/api-mediation-redis.md#redis-configuration).  
+
+:::note
+The Caching Service startup scripts do not currently map the `storage.redis.*` properties from `zowe.yaml`.
+:::
 
 ```yaml
     components:
@@ -159,17 +183,13 @@ A range of values which control the redis nodes, sentinel and ssl properties als
           redis:
             masterNodeUri: 
             timeout: 60
-          sentinel:
-            masterInstance
-            nodes
-          ssl:
-            enabled: true
-            keystore:
-            keystorePassword:
-            trustStore:
-            trustStorePassword:
+            sentinel:
+              masterInstance:
+              nodes:
+            ssl:
+              enabled: true
+              keystore:
+              keystorePassword:
+              truststore:
+              truststorePassword:
  ```
-:::note
-In single-service mode (when the Caching Service is deployed as an embedded component alongside the Gateway rather than as a standalone service), the configured port **7555** is ignored. Instead, the Gateway communicates with the Caching Service using an internal single-service port.
-:::
-   
