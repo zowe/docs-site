@@ -311,10 +311,10 @@ Manually restart the Discovery service. The new instance will not be in self pre
   :::note
 
   The Discovery service can be stopped with the following command:  
-  ```F <instance-job-name>,APPL=STOP(<component_name>)```
+  ```F <instance-job-name>,APPL=STOP(discovery)```
 
   The Discovery service can be started again with the following command:  
-  ```F <instance-job-name>,APPL=START(<component_name>)```
+  ```F <instance-job-name>,APPL=START(discovery)```
 
   **Example:**
 
