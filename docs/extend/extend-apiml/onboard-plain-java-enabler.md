@@ -66,11 +66,11 @@ Ensure that the prerequisites from the [Onboarding Overview](onboard-overview.md
 
 :::note[Notes]
 
-* This documentation is valid for API ML version `ZoweApimlVersion 3.0.0` and higher. We recommend that you check the [Zowe Artifactory](https://zowe.jfrog.io/zowe/libs-release/org/zowe/apiml/sdk/onboarding-enabler-java/) for the latest stable versions.
+* This documentation is valid for API ML version `ZoweApimlVersion 3.0.0` and higher. The enabler artifacts require Java 17 and use `jakarta.servlet` (Jakarta EE 9+). Services that run on `javax.servlet` must use an earlier enabler version. We recommend that you check the [Zowe Artifactory](https://zowe.jfrog.io/zowe/libs-release/org/zowe/apiml/sdk/onboarding-enabler-java/) for the latest stable versions.
 
     * Following this guide enables REST or GraphQL services to be deployed on a z/OS environment. Deployment to a z/OS environment, however, is not required. As such, you can first develop on a local machine before you deploy on z/OS.
 
-* The API Mediation Layer provides the sample application using the Plain Java Enabler in the [api-layer repository](https://github.com/zowe/api-layer/tree/v2.x.x/onboarding-enabler-java-sample-app)
+* The API Mediation Layer provides the sample application using the Plain Java Enabler in the [api-layer repository](https://github.com/zowe/api-layer/tree/v3.x.x/onboarding-enabler-java-sample-app-plain-java)
   :::
 
 ## Configuring your project
@@ -776,7 +776,7 @@ The following steps outline the process of registering your service with API ML.
 
 1. Implement and add a web application context listener class:
 
-   ```implements javax.servlet.ServletContextListener```
+   ```implements jakarta.servlet.ServletContextListener```
 
    The web application context listener implements two methods to perform necessary actions at application start-up time as well as when the application context is destroyed:
 
@@ -859,8 +859,8 @@ import org.zowe.apiml.eurekaservice.client.util.ApiMediationServiceConfigReader;
 import org.zowe.apiml.exception.ServiceDefinitionException;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.servlet.ServletContextEvent;
-import javax.servlet.ServletContextListener;
+import jakarta.servlet.ServletContextEvent;
+import jakarta.servlet.ServletContextListener;
 
 /**
  *  API ML Micro service implementation of ServletContextListener interface.
@@ -882,7 +882,7 @@ public class ApiDiscoveryListener implements ServletContextListener {
      *
      *  Here we use the most convenient method for our Java Servlet based service,
      *  i.e expecting all the necessary initialization information to be present
-     *  in the  {@link javax.servlet.ServletContext} init parameters.
+     *  in the  {@link jakarta.servlet.ServletContext} init parameters.
 
      *  After successful initialization, this method creates an {@link ApiMediationClient} instance,
      *  which is then used to register this service with API ML Discovery Service.

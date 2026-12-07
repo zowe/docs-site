@@ -40,6 +40,10 @@ The following steps outline the overall process to onboard a REST service with t
 
 ## Configuring your project
 
+:::note
+Spring Enabler 3.x requires Spring Boot 4, Spring Framework 7 and Java 17 or later. See [Important updates in Zowe V3](../../whats-new/breaking-changes-v3.md). Earlier Spring Boot versions require an earlier enabler.
+:::
+
 Use either _Gradle_ or _Maven_ as your build automation system to manage your project builds.
 
 :::note
@@ -79,7 +83,7 @@ Click here for the procedure to use Gradle as your build automation system.
    
 4.  In the same `build.gradle` file, add the necessary dependencies for your service. If you use the _SpringEnabler_ from the Zowe Artifactory, add the following code block to your `build.gradle` script:
 
-    Use the corresponding artifact according to the Zowe APIML version you are using.
+    Use the corresponding artifact according to the Zowe APIML version you are using. Use Spring Boot 4 / Spring 7 with enabler version 3.x.
 
     - Use the latest version of the following artifact:
 
@@ -423,13 +427,16 @@ Use the following procedure to add Swagger API documentation to your project.
 
 **Follow these steps:**
 
-1. Add a SpringFox Swagger dependency.
+1. Add the springdoc dependency.
 
     * For _Gradle_, add the following dependency in `build.gradle`:
 
         ```groovy
-        implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.6'
+        implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1'
         ```
+
+        Note: springdoc 3.x is the Spring Boot 4 line. springdoc 2.x fails at startup on Spring Boot 4.
+
 
       * For _Maven_, add the following dependency in `pom.xml`:
     
@@ -437,7 +444,7 @@ Use the following procedure to add Swagger API documentation to your project.
           <dependency>
              <groupId>org.springdoc</groupId>
              <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-             <version>2.8.6</version>
+             <version>3.1.1</version>
           </dependency>
           ```
 
