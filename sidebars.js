@@ -11,6 +11,16 @@ module.exports = {
       items: [
         {
           type: "category", // doc(default), 'link'(external links), 'ref'(page without without sidebar)
+          label: "Version 3.7.0",
+          className: "ToCheadercolor",
+          link: { type: "doc", id: "whats-new/release-notes/v3_7_0" },
+          items: [
+            "whats-new/release-notes/v3_7_0-client", 
+            "whats-new/release-notes/v3_7_0-server",             
+          ],        
+        },        
+        {
+          type: "category", // doc(default), 'link'(external links), 'ref'(page without without sidebar)
           label: "Version 3.6.0",
           className: "ToCheadercolor",
           link: { type: "doc", id: "whats-new/release-notes/v3_6_0" },
