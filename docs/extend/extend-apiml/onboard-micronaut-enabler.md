@@ -29,7 +29,7 @@ Currently, the only build automation system for use with onboarding a Micronaut 
 
 1. Create a `gradle.properties` file in the root of your project if one does not already exist.
 
-2. In the `gradle.properties` file, set the URL of the specific Artifactory containing the _SpringEnabler_ artifact.
+2. In the `gradle.properties` file, set the URL of the specific Artifactory containing the _SpringEnabler_ artifact. <!--SHould this be "containing the Micronaut enabler artifact" -->
 
     ```
     # Repository URL for getting the enabler-java artifact
@@ -53,8 +53,11 @@ Currently, the only build automation system for use with onboarding a Micronaut 
     ```groovy
     implementation "org.zowe.apiml.sdk:onboarding-enabler-micronaut:$zoweApimlVersion"
     ```
-5. (Optional) Add a shadow plug-in to create a runnable jar file. Update the `gradle.build file` with a plugin:
 
+    Note: Requires Java 17 and Micronaut Platform 4.x.
+
+5. (Optional) Add a shadow plug-in to create a runnable jar file. Update the `gradle.build file` with a plugin:
+<!--Should this shadow plugin info below be updated? What is the new info? -->
     ```
     id 'com.github.johnrengelman.shadow' version '6.1.0'
     ```
@@ -62,7 +65,7 @@ Currently, the only build automation system for use with onboarding a Micronaut 
 6. Specify the main class with the following script:
 
     ```
-    mainClassName = '${your.packa.name.MainClassName}' #replace with your main class
+    application { mainClass = 'org.zowe.apiml.Application'}
     ```
 
 7. Define the output jar file.
@@ -81,10 +84,11 @@ Currently, the only build automation system for use with onboarding a Micronaut 
     **Example:**
     ```
     plugins {
-        id "io.micronaut.application" version '1.0.5'
+        id "io.micronaut.application" version '4.6.2'
         id 'com.github.johnrengelman.shadow' version '6.1.0'
     }
-    mainClassName = 'org.zowe.apiml.Application'
+   application { mainClass = 'org.zowe.apiml.Application' 
+        }
 
     shadowJar {
         archiveBaseName.set('micronaut-enabler')
@@ -95,11 +99,11 @@ Currently, the only build automation system for use with onboarding a Micronaut 
     group "org.zowe.apiml"
 
     repositories {
-        url artifactoryMavenRepo
+        { maven { url artifactoryMavenRepo }
     }
 
     micronaut {
-        version = "2.1.3"
+        version = "4.9.0"
         runtime "netty"
         testRuntime "junit5"
         processing {
@@ -109,12 +113,12 @@ Currently, the only build automation system for use with onboarding a Micronaut 
     }
 
     dependencies {
-        implementation "org.zowe.apiml. sdk:onboarding-enabler-micronaut:$zoweApimlVersion"
+        implementation "org.zowe.apiml.sdk:onboarding-enabler-micronaut:$zoweApimlVersion"
     }
 
     java {
-        sourceCompatibility = JavaVersion.toVersion('1.8')
-        targetCompatibility = JavaVersion.toVersion('1.8')
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     ```
 
@@ -151,6 +155,8 @@ Use the following procedure to add API ML configuration to the application.yaml.
          serviceId: ${fill.your.serviceId} # The symbolic name of the service
      #rest of the configuration
     ```
+
+    Note: The `apiml.enabled` flag is currently ignored. The enabler always registers on startup.
 
     - **fill.your.service**  
     Specifies the ID of your service
@@ -197,22 +203,22 @@ Once you complete API ML configuration, add configuration to provide correct map
         server:
             port: ${apiml.service.port}
             context-path: /${apiml.service.serviceId}
-        ssl:
-            enabled: true
-            key-store:
-                password: ${apiml.service.ssl[0].keyPassword}
-                type: ${apiml.service.ssl[0].keyStoreType}
-                path: file:${apiml.service.ssl[0].keyStore}
-            key:
-                alias: ${apiml.service.ssl[0].keyAlias}
-                password: ${apiml.service.ssl[0].keyPassword}
-            trust-store:
-                password: ${apiml.service.ssl[0].trustStorePassword}
-                path: file:${apiml.service.ssl[0].trustStore}
-                type: ${apiml.service.ssl[0].trustStoreType}
-            port: ${apiml.service.port}
-            ciphers: ${apiml.service.ssl[0].ciphers}
-            protocol: ${apiml.service.ssl[0].protocol}
+            ssl:
+                enabled: true
+                key-store:
+                    password: ${apiml.service.ssl[0].keyPassword}
+                    type: ${apiml.service.ssl[0].keyStoreType}
+                    path: file:${apiml.service.ssl[0].keyStore}
+                key:
+                    alias: ${apiml.service.ssl[0].keyAlias}
+                    password: ${apiml.service.ssl[0].keyPassword}
+                trust-store:
+                    password: ${apiml.service.ssl[0].trustStorePassword}
+                    path: file:${apiml.service.ssl[0].trustStore}
+                    type: ${apiml.service.ssl[0].trustStoreType}
+                port: ${apiml.service.port}
+                ciphers: ${apiml.service.ssl[0].ciphers}
+                protocol: ${apiml.service.ssl[0].protocol}
     ```
 
     - **apiml.service.serviceId**  

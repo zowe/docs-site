@@ -4,13 +4,13 @@ Zowe allows extenders to define their own extension for API ML. Follow the steps
 API Gateway classpath.
 
 :::note
-The `api-sample-extension-package` contains a sample `manifest.yml` and the `apiml-sample-extension` JAR that contains the extension.
+The `apiml-sample-extension-package` contains a sample `manifest.yaml` and the `apiml-sample-extension` JAR that contains the extension.
 :::
 
 **Follow these steps:**
 
 1. Create a JAR file from your extension. See the [API ML sample extension](https://github.com/zowe/api-layer/blob/master/apiml-sample-extension) to model the format of the JAR.
-2. Create a `manifest.yml` with the following structure. See the sample [`manifest.yml`](https://github.com/zowe/api-layer/blob/master/apiml-sample-extension-package/src/main/resources/manifest.yaml) to model the format of the yaml file.     
+2. Create a `manifest.yaml` with the following structure. See the sample [`manifest.yaml`](https://github.com/zowe/api-layer/blob/master/apiml-sample-extension-package/src/main/resources/manifest.yaml) to model the format of the yaml file.     
 
 For more information, see [Packaging z/OS extensions](../packaging-zos-extensions.md).
 
@@ -27,18 +27,18 @@ For more information, see [Packaging z/OS extensions](../packaging-zos-extension
     description: JAR that contains the API ML extension.
     license: EPL-2.0
     repository:
-    type: git
-    url: https://github.com/zowe/api-layer.git
+      type: git
+      url: https://github.com/zowe/api-layer.git
     build:
-    branch: "{{build.branch}}"
-    number: "{{build.number}}"
-    commitHash: "{{build.commitHash}}"
-    timestamp: "{{build.timestamp}}"
+      branch: "{{build.branch}}"
+      number: "{{build.number}}"
+      commitHash: "{{build.commitHash}}"
+      timestamp: "{{build.timestamp}}"
     # The following block contains all the extensions directory path
     # (or file path) that will be included in the API ML
     gatewaySharedLibs:
-      - path/to/my/lib1/
-      - path/to/my/lib2/
+        - path/to/my/lib1/
+        - path/to/my/lib2/
     ```
 
 The extension directory `<instance>/workspace/gateway/sharedLibs/` is then added to the API Gateway class path as part of the Zowe instance preparation.
@@ -54,7 +54,7 @@ The paths defined under `gatewaySharedLibs` can either be a path to the director
       - path/to/my/lib2/extension2.jar
    ```
 
-After the JAR file and `manifest.yml` are customized according to your application, the extension is extracted, scanned and added to the extension directory during the Zowe instance preparation. When the API Gateway starts, the the API Gateway consumes the sample extension. 
+After the JAR file and `manifest.yaml` are customized according to your application, the extension is extracted, scanned and added to the extension directory during the Zowe instance preparation. When the API Gateway starts, the API Gateway consumes the sample extension. 
 
 The extension should now be correctly added to the API Gateway classpath. 
 
