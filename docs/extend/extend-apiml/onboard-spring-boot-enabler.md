@@ -47,7 +47,7 @@ Spring Enabler 3.x requires Spring Boot 4, Spring Framework 7 and Java 17 or lat
 Use either _Gradle_ or _Maven_ as your build automation system to manage your project builds.
 
 :::note
-You can download the selected enabler artifact from the [Zowe Artifactory](https://zowe.jfrog.io/zowe/libs-release/org/zowe/apiml/sdk/onboarding-enabler-java/) for latest stable versions.. Alternatively, if you decide to build the API ML from source, it is necessary to publish the enabler artifact to your Artifactory. Publish the enabler artifact by using the _Gradle_ tasks provided in the source code.
+You can download the selected enabler artifact from the [Zowe Artifactory](https://zowe.jfrog.io/zowe/libs-release/org/zowe/apiml/sdk/onboarding-enabler-java/) for latest stable versions. Alternatively, if you decide to build the API ML from source, it is necessary to publish the enabler artifact to your Artifactory. Publish the enabler artifact by using the _Gradle_ tasks provided in the source code.
 :::
 
 ### Gradle build automation system
@@ -83,7 +83,7 @@ Click here for the procedure to use Gradle as your build automation system.
    
 4.  In the same `build.gradle` file, add the necessary dependencies for your service. If you use the _SpringEnabler_ from the Zowe Artifactory, add the following code block to your `build.gradle` script:
 
-    Use the corresponding artifact according to the Zowe APIML version you are using. Use Spring Boot 4 / Spring 7 with enabler version 3.x.
+    Use the corresponding artifact according to the Zowe APIML version you are using.
 
     - Use the latest version of the following artifact:
 
@@ -436,7 +436,6 @@ Use the following procedure to add Swagger API documentation to your project.
         ```
 
         Note: springdoc 3.x is the Spring Boot 4 line. springdoc 2.x fails at startup on Spring Boot 4.
-
 
       * For _Maven_, add the following dependency in `pom.xml`:
     

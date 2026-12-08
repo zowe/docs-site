@@ -102,11 +102,12 @@ The following example shows a sample configuration.
       keystore: ssl/localhost.keystore.key
       caFile: ssl/localhost.pem
       keyPassword: password
-      p12File: ssl/localhost.keystore.p12
     
   ```
 
 :::note
+For `ssl`, provide either `p12File: ssl/localhost.keystore.p12` or `certificate:` and `keystore:` values.
+
 Top-level `serviceId`, `routes`, `apiInfo` and `catalogUiTile` are not transformed by the enabler. Define them in `instance.metadata` using the apiml.* keys.
 :::
 
@@ -117,10 +118,11 @@ To register your service with API ML, use the following procedure.
 1. Inside your Node.js service `index.js`, add the following code block to register your service with Eureka:
 
    ```js
-    import https from 'https'; 
-    import { getTlsOptions, connectToEureka } from '@zowe/apiml-onboarding-enabler-nodejs'; 
+    import https from 'https';
+    import { getTlsOptions, connectToEureka } from '@zowe/apiml-onboarding-enabler-nodejs';
     const httpsServer = https.createServer(getTlsOptions(), app); 
-    httpsServer.listen(port, () => { connectToEureka();
+    httpsServer.listen(port, () => {
+        connectToEureka();
     });
     
    ```

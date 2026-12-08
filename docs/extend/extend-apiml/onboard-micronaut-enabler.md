@@ -29,7 +29,7 @@ Currently, the only build automation system for use with onboarding a Micronaut 
 
 1. Create a `gradle.properties` file in the root of your project if one does not already exist.
 
-2. In the `gradle.properties` file, set the URL of the specific Artifactory containing the _SpringEnabler_ artifact. <!--SHould this be "containing the Micronaut enabler artifact" -->
+2. In the `gradle.properties` file, set the URL of the specific Artifactory containing the Micronaut enabler artifact.
 
     ```
     # Repository URL for getting the enabler-java artifact
@@ -57,7 +57,7 @@ Currently, the only build automation system for use with onboarding a Micronaut 
     Note: Requires Java 17 and Micronaut Platform 4.x.
 
 5. (Optional) Add a shadow plug-in to create a runnable jar file. Update the `gradle.build file` with a plugin:
-<!--Should this shadow plugin info below be updated? What is the new info? -->
+
     ```
     id 'com.github.johnrengelman.shadow' version '6.1.0'
     ```
@@ -87,8 +87,7 @@ Currently, the only build automation system for use with onboarding a Micronaut 
         id "io.micronaut.application" version '4.6.2'
         id 'com.github.johnrengelman.shadow' version '6.1.0'
     }
-   application { mainClass = 'org.zowe.apiml.Application' 
-        }
+   application { mainClass = 'org.zowe.apiml.Application' }
 
     shadowJar {
         archiveBaseName.set('micronaut-enabler')
@@ -98,9 +97,7 @@ Currently, the only build automation system for use with onboarding a Micronaut 
     version "0.1"
     group "org.zowe.apiml"
 
-    repositories {
-        { maven { url artifactoryMavenRepo }
-    }
+    repositories { maven { url artifactoryMavenRepo } }
 
     micronaut {
         version = "4.9.0"
@@ -156,9 +153,9 @@ Use the following procedure to add API ML configuration to the application.yaml.
      #rest of the configuration
     ```
 
-    Note: The `apiml.enabled` flag is currently ignored. The enabler always registers on startup.
+    Note: The `apiml.enabled` flag is tracked as a product dependency. The enabler always registers on startup.
 
-    - **fill.your.service**  
+    - **fill.your.serviceId**  
     Specifies the ID of your service
   
 2. Add SSL-resolving properties as shown in the following example. Ensure that you structure the nested objects within `apiml.service` as arrays. Be sure to include `-` (hyphen) before `enabled` thereby indicating the first element of the array.
@@ -178,7 +175,7 @@ apiml:
 
             keyAlias: ${fill.your.keyAlias}
             keyPassword: ${fill.your.keyPassword}
-            keyStore: ${fill.your..keyStore}
+            keyStore: ${fill.your.keyStore}
             keyStorePassword: ${fill.your.keyStorePassword}
             trustStore: ${fill.your.trustStore}
             trustStorePassword: ${fill.your.trustStorePassword}

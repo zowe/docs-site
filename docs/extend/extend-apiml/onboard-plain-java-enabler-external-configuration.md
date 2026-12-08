@@ -157,11 +157,11 @@ references the basic configuration file name.
 references the external configuration file name.
 
 :::note
-The external configuration file takes precedence over the basic configuration file in order to match the target deployment environment. Use `jakarta.servlet` types.
+The external configuration file takes precedence over the basic configuration file in order to match the target deployment environment.
 After loading and before merging, each configuration will be separately patched using Java System properties.
 :::          
   
-The following code block presents an example of how to load and merge onboarding configuration from _YAML_ files.
+The following code block presents an example of how to load and merge onboarding configuration from _YAML_ files. The listener uses `jakarta.servlet` types (Jakarta EE 9+).
 
 **Example:**
 ```

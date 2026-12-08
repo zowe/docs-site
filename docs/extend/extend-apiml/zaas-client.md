@@ -220,7 +220,7 @@ You will need to specify the version of the `zaas-client` you want. `zaas-client
 
 3. To use `zaas-client`, provide a property file for configuration.
 
-    **Tip:** Check `org.zowe.apiml.zaasclient.config.ConfigProperites` to see which properties are required in the property file.
+    **Tip:** Check `org.zowe.apiml.zaasclient.config.ConfigProperties` to see which properties are required in the property file.
 
    **Configuration Properties:**
 

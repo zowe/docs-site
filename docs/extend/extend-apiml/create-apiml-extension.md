@@ -37,8 +37,8 @@ For more information, see [Packaging z/OS extensions](../packaging-zos-extension
     # The following block contains all the extensions directory path
     # (or file path) that will be included in the API ML
     gatewaySharedLibs:
-        - path/to/my/lib1/
-        - path/to/my/lib2/
+      - path/to/my/lib1/
+      - path/to/my/lib2/
     ```
 
 The extension directory `<instance>/workspace/gateway/sharedLibs/` is then added to the API Gateway class path as part of the Zowe instance preparation.
