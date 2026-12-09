@@ -105,7 +105,7 @@ The following example shows a sample configuration.
     
   ```
 
-:::noteNotes
+:::note
 - For `ssl`, provide either `p12File: ssl/localhost.keystore.p12` or `certificate:` and `keystore:` values.
 - Top-level `serviceId`, `routes`, `apiInfo` and `catalogUiTile` are not transformed by the enabler. Define them in `instance.metadata` using the apiml.* keys.
 :::
@@ -126,7 +126,7 @@ To register your service with API ML, use the following procedure.
     
    ```
 
-   :::note:
+   :::note
    The package is ESM. Your project requires `"type": "module"` in `package.json` (or .mjs files).
    :::
 
