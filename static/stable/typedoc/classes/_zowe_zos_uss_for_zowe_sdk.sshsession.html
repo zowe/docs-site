@@ -3,8 +3,8 @@
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<title>SshSession | Zowe Node.js SDK - v3.6.0</title>
-	<meta name="description" content="Documentation for Zowe Node.js SDK - v3.6.0">
+	<title>SshSession | Zowe Node.js SDK - v3.7.0</title>
+	<meta name="description" content="Documentation for Zowe Node.js SDK - v3.7.0">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="stylesheet" href="../assets/css/main.css">
 </head>
@@ -22,7 +22,7 @@
 						<li class="state loading">Preparing search index...</li>
 						<li class="state failure">The search index is not available</li>
 					</ul>
-					<a href="../index.html" class="title">Zowe Node.js SDK - v3.6.0</a>
+					<a href="../index.html" class="title">Zowe Node.js SDK - v3.7.0</a>
 				</div>
 				<div class="table-cell" id="tsd-widgets">
 					<div id="tsd-filter">
@@ -149,7 +149,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L192">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:192</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L194">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:194</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -173,10 +173,10 @@
 				<section class="tsd-panel tsd-member tsd-kind-property tsd-parent-kind-class">
 					<a name="hostkeyverifier" class="tsd-anchor"></a>
 					<h3><span class="tsd-flag ts-flagOptional">Optional</span> host<wbr>Key<wbr>Verifier</h3>
-					<div class="tsd-signature tsd-kind-icon">host<wbr>Key<wbr>Verifier<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">(</span>info<span class="tsd-signature-symbol">: </span><span class="tsd-signature-symbol">{ </span>changed<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">; </span>fingerprint<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">; </span>key<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">; </span>pinnedFingerprint<span class="tsd-signature-symbol">?: </span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> }</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol"> =&gt; </span><a href="../interfaces/_zowe_imperative.ipromisewithprogress.html#promise" class="tsd-signature-type">Promise</a><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span></div>
+					<div class="tsd-signature tsd-kind-icon">host<wbr>Key<wbr>Verifier<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">(</span>info<span class="tsd-signature-symbol">: </span><a href="../interfaces/_zowe_zos_uss_for_zowe_sdk.ihostkeyverificationinfo.html" class="tsd-signature-type">IHostKeyVerificationInfo</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol"> =&gt; </span><a href="../interfaces/_zowe_imperative.ipromisewithprogress.html#promise" class="tsd-signature-type">Promise</a><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L191">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:191</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L194">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:194</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -185,12 +185,14 @@
 								already trusted (no <a href="../interfaces/_zowe_zos_uss_for_zowe_sdk.isshsession.html#hostkey">ISshSession.hostKey</a> pinned, or the presented key differs from it). It
 								is set by the command handler layer to prompt the user interactively (trust on first use) and is
 								intentionally not part of the serializable <a href="_zowe_zos_uss_for_zowe_sdk.sshsession.html#isshsession">ISshSession</a> configuration. When unset (e.g. pure
-							SDK usage with no interactive layer), an untrusted key is rejected.</p>
+								SDK usage with no interactive layer), an untrusted key is rejected. Keys already trusted by
+								~/.ssh/known_hosts are accepted without invoking the hook when no profile key is pinned.
+							Unless verification is disabled, revoked keys and known_hosts read errors are always rejected.</p>
 						</div>
 						<dl class="tsd-comment-tags">
 							<dt>param</dt>
-							<dd><p>the presented key (base64 blob), its fingerprint, whether it differs from a pinned
-								key, and the pinned key&#39;s fingerprint when it does.</p>
+							<dd><p>the presented key (base64 blob), its fingerprint, whether it differs from a trusted
+								key, and the previous key&#39;s fingerprint and source when it does.</p>
 							</dd>
 							<dt>returns</dt>
 							<dd><p>a promise resolving to true to trust the key and continue, or false to reject the connection.</p>
@@ -202,28 +204,14 @@
 						<ul class="tsd-parameters">
 							<li class="tsd-parameter-signature">
 								<ul class="tsd-signatures tsd-kind-type-literal tsd-parent-kind-property">
-									<li class="tsd-signature tsd-kind-icon"><span class="tsd-signature-symbol">(</span>info<span class="tsd-signature-symbol">: </span><span class="tsd-signature-symbol">{ </span>changed<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">; </span>fingerprint<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">; </span>key<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">; </span>pinnedFingerprint<span class="tsd-signature-symbol">?: </span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> }</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">: </span><a href="../interfaces/_zowe_imperative.ipromisewithprogress.html#promise" class="tsd-signature-type">Promise</a><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span></li>
+									<li class="tsd-signature tsd-kind-icon"><span class="tsd-signature-symbol">(</span>info<span class="tsd-signature-symbol">: </span><a href="../interfaces/_zowe_zos_uss_for_zowe_sdk.ihostkeyverificationinfo.html" class="tsd-signature-type">IHostKeyVerificationInfo</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">: </span><a href="../interfaces/_zowe_imperative.ipromisewithprogress.html#promise" class="tsd-signature-type">Promise</a><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span></li>
 								</ul>
 								<ul class="tsd-descriptions">
 									<li class="tsd-description">
 										<h4 class="tsd-parameters-title">Parameters</h4>
 										<ul class="tsd-parameters">
 											<li>
-												<h5>info: <span class="tsd-signature-symbol">{ </span>changed<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">; </span>fingerprint<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">; </span>key<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">; </span>pinnedFingerprint<span class="tsd-signature-symbol">?: </span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> }</span></h5>
-												<ul class="tsd-parameters">
-													<li class="tsd-parameter">
-														<h5>changed<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">boolean</span></h5>
-													</li>
-													<li class="tsd-parameter">
-														<h5>fingerprint<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span></h5>
-													</li>
-													<li class="tsd-parameter">
-														<h5>key<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span></h5>
-													</li>
-													<li class="tsd-parameter">
-														<h5><span class="tsd-flag ts-flagOptional">Optional</span> pinned<wbr>Fingerprint<span class="tsd-signature-symbol">?: </span><span class="tsd-signature-type">string</span></h5>
-													</li>
-												</ul>
+												<h5>info: <a href="../interfaces/_zowe_zos_uss_for_zowe_sdk.ihostkeyverificationinfo.html" class="tsd-signature-type">IHostKeyVerificationInfo</a></h5>
 											</li>
 										</ul>
 										<h4 class="tsd-returns-title">Returns <a href="../interfaces/_zowe_imperative.ipromisewithprogress.html#promise" class="tsd-signature-type">Promise</a><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span></h4>
@@ -239,7 +227,7 @@
 					<div class="tsd-signature tsd-kind-icon">mISsh<wbr>Session<span class="tsd-signature-symbol">:</span> <a href="../interfaces/_zowe_zos_uss_for_zowe_sdk.isshsession.html" class="tsd-signature-type">ISshSession</a></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L198">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:198</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L200">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:200</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -249,7 +237,7 @@
 					<div class="tsd-signature tsd-kind-icon">DEFAULT_<wbr>SSH_<wbr>PORT<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">22</span><span class="tsd-signature-symbol"> = 22</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L31">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:31</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L32">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:32</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -271,7 +259,7 @@
 					<div class="tsd-signature tsd-kind-icon">SSH_<wbr>CONNECTION_<wbr>OPTIONS<span class="tsd-signature-symbol">:</span> <a href="../interfaces/_zowe_imperative.icommandoptiondefinition.html" class="tsd-signature-type">ICommandOptionDefinition</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol"> = [SshSession.SSH_OPTION_HOST,SshSession.SSH_OPTION_PORT,SshSession.SSH_OPTION_USER,SshSession.SSH_OPTION_PASSWORD,SshSession.SSH_OPTION_PRIVATEKEY,SshSession.SSH_OPTION_KEYPASSPHRASE,SshSession.SSH_OPTION_HANDSHAKETIMEOUT,SshSession.SSH_OPTION_HOSTKEY,SshSession.SSH_OPTION_INSECURE]</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L154">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:154</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L155">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:155</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -287,7 +275,7 @@
 					<div class="tsd-signature tsd-kind-icon">SSH_<wbr>CONNECTION_<wbr>OPTION_<wbr>GROUP<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;z/OS Ssh Connection Options&quot;</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L43">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:43</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L44">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:44</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -304,7 +292,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L39">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:39</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L40">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:40</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -333,7 +321,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L202">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:202</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L204">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:204</a></li>
 								</ul>
 							</aside>
 							<h4 class="tsd-returns-title">Returns <a href="_zowe_imperative.logger.html" class="tsd-signature-type">Logger</a></h4>
@@ -353,7 +341,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L212">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:212</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L214">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:214</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -389,7 +377,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L171">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:171</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L172">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:172</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -422,7 +410,7 @@
 					<div class="tsd-signature tsd-kind-icon">SSH_<wbr>OPTION_<wbr>HANDSHAKETIMEOUT<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">object</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L117">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:117</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L118">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:118</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -436,7 +424,7 @@
 						<div class="tsd-signature tsd-kind-icon">aliases<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol"> = [&quot;timeout&quot;, &quot;to&quot;]</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L119">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:119</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L120">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:120</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -446,7 +434,7 @@
 						<div class="tsd-signature tsd-kind-icon">description<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;How long in milliseconds to wait for the SSH handshake to complete.&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L120">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:120</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L121">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:121</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -456,7 +444,7 @@
 						<div class="tsd-signature tsd-kind-icon">group<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = SshSession.SSH_CONNECTION_OPTION_GROUP</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L122">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:122</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L123">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:123</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -466,7 +454,7 @@
 						<div class="tsd-signature tsd-kind-icon">name<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;handshakeTimeout&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L118">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:118</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L119">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:119</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -476,7 +464,7 @@
 						<div class="tsd-signature tsd-kind-icon">type<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;number&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L121">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:121</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L122">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:122</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -487,7 +475,7 @@
 					<div class="tsd-signature tsd-kind-icon">SSH_<wbr>OPTION_<wbr>HOST<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">object</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L48">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:48</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L49">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:49</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -501,7 +489,7 @@
 						<div class="tsd-signature tsd-kind-icon">aliases<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol"> = [&quot;H&quot;]</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L50">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:50</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L51">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:51</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -511,7 +499,7 @@
 						<div class="tsd-signature tsd-kind-icon">description<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;The z/OS SSH server host name.&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L51">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:51</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L52">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:52</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -521,7 +509,7 @@
 						<div class="tsd-signature tsd-kind-icon">group<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = SshSession.SSH_CONNECTION_OPTION_GROUP</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L54">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:54</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L55">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:55</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -531,7 +519,7 @@
 						<div class="tsd-signature tsd-kind-icon">name<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;host&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L49">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:49</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L50">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:50</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -541,7 +529,7 @@
 						<div class="tsd-signature tsd-kind-icon">required<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol"> = false</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L53">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:53</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L54">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:54</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -551,7 +539,7 @@
 						<div class="tsd-signature tsd-kind-icon">type<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;string&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L52">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:52</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L53">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:53</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -562,7 +550,7 @@
 					<div class="tsd-signature tsd-kind-icon">SSH_<wbr>OPTION_<wbr>HOSTKEY<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">object</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L128">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:128</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L129">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:129</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -576,7 +564,7 @@
 						<div class="tsd-signature tsd-kind-icon">aliases<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol"> = [&quot;hk&quot;]</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L130">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:130</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L131">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:131</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -586,7 +574,7 @@
 						<div class="tsd-signature tsd-kind-icon">description<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;The trusted host key of the z/OS SSH server, as the base64-encoded key blob presented &quot; +&quot;by the server. When set, the server&#x27;s key is verified against it before any credentials are sent.&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L131">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:131</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L132">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:132</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -596,7 +584,7 @@
 						<div class="tsd-signature tsd-kind-icon">group<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = SshSession.SSH_CONNECTION_OPTION_GROUP</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L134">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:134</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L135">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:135</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -606,7 +594,7 @@
 						<div class="tsd-signature tsd-kind-icon">name<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;host-key&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L129">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:129</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L130">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:130</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -616,7 +604,7 @@
 						<div class="tsd-signature tsd-kind-icon">type<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;string&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L133">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:133</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L134">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:134</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -627,7 +615,7 @@
 					<div class="tsd-signature tsd-kind-icon">SSH_<wbr>OPTION_<wbr>INSECURE<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">object</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L140">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:140</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L141">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:141</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -641,7 +629,7 @@
 						<div class="tsd-signature tsd-kind-icon">aliases<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol"> = [&quot;i&quot;]</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L142">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:142</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L143">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:143</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -651,7 +639,7 @@
 						<div class="tsd-signature tsd-kind-icon">default<wbr>Value<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol"> = false</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L146">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:146</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L147">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:147</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -661,7 +649,7 @@
 						<div class="tsd-signature tsd-kind-icon">description<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;Skip verification of the z/OS SSH server&#x27;s host key, so the server&#x27;s identity is &quot; +&quot;not confirmed before credentials are sent.&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L143">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:143</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L144">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:144</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -671,7 +659,7 @@
 						<div class="tsd-signature tsd-kind-icon">group<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = SshSession.SSH_CONNECTION_OPTION_GROUP</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L147">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:147</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L148">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:148</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -681,7 +669,7 @@
 						<div class="tsd-signature tsd-kind-icon">name<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;insecure&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L141">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:141</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L142">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:142</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -691,7 +679,7 @@
 						<div class="tsd-signature tsd-kind-icon">type<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;boolean&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L145">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:145</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L146">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:146</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -702,7 +690,7 @@
 					<div class="tsd-signature tsd-kind-icon">SSH_<wbr>OPTION_<wbr>KEYPASSPHRASE<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">object</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L106">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:106</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L107">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:107</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -716,7 +704,7 @@
 						<div class="tsd-signature tsd-kind-icon">aliases<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol"> = [&quot;passphrase&quot;, &quot;kp&quot;]</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L108">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:108</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L109">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:109</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -726,7 +714,7 @@
 						<div class="tsd-signature tsd-kind-icon">description<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;Private key passphrase, which unlocks the private key.&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L109">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:109</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L110">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:110</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -736,7 +724,7 @@
 						<div class="tsd-signature tsd-kind-icon">group<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = SshSession.SSH_CONNECTION_OPTION_GROUP</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L111">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:111</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L112">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:112</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -746,7 +734,7 @@
 						<div class="tsd-signature tsd-kind-icon">name<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;keyPassphrase&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L107">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:107</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L108">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:108</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -756,7 +744,7 @@
 						<div class="tsd-signature tsd-kind-icon">type<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;string&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L110">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:110</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L111">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:111</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -767,7 +755,7 @@
 					<div class="tsd-signature tsd-kind-icon">SSH_<wbr>OPTION_<wbr>PASSWORD<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">object</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L84">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:84</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L85">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:85</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -781,7 +769,7 @@
 						<div class="tsd-signature tsd-kind-icon">aliases<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol"> = [&quot;pass&quot;, &quot;pw&quot;]</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L86">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:86</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L87">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:87</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -791,7 +779,7 @@
 						<div class="tsd-signature tsd-kind-icon">description<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;Mainframe password, which can be the same as your TSO password.&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L87">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:87</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L88">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:88</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -801,7 +789,7 @@
 						<div class="tsd-signature tsd-kind-icon">group<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = SshSession.SSH_CONNECTION_OPTION_GROUP</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L89">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:89</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L90">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:90</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -811,7 +799,7 @@
 						<div class="tsd-signature tsd-kind-icon">name<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;password&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L85">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:85</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L86">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:86</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -821,7 +809,7 @@
 						<div class="tsd-signature tsd-kind-icon">type<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;string&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L88">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:88</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L89">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:89</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -832,7 +820,7 @@
 					<div class="tsd-signature tsd-kind-icon">SSH_<wbr>OPTION_<wbr>PORT<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">object</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L60">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:60</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L61">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:61</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -846,7 +834,7 @@
 						<div class="tsd-signature tsd-kind-icon">aliases<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol"> = [&quot;P&quot;]</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L62">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:62</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L63">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:63</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -856,7 +844,7 @@
 						<div class="tsd-signature tsd-kind-icon">default<wbr>Value<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol"> = 22</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L65">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:65</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L66">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:66</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -866,7 +854,7 @@
 						<div class="tsd-signature tsd-kind-icon">description<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;The z/OS SSH server port.&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L63">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:63</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L64">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:64</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -876,7 +864,7 @@
 						<div class="tsd-signature tsd-kind-icon">group<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = SshSession.SSH_CONNECTION_OPTION_GROUP</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L66">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:66</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L67">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:67</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -886,7 +874,7 @@
 						<div class="tsd-signature tsd-kind-icon">name<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;port&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L61">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:61</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L62">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:62</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -896,7 +884,7 @@
 						<div class="tsd-signature tsd-kind-icon">type<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;number&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L64">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:64</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L65">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:65</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -907,7 +895,7 @@
 					<div class="tsd-signature tsd-kind-icon">SSH_<wbr>OPTION_<wbr>PRIVATEKEY<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">object</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L95">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:95</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L96">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:96</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -921,7 +909,7 @@
 						<div class="tsd-signature tsd-kind-icon">aliases<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol"> = [&quot;key&quot;, &quot;pk&quot;]</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L97">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:97</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L98">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:98</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -931,7 +919,7 @@
 						<div class="tsd-signature tsd-kind-icon">description<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;Path to a file containing your private key, that must match a public key stored in the server for authentication&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L98">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:98</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L99">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:99</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -941,7 +929,7 @@
 						<div class="tsd-signature tsd-kind-icon">group<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = SshSession.SSH_CONNECTION_OPTION_GROUP</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L100">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:100</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L101">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:101</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -951,7 +939,7 @@
 						<div class="tsd-signature tsd-kind-icon">name<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;privateKey&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L96">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:96</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L97">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:97</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -961,7 +949,7 @@
 						<div class="tsd-signature tsd-kind-icon">type<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;string&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L99">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:99</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L100">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:100</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -972,7 +960,7 @@
 					<div class="tsd-signature tsd-kind-icon">SSH_<wbr>OPTION_<wbr>USER<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">object</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L72">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:72</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L73">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:73</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -986,7 +974,7 @@
 						<div class="tsd-signature tsd-kind-icon">aliases<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol"> = [&quot;u&quot;]</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L74">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:74</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L75">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:75</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -996,7 +984,7 @@
 						<div class="tsd-signature tsd-kind-icon">description<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;Mainframe user name, which can be the same as your TSO login.&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L75">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:75</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L76">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:76</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -1006,7 +994,7 @@
 						<div class="tsd-signature tsd-kind-icon">group<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = SshSession.SSH_CONNECTION_OPTION_GROUP</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L78">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:78</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L79">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:79</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -1016,7 +1004,7 @@
 						<div class="tsd-signature tsd-kind-icon">name<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;user&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L73">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:73</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L74">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:74</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -1026,7 +1014,7 @@
 						<div class="tsd-signature tsd-kind-icon">required<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol"> = false</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L77">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:77</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L78">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:78</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -1036,7 +1024,7 @@
 						<div class="tsd-signature tsd-kind-icon">type<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;string&quot;</span></div>
 						<aside class="tsd-sources">
 							<ul>
-								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/zosuss/src/SshSession.ts#L76">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:76</a></li>
+								<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/zosuss/src/SshSession.ts#L77">@zowe/zos-uss-for-zowe-sdk/src/SshSession.ts:77</a></li>
 							</ul>
 						</aside>
 					</section>
@@ -1121,6 +1109,12 @@
 							<li class=" tsd-kind-class tsd-parent-kind-module">
 								<a href="_zowe_zos_uss_for_zowe_sdk.sshbasehandler.html" class="tsd-kind-icon">Ssh<wbr>Base<wbr>Handler</a>
 							</li>
+							<li class=" tsd-kind-class tsd-parent-kind-module">
+								<a href="_zowe_zos_uss_for_zowe_sdk.sshhostkeyverifier.html" class="tsd-kind-icon">Ssh<wbr>Host<wbr>Key<wbr>Verifier</a>
+							</li>
+							<li class=" tsd-kind-class tsd-parent-kind-module">
+								<a href="_zowe_zos_uss_for_zowe_sdk.sshknownhosts.html" class="tsd-kind-icon">Ssh<wbr>Known<wbr>Hosts</a>
+							</li>
 							<li class="current tsd-kind-class tsd-parent-kind-module">
 								<a href="_zowe_zos_uss_for_zowe_sdk.sshsession.html" class="tsd-kind-icon">Ssh<wbr>Session</a>
 								<ul>
@@ -1182,6 +1176,15 @@
 										<a href="_zowe_zos_uss_for_zowe_sdk.sshsession.html#ssh_option_user" class="tsd-kind-icon">SSH_<wbr>OPTION_<wbr>USER</a>
 									</li>
 								</ul>
+							</li>
+							<li class=" tsd-kind-interface tsd-parent-kind-module">
+								<a href="../interfaces/_zowe_zos_uss_for_zowe_sdk.ihostkeyverificationinfo.html" class="tsd-kind-icon">IHost<wbr>Key<wbr>Verification<wbr>Info</a>
+							</li>
+							<li class=" tsd-kind-interface tsd-parent-kind-module">
+								<a href="../interfaces/_zowe_zos_uss_for_zowe_sdk.iknownhostsverification.html" class="tsd-kind-icon">IKnown<wbr>Hosts<wbr>Verification</a>
+							</li>
+							<li class=" tsd-kind-interface tsd-parent-kind-module">
+								<a href="../interfaces/_zowe_zos_uss_for_zowe_sdk.isshhostkeyverifieroptions.html" class="tsd-kind-icon">ISsh<wbr>Host<wbr>Key<wbr>Verifier<wbr>Options</a>
 							</li>
 							<li class=" tsd-kind-interface tsd-parent-kind-module">
 								<a href="../interfaces/_zowe_zos_uss_for_zowe_sdk.isshsession.html" class="tsd-kind-icon">ISsh<wbr>Session</a>
