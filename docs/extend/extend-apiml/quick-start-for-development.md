@@ -1,4 +1,4 @@
-# Quick Start for Development
+# API ML quick start for development
 
 To validate that a service is working properly with the API Mediation Layer, you first need to have a running instance of API Mediation Layer. Choose from the following options: 
 
@@ -12,3 +12,17 @@ To validate that a service is working properly with the API Mediation Layer, you
   - This part is not documented but is possible. You would need to build the services first, then upload them to the mainframe  
 
 To learn more about the certificate setup options for API Mediation Layer with respect to the Development purposes consult [Certificate Management in Zowe API Mediation Layer](./certificate-management-in-zowe-apiml.md).
+
+
+## Next steps
+
+After you choose how to run API Mediation Layer, use the following articles to set up your development environment. The articles are listed in the order that you typically need them.
+
+- [Deploying API Mediation Layer locally](./api-mediation-layer-development-setup.md)  
+Run API ML on your own machine, and use the Dummy Authentication Provider to run the API Gateway without z/OSMF.
+
+- [Managing certificates in Zowe API Mediation Layer](./certificate-management-in-zowe-apiml.md)  
+API ML communicates over HTTPS, so your development instance and your service both need certificates. This article describes how to generate and manage them, on localhost and on z/OS.
+
+- [Zowe API ML TLS requirements](./api-ml-tls-requirements.md)  
+All API ML components, and any service that you onboard, communicate over TLS. This article describes the keystore, truststore, and trust relationships that each component requires, so that the certificates you create work for every connection between your service and API ML. It also describes how to set the ciphers that API ML services use.
