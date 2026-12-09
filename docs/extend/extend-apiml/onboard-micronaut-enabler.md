@@ -54,7 +54,9 @@ Currently, the only build automation system for use with onboarding a Micronaut 
     implementation "org.zowe.apiml.sdk:onboarding-enabler-micronaut:$zoweApimlVersion"
     ```
 
-    **Note:** Requires Java 17 and Micronaut Platform 4.x.
+    :::note
+    Requires Java 17 and Micronaut Platform 4.x.
+    :::
 
 5. (Optional) Add a shadow plug-in to create a runnable jar file. Update the `gradle.build file` with a plugin:
 
@@ -153,7 +155,9 @@ Use the following procedure to add API ML configuration to the application.yaml.
      #rest of the configuration
     ```
 
-    Note: The `apiml.enabled` flag is tracked as a product dependency. The enabler always registers on startup.
+    :::note
+    The `apiml.enabled` flag is tracked as a product dependency. The enabler always registers on startup.
+    :::
 
     - **fill.your.serviceId**  
     Specifies the ID of your service

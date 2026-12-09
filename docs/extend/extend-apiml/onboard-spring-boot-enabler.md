@@ -435,7 +435,9 @@ Use the following procedure to add Swagger API documentation to your project.
         implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1'
         ```
 
-        **Note:** springdoc 3.x is the Spring Boot 4 line. springdoc 2.x fails at startup on Spring Boot 4.
+        :::note
+        springdoc 3.x is the Spring Boot 4 line. springdoc 2.x fails at startup on Spring Boot 4.
+        :::
 
       * For _Maven_, add the following dependency in `pom.xml`:
     

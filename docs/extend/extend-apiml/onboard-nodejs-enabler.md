@@ -105,7 +105,7 @@ The following example shows a sample configuration.
     
   ```
 
-:::notes
+:::noteNotes
 - For `ssl`, provide either `p12File: ssl/localhost.keystore.p12` or `certificate:` and `keystore:` values.
 - Top-level `serviceId`, `routes`, `apiInfo` and `catalogUiTile` are not transformed by the enabler. Define them in `instance.metadata` using the apiml.* keys.
 :::
@@ -126,7 +126,9 @@ To register your service with API ML, use the following procedure.
     
    ```
 
-   **Note:** The package is ESM. Your project requires `"type": "module"` in `package.json` (or .mjs files).
+   :::note:
+   The package is ESM. Your project requires `"type": "module"` in `package.json` (or .mjs files).
+   :::
 
 2. Start your Node.js service and verify that the service is registered to the Zowe API Mediation Layer.
 
@@ -142,7 +144,7 @@ Once you build and start your service successfully, you can use the option of va
 
 Specific addresses and user credentials for the individual API ML components depend on your target runtime environment.
 
-:::note Notes:
+:::noteNotes:
 * If you are working with a local installation of API ML, and you are using our dummy identity provider, enter `user` for both `username` and `password`. If API ML was installed by system administrators, ask them to provide you
 with actual addresses of API ML components and the respective user credentials.  
 * Wait for the Discovery Service to fully register your service. This process may take a few minutes after your
