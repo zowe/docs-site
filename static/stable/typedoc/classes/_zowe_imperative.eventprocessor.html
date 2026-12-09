@@ -3,8 +3,8 @@
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<title>EventProcessor | Zowe Node.js SDK - v3.6.0</title>
-	<meta name="description" content="Documentation for Zowe Node.js SDK - v3.6.0">
+	<title>EventProcessor | Zowe Node.js SDK - v3.7.0</title>
+	<meta name="description" content="Documentation for Zowe Node.js SDK - v3.7.0">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="stylesheet" href="../assets/css/main.css">
 </head>
@@ -22,7 +22,7 @@
 						<li class="state loading">Preparing search index...</li>
 						<li class="state failure">The search index is not available</li>
 					</ul>
-					<a href="../index.html" class="title">Zowe Node.js SDK - v3.6.0</a>
+					<a href="../index.html" class="title">Zowe Node.js SDK - v3.7.0</a>
 				</div>
 				<div class="table-cell" id="tsd-widgets">
 					<div id="tsd-filter">
@@ -94,6 +94,13 @@
 						<li><strong>Custom Events</strong>:
 						Applications can define their own shared and user events, allowing for custom event-driven behavior.</li>
 					</ul>
+					<a href="#filesystem-safety" id="filesystem-safety" style="color: inherit; text-decoration: none;">
+						<h3>Filesystem Safety</h3>
+					</a>
+					<p>Application and event names must match <code>[A-Za-z0-9][A-Za-z0-9_.-]*</code>.
+						Event operations reject symbolic links, directory junctions, and hard-linked event files.
+						The CLI home, event directories, and their ancestors must remain trusted: portable Node.js APIs
+					do not provide atomic protection against concurrent replacement of ancestor directories.</p>
 					<dl class="tsd-comment-tags">
 						<dt>export</dt>
 						<dd></dd>
@@ -155,7 +162,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventProcessor.ts#L50">@zowe/imperative/src/events/src/EventProcessor.ts:50</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventProcessor.ts#L56">@zowe/imperative/src/events/src/EventProcessor.ts:56</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -165,6 +172,9 @@
 								<dl class="tsd-comment-tags">
 									<dt>throws</dt>
 									<dd><p>{ImperativeError} If the application name is not recognized.</p>
+									</dd>
+									<dt>throws</dt>
+									<dd><p>{ImperativeError} If the application name is not a safe path component.</p>
 									</dd>
 								</dl>
 							</div>
@@ -203,7 +213,7 @@
 					<div class="tsd-signature tsd-kind-icon">app<wbr>Name<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventProcessor.ts#L49">@zowe/imperative/src/events/src/EventProcessor.ts:49</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventProcessor.ts#L55">@zowe/imperative/src/events/src/EventProcessor.ts:55</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -213,7 +223,7 @@
 					<div class="tsd-signature tsd-kind-icon">event<wbr>Times<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Map</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">, </span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventProcessor.ts#L47">@zowe/imperative/src/events/src/EventProcessor.ts:47</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventProcessor.ts#L53">@zowe/imperative/src/events/src/EventProcessor.ts:53</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -223,7 +233,7 @@
 					<div class="tsd-signature tsd-kind-icon">logger<span class="tsd-signature-symbol">:</span> <a href="_zowe_imperative.logger.html" class="tsd-signature-type">Logger</a></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventProcessor.ts#L50">@zowe/imperative/src/events/src/EventProcessor.ts:50</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventProcessor.ts#L56">@zowe/imperative/src/events/src/EventProcessor.ts:56</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -233,7 +243,7 @@
 					<div class="tsd-signature tsd-kind-icon">processor<wbr>Type<span class="tsd-signature-symbol">:</span> <a href="../enums/_zowe_imperative.iprocessortypes.html" class="tsd-signature-type">IProcessorTypes</a></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventProcessor.ts#L48">@zowe/imperative/src/events/src/EventProcessor.ts:48</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventProcessor.ts#L54">@zowe/imperative/src/events/src/EventProcessor.ts:54</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -243,7 +253,7 @@
 					<div class="tsd-signature tsd-kind-icon">subscribed<wbr>Events<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Map</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">, </span><a href="_zowe_imperative.event.html" class="tsd-signature-type">Event</a><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol"> = new Map()</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventProcessor.ts#L46">@zowe/imperative/src/events/src/EventProcessor.ts:46</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventProcessor.ts#L52">@zowe/imperative/src/events/src/EventProcessor.ts:52</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -260,7 +270,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventProcessor.ts#L76">@zowe/imperative/src/events/src/EventProcessor.ts:76</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventProcessor.ts#L83">@zowe/imperative/src/events/src/EventProcessor.ts:83</a></li>
 								</ul>
 							</aside>
 							<h4 class="tsd-parameters-title">Parameters</h4>
@@ -289,7 +299,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventProcessor.ts#L122">@zowe/imperative/src/events/src/EventProcessor.ts:122</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventProcessor.ts#L131">@zowe/imperative/src/events/src/EventProcessor.ts:131</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -325,7 +335,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventProcessor.ts#L140">@zowe/imperative/src/events/src/EventProcessor.ts:140</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventProcessor.ts#L150">@zowe/imperative/src/events/src/EventProcessor.ts:150</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -338,6 +348,9 @@
 									</dd>
 									<dt>throws</dt>
 									<dd><p>{ImperativeError} - If the event cannot be emitted.</p>
+									</dd>
+									<dt>throws</dt>
+									<dd><p>{ImperativeError} If the event name or event filesystem path is unsafe.</p>
 									</dd>
 								</dl>
 							</div>
@@ -364,7 +377,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventProcessor.ts#L158">@zowe/imperative/src/events/src/EventProcessor.ts:158</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventProcessor.ts#L168">@zowe/imperative/src/events/src/EventProcessor.ts:168</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -406,7 +419,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventProcessor.ts#L100">@zowe/imperative/src/events/src/EventProcessor.ts:100</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventProcessor.ts#L108">@zowe/imperative/src/events/src/EventProcessor.ts:108</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -416,6 +429,9 @@
 								<dl class="tsd-comment-tags">
 									<dt>throws</dt>
 									<dd><p>{ImperativeError} If the processor does not have the correct permissions to perform this action.</p>
+									</dd>
+									<dt>throws</dt>
+									<dd><p>{ImperativeError} If the event name or event filesystem path is unsafe.</p>
 									</dd>
 								</dl>
 							</div>
@@ -451,7 +467,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventProcessor.ts#L112">@zowe/imperative/src/events/src/EventProcessor.ts:112</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventProcessor.ts#L121">@zowe/imperative/src/events/src/EventProcessor.ts:121</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
@@ -461,6 +477,9 @@
 								<dl class="tsd-comment-tags">
 									<dt>throws</dt>
 									<dd><p>{ImperativeError} If the processor does not have the correct permissions to perform this action.</p>
+									</dd>
+									<dt>throws</dt>
+									<dd><p>{ImperativeError} If the event name or event filesystem path is unsafe.</p>
 									</dd>
 								</dl>
 							</div>
@@ -496,7 +515,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/events/src/EventProcessor.ts#L175">@zowe/imperative/src/events/src/EventProcessor.ts:175</a></li>
+									<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/events/src/EventProcessor.ts#L185">@zowe/imperative/src/events/src/EventProcessor.ts:185</a></li>
 								</ul>
 							</aside>
 							<div class="tsd-comment tsd-typography">
