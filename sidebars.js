@@ -11,6 +11,16 @@
       items: [
         {
           type: "category", // doc(default), 'link'(external links), 'ref'(page without without sidebar)
+          label: "Version 3.7.0",
+          className: "ToCheadercolor",
+          link: { type: "doc", id: "whats-new/release-notes/v3_7_0" },
+          items: [
+            "whats-new/release-notes/v3_7_0-client", 
+            "whats-new/release-notes/v3_7_0-server",             
+          ],        
+        },        
+        {
+          type: "category", // doc(default), 'link'(external links), 'ref'(page without without sidebar)
           label: "Version 3.6.0",
           className: "ToCheadercolor",
           link: { type: "doc", id: "whats-new/release-notes/v3_6_0" },
@@ -794,10 +804,11 @@
             {
               type: "category",
               label: "API Mediation Layer Quick start for development",
+              link: { type: "doc", id: "extend/extend-apiml/quick-start-for-development" },
               items: [
-                "extend/extend-apiml/certificate-management-in-zowe-apiml",
-                "extend/extend-apiml/quick-start-for-development",
                 "extend/extend-apiml/api-mediation-layer-development-setup",
+                "extend/extend-apiml/certificate-management-in-zowe-apiml",
+                "extend/extend-apiml/api-ml-tls-requirements",
               ]
             },
             {
@@ -1067,7 +1078,7 @@
     {
       type: "link",
       label: "Third Party Software Requirements",
-      href: "https://github.com/zowe/docs-site/tree/master/tpsr/tpsr-v3.6.x.md",
+      href: "https://github.com/zowe/docs-site/tree/master/tpsr/tpsr-v3.7.x.md",
     },
   ],
 }
