@@ -269,5 +269,5 @@ You can enable your z/OSMF instance to support JWTs. For more information, see [
 
 With this setup:
 
-* The core authentication endpoints `/gateway/api/v1/auth/login` and `/gateway/auth/check` remain fully functional and work in the same way as without z/OSMF JWT.
+* The core authentication endpoints `/gateway/api/v1/auth/login` and `/gateway/auth/check` remain fully functional and work in the same way with or without z/OSMF JWT.
 * The Gateway endpoints `/gateway/api/v1/auth/keys/public/all` and `/gateway/api/v1/auth/keys/public/current` serve the z/OSMF JSON Web Key (JWK) dynamically, so that clients can verify token signatures natively.
