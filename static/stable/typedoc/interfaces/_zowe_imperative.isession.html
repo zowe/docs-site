@@ -3,8 +3,8 @@
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<title>ISession | Zowe Node.js SDK - v3.6.0</title>
-	<meta name="description" content="Documentation for Zowe Node.js SDK - v3.6.0">
+	<title>ISession | Zowe Node.js SDK - v3.7.0</title>
+	<meta name="description" content="Documentation for Zowe Node.js SDK - v3.7.0">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="stylesheet" href="../assets/css/main.css">
 </head>
@@ -22,7 +22,7 @@
 						<li class="state loading">Preparing search index...</li>
 						<li class="state failure">The search index is not available</li>
 					</ul>
-					<a href="../index.html" class="title">Zowe Node.js SDK - v3.6.0</a>
+					<a href="../index.html" class="title">Zowe Node.js SDK - v3.7.0</a>
 				</div>
 				<div class="table-cell" id="tsd-widgets">
 					<div id="tsd-filter">
@@ -97,6 +97,7 @@
 							<h3>Properties</h3>
 							<ul class="tsd-index-list">
 								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="_zowe_imperative.isession.html#_authcache" class="tsd-kind-icon">_auth<wbr>Cache</a></li>
+								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="_zowe_imperative.isession.html#allowedloginmethod" class="tsd-kind-icon">allowed<wbr>Login<wbr>Method</a></li>
 								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="_zowe_imperative.isession.html#authtypeorder" class="tsd-kind-icon">auth<wbr>Type<wbr>Order</a></li>
 								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="_zowe_imperative.isession.html#base64encodedauth" class="tsd-kind-icon">base64<wbr>Encoded<wbr>Auth</a></li>
 								<li class="tsd-kind-property tsd-parent-kind-interface"><a href="_zowe_imperative.isession.html#basepath" class="tsd-kind-icon">base<wbr>Path</a></li>
@@ -136,7 +137,7 @@
 					<div class="tsd-signature tsd-kind-icon">_auth<wbr>Cache<span class="tsd-signature-symbol">:</span> <a href="_zowe_imperative.iauthcache.html" class="tsd-signature-type">IAuthCache</a></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L213">@zowe/imperative/src/rest/src/session/doc/ISession.ts:213</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L226">@zowe/imperative/src/rest/src/session/doc/ISession.ts:226</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -155,12 +156,35 @@
 					</div>
 				</section>
 				<section class="tsd-panel tsd-member tsd-kind-property tsd-parent-kind-interface">
+					<a name="allowedloginmethod" class="tsd-anchor"></a>
+					<h3><span class="tsd-flag ts-flagOptional">Optional</span> allowed<wbr>Login<wbr>Method</h3>
+					<div class="tsd-signature tsd-kind-icon">allowed<wbr>Login<wbr>Method<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">SessConstants.ALLOWED_LOGIN_METHOD_CHOICES</span></div>
+					<aside class="tsd-sources">
+						<ul>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L213">@zowe/imperative/src/rest/src/session/doc/ISession.ts:213</a></li>
+						</ul>
+					</aside>
+					<div class="tsd-comment tsd-typography">
+						<div class="lead">
+							<p>Restricts which credentials a user should be prompted for when logging into a service,
+							so that they are compliant with a site&#39;s requirements and backend configuration.</p>
+						</div>
+						<p>Values are specified using SessConstants.ALLOWED_LOGIN_METHOD_XXX values.
+						When unset, the value defaults to SessConstants.ALLOWED_LOGIN_METHOD_PROMPT.</p>
+						<dl class="tsd-comment-tags">
+							<dt>memberof</dt>
+							<dd><p>ISession</p>
+							</dd>
+						</dl>
+					</div>
+				</section>
+				<section class="tsd-panel tsd-member tsd-kind-property tsd-parent-kind-interface">
 					<a name="authtypeorder" class="tsd-anchor"></a>
 					<h3><span class="tsd-flag ts-flagOptional">Optional</span> auth<wbr>Type<wbr>Order</h3>
 					<div class="tsd-signature tsd-kind-icon">auth<wbr>Type<wbr>Order<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">SessConstants.AUTH_TYPE_CHOICES</span><span class="tsd-signature-symbol">[]</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L200">@zowe/imperative/src/rest/src/session/doc/ISession.ts:200</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L201">@zowe/imperative/src/rest/src/session/doc/ISession.ts:201</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -185,7 +209,7 @@
 					<div class="tsd-signature tsd-kind-icon">base64<wbr>Encoded<wbr>Auth<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L96">@zowe/imperative/src/rest/src/session/doc/ISession.ts:96</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L96">@zowe/imperative/src/rest/src/session/doc/ISession.ts:96</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -206,7 +230,7 @@
 					<div class="tsd-signature tsd-kind-icon">base<wbr>Path<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L72">@zowe/imperative/src/rest/src/session/doc/ISession.ts:72</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L72">@zowe/imperative/src/rest/src/session/doc/ISession.ts:72</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -232,7 +256,7 @@
 					<div class="tsd-signature tsd-kind-icon">cert<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L125">@zowe/imperative/src/rest/src/session/doc/ISession.ts:125</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L125">@zowe/imperative/src/rest/src/session/doc/ISession.ts:125</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -252,7 +276,7 @@
 					<div class="tsd-signature tsd-kind-icon">cert<wbr>Account<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L149">@zowe/imperative/src/rest/src/session/doc/ISession.ts:149</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L149">@zowe/imperative/src/rest/src/session/doc/ISession.ts:149</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -275,7 +299,7 @@
 					<div class="tsd-signature tsd-kind-icon">cert<wbr>Key<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L132">@zowe/imperative/src/rest/src/session/doc/ISession.ts:132</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L132">@zowe/imperative/src/rest/src/session/doc/ISession.ts:132</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -295,12 +319,13 @@
 					<div class="tsd-signature tsd-kind-icon">check<wbr>Server<wbr>Identity<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">(</span>host<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">string</span>, cert<span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">object</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol"> =&gt; </span><a href="../classes/_zowe_imperative.imperativeerror.html#error" class="tsd-signature-type">Error</a><span class="tsd-signature-symbol"> | </span><span class="tsd-signature-type">undefined</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L170">@zowe/imperative/src/rest/src/session/doc/ISession.ts:170</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L171">@zowe/imperative/src/rest/src/session/doc/ISession.ts:171</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
 						<div class="lead">
-							<p>todo</p>
+							<p>Custom TLS server identity verifier, following the Node.js <code>tls.checkServerIdentity</code> API.
+							Not supported with certificate account authentication (certAccount); requests fail if both are set.</p>
 						</div>
 						<dl class="tsd-comment-tags">
 							<dt>memberof</dt>
@@ -339,7 +364,7 @@
 					<div class="tsd-signature tsd-kind-icon">hostname<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L29">@zowe/imperative/src/rest/src/session/doc/ISession.ts:29</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L29">@zowe/imperative/src/rest/src/session/doc/ISession.ts:29</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -359,7 +384,7 @@
 					<div class="tsd-signature tsd-kind-icon">passphrase<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L139">@zowe/imperative/src/rest/src/session/doc/ISession.ts:139</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L139">@zowe/imperative/src/rest/src/session/doc/ISession.ts:139</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -379,7 +404,7 @@
 					<div class="tsd-signature tsd-kind-icon">password<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L52">@zowe/imperative/src/rest/src/session/doc/ISession.ts:52</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L52">@zowe/imperative/src/rest/src/session/doc/ISession.ts:52</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -399,7 +424,7 @@
 					<div class="tsd-signature tsd-kind-icon">port<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L38">@zowe/imperative/src/rest/src/session/doc/ISession.ts:38</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L38">@zowe/imperative/src/rest/src/session/doc/ISession.ts:38</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -421,7 +446,7 @@
 					<div class="tsd-signature tsd-kind-icon">protocol<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">SessConstants.HTTP_PROTOCOL_CHOICES</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L59">@zowe/imperative/src/rest/src/session/doc/ISession.ts:59</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L59">@zowe/imperative/src/rest/src/session/doc/ISession.ts:59</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -441,7 +466,7 @@
 					<div class="tsd-signature tsd-kind-icon">proxy<span class="tsd-signature-symbol">:</span> <a href="_zowe_imperative.proxyvariables.html" class="tsd-signature-type">ProxyVariables</a></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L222">@zowe/imperative/src/rest/src/session/doc/ISession.ts:222</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L235">@zowe/imperative/src/rest/src/session/doc/ISession.ts:235</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -462,7 +487,7 @@
 					<div class="tsd-signature tsd-kind-icon">reject<wbr>Unauthorized<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L118">@zowe/imperative/src/rest/src/session/doc/ISession.ts:118</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L118">@zowe/imperative/src/rest/src/session/doc/ISession.ts:118</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -483,7 +508,7 @@
 					<div class="tsd-signature tsd-kind-icon">request<wbr>Completion<wbr>Timeout<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L238">@zowe/imperative/src/rest/src/session/doc/ISession.ts:238</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L251">@zowe/imperative/src/rest/src/session/doc/ISession.ts:251</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -503,7 +528,7 @@
 					<div class="tsd-signature tsd-kind-icon">request<wbr>Completion<wbr>Timeout<wbr>Callback<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol"> =&gt; </span><span class="tsd-signature-type">void</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L246">@zowe/imperative/src/rest/src/session/doc/ISession.ts:246</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L259">@zowe/imperative/src/rest/src/session/doc/ISession.ts:259</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -538,7 +563,7 @@
 					<div class="tsd-signature tsd-kind-icon">scrt<wbr>Data<span class="tsd-signature-symbol">:</span> <a href="_zowe_imperative.iscrtdata.html" class="tsd-signature-type">IScrtData</a></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L252">@zowe/imperative/src/rest/src/session/doc/ISession.ts:252</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L265">@zowe/imperative/src/rest/src/session/doc/ISession.ts:265</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -554,7 +579,7 @@
 					<div class="tsd-signature tsd-kind-icon">secure<wbr>Protocol<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L177">@zowe/imperative/src/rest/src/session/doc/ISession.ts:177</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L178">@zowe/imperative/src/rest/src/session/doc/ISession.ts:178</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -574,7 +599,7 @@
 					<div class="tsd-signature tsd-kind-icon">server<wbr>Certificate<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L156">@zowe/imperative/src/rest/src/session/doc/ISession.ts:156</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L156">@zowe/imperative/src/rest/src/session/doc/ISession.ts:156</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -594,7 +619,7 @@
 					<div class="tsd-signature tsd-kind-icon">socket<wbr>Connect<wbr>Timeout<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L230">@zowe/imperative/src/rest/src/session/doc/ISession.ts:230</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L243">@zowe/imperative/src/rest/src/session/doc/ISession.ts:243</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -614,7 +639,7 @@
 					<div class="tsd-signature tsd-kind-icon">store<wbr>Cookie<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L186">@zowe/imperative/src/rest/src/session/doc/ISession.ts:186</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L187">@zowe/imperative/src/rest/src/session/doc/ISession.ts:187</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -635,7 +660,7 @@
 					<div class="tsd-signature tsd-kind-icon">strictSSL<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L163">@zowe/imperative/src/rest/src/session/doc/ISession.ts:163</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L163">@zowe/imperative/src/rest/src/session/doc/ISession.ts:163</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -655,7 +680,7 @@
 					<div class="tsd-signature tsd-kind-icon">token<wbr>Type<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L103">@zowe/imperative/src/rest/src/session/doc/ISession.ts:103</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L103">@zowe/imperative/src/rest/src/session/doc/ISession.ts:103</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -675,7 +700,7 @@
 					<div class="tsd-signature tsd-kind-icon">token<wbr>Value<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L110">@zowe/imperative/src/rest/src/session/doc/ISession.ts:110</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L110">@zowe/imperative/src/rest/src/session/doc/ISession.ts:110</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -695,7 +720,7 @@
 					<div class="tsd-signature tsd-kind-icon">type<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">SessConstants.AUTH_TYPE_CHOICES</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L88">@zowe/imperative/src/rest/src/session/doc/ISession.ts:88</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L88">@zowe/imperative/src/rest/src/session/doc/ISession.ts:88</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -724,7 +749,7 @@
 					<div class="tsd-signature tsd-kind-icon">user<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L45">@zowe/imperative/src/rest/src/session/doc/ISession.ts:45</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/rest/src/session/doc/ISession.ts#L45">@zowe/imperative/src/rest/src/session/doc/ISession.ts:45</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
@@ -796,6 +821,9 @@
 								<ul>
 									<li class=" tsd-kind-property tsd-parent-kind-interface">
 										<a href="_zowe_imperative.isession.html#_authcache" class="tsd-kind-icon">_auth<wbr>Cache</a>
+									</li>
+									<li class=" tsd-kind-property tsd-parent-kind-interface">
+										<a href="_zowe_imperative.isession.html#allowedloginmethod" class="tsd-kind-icon">allowed<wbr>Login<wbr>Method</a>
 									</li>
 									<li class=" tsd-kind-property tsd-parent-kind-interface">
 										<a href="_zowe_imperative.isession.html#authtypeorder" class="tsd-kind-icon">auth<wbr>Type<wbr>Order</a>

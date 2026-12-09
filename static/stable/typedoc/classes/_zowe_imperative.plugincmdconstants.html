@@ -3,8 +3,8 @@
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<title>PluginCmdConstants | Zowe Node.js SDK - v3.6.0</title>
-	<meta name="description" content="Documentation for Zowe Node.js SDK - v3.6.0">
+	<title>PluginCmdConstants | Zowe Node.js SDK - v3.7.0</title>
+	<meta name="description" content="Documentation for Zowe Node.js SDK - v3.7.0">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="stylesheet" href="../assets/css/main.css">
 </head>
@@ -22,7 +22,7 @@
 						<li class="state loading">Preparing search index...</li>
 						<li class="state failure">The search index is not available</li>
 					</ul>
-					<a href="../index.html" class="title">Zowe Node.js SDK - v3.6.0</a>
+					<a href="../index.html" class="title">Zowe Node.js SDK - v3.7.0</a>
 				</div>
 				<div class="table-cell" id="tsd-widgets">
 					<div id="tsd-filter">
@@ -109,7 +109,7 @@
 					<div class="tsd-signature tsd-kind-icon">ALLOW_<wbr>SCRIPTS_<wbr>DESCRIPTION<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;A comma-separated list of package names that are allowed to run their NPM install scripts &quot; +&quot;(preinstall, install, postinstall, and prepare). The names must match. Zowe passes &quot; +&quot;this list to NPM as its own --allow-scripts option.\n&quot; +&quot;\n&quot; +&quot;NPM 12 blocks these scripts unless the package is in the list. This breaks plug-ins that &quot; +&quot;have a dependency that must be built during install, such as the Db2 plug-in and its &quot; +&quot;ibm_db dependency. Older versions of NPM do not know this option and ignore it, so using &quot; +&quot;this option does not change how they work. Older versions of NPM may show a warning about &quot; +&quot;the --allow-scripts option being unknown. This warning can be safely ignored. &quot; +&quot;When omitted, Zowe does not pass anything to NPM, and NPM decides what to do.\n&quot; +&quot;\n&quot; +&quot;Only list packages that you trust. Install scripts can run any code on your machine.&quot;</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts#L71">@zowe/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts:71</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts#L71">@zowe/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts:71</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -119,7 +119,7 @@
 					<div class="tsd-signature tsd-kind-icon">FILE_<wbr>DESCRIPTION<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;The location of a plugins.json file that contains the plug-ins you want to install.\n&quot; +&quot;\n&quot; +&quot;All plug-ins specified in plugins.json are installed to the base CLI and &quot; +&#x60;the contents are placed into ${PMFConstants.instance.PLUGIN_JSON}.\n&#x60; +&quot;\n&quot; +&quot;If you do not specify a plugins.json file and do not specify a plug-in, the default &quot; +&#x60;plugin.json file (${PMFConstants.instance.PLUGIN_JSON}) is used. This provides a &#x60; +&quot;way to install plug-ins that were lost or corrupted after &quot; +&#x60;reinstalling or updating ${ImperativeConfig.instance.loadedConfig.productDisplayName}.&#x60;</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts#L40">@zowe/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts:40</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts#L40">@zowe/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts:40</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -129,7 +129,7 @@
 					<div class="tsd-signature tsd-kind-icon">INSTALL_<wbr>PLUGIN_<wbr>DESCRIPTION<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;A space-separated list of plug-ins to install. A plug-in can be &quot; +&quot;any format that is accepted by the &#x60;npm install&#x60; command (local directory, &quot; +&quot;TAR file, git URL, public package, private package, etc.).\n&quot; +&quot;\n&quot; +&quot;To use a relative local directory, at least one &#x27;/&#x27; or &#x27;\\&#x27; must exist in &quot; +&quot;the plug-in path. For example, there is a local plug-in in folder &#x27;test-plugin&#x27; &quot; +&quot;that you want to install. Specify the relative local directory by issuing the following command:\n\n&quot; +&#x60;${cliCmdName} plugins install ./test-plugin\n\n&#x60; +&quot;If you omit the &#x27;./&#x27;, the install command looks for &#x27;test-plugin&#x27; in an NPM registry.\n&quot; +&quot;\n&quot; +&quot;If the &#x60;plugin&#x60; argument is omitted, the plugins.json file determines which &quot; +&quot;plug-ins are installed. For more information on the plugins.json file, see the --file entry in the Options section.&quot;</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts#L22">@zowe/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts:22</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts#L22">@zowe/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts:22</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -139,7 +139,7 @@
 					<div class="tsd-signature tsd-kind-icon">LOGIN_<wbr>DESCRIPTION<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;The flag to add a registry user account to install from secure registry. It saves credentials &quot; +&quot;to the &#x60;.npmrc&#x60; file using &#x60;npm login&#x60;.\n\n&quot; +&quot;When omitted, credentials from &#x60;.npmrc&#x60; file are used. &quot; +&quot;If you used this flag once for specific registry, you do not have to use it again, it uses credentials from &#x60;.npmrc&#x60; file.\n&quot; +&quot;\n&quot; +&quot;For more information about NPM registries, see: \n&quot; +&quot;  https://docs.npmjs.com/cli/login&quot;</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts#L58">@zowe/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts:58</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts#L58">@zowe/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts:58</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -149,7 +149,7 @@
 					<div class="tsd-signature tsd-kind-icon">REGISTRY_<wbr>DESCRIPTION<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;The NPM registry that is used when installing remote packages. When omitted, the &quot; +&quot;value returned by &#x60;npm config get registry&#x60; is used.\n&quot; +&quot;\n&quot; +&quot;For more information about NPM registries, see: &quot; +&quot;https://docs.npmjs.com/misc/registry&quot;</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts#L51">@zowe/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts:51</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts#L51">@zowe/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts:51</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -159,7 +159,7 @@
 					<div class="tsd-signature tsd-kind-icon">UPDATE_<wbr>PLUGIN_<wbr>DESCRIPTION<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;The name of the plug-in to update.\n\n&quot; +&quot;If omitted, no action is taken.&quot;</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts#L36">@zowe/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts:36</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts#L36">@zowe/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts:36</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -169,7 +169,7 @@
 					<div class="tsd-signature tsd-kind-icon">VERBOSE_<wbr>DESCRIPTION<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;Verbose output is printed for NPM install.\n\n&quot; +&quot;This can be useful for debugging errors during plug-in installation.&quot;</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.36.0/packages/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts#L67">@zowe/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts:67</a></li>
+							<li>Defined in <a href="https://github.com/zowe/zowe-cli/blob/v8.43.0/packages/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts#L67">@zowe/imperative/src/imperative/src/plugins/cmd/PluginCmdConstants.ts:67</a></li>
 						</ul>
 					</aside>
 				</section>
