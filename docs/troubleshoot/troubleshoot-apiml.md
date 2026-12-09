@@ -54,7 +54,7 @@ its performance and create large log files that consume a large volume of disk s
 
 3. Restart Zowe&trade;.
 
-   You enabled debug mode for API ML core services (API Catalog, API Gateway and Discovery service).
+   You enabled debug mode for API ML core services (API Catalog, API Gateway and Discovery Service).
 
 4. (Optional) Reproduce a bug that causes issues and review debug messages. If you are unable to resolve the issue, create an issue [here](https://github.com/zowe/api-layer/issues/).
 
@@ -84,7 +84,7 @@ Enablement activates the `/application/loggers` endpoint for the API ML Gateway.
 
     * **port**  
     Specifies the TCP port where API ML service listens on. The port is defined by the configuration parameter `components.gateway.port` for the Gateway,
-    `components.discovery.port` for the Discovery service (by default, set to gateway port + 1), and `components.catalog.port` for the Catalog
+    `components.discovery.port` for the Discovery Service (by default, set to gateway port + 1), and `components.catalog.port` for the Catalog
     (by default, set to gateway port + 2).
 
     :::note Deprecated
@@ -199,7 +199,7 @@ Enablement activates the `/application/loggers` endpoint for the API ML Gateway.
 
     | Logger | Description |
     | -------- | ------------- |
-    | `org.zowe.apiml` | All API ML components (Gateway, Discovery, Catalog) |
+    | `org.zowe.apiml` | All API ML components (Gateway, Discovery Service, Catalog) |
     | `org.zowe.apiml.gateway` | Gateway-specific components |
     | `org.zowe.apiml.security` | Security and authentication components |
     | `com.netflix.eureka` | Eureka service discovery and registration |
@@ -272,7 +272,7 @@ components:
     sslDebug: "ssl"
 ```
 
-To enable SSL debugging on the API ML single-service deployment (which bundles Gateway, Discovery, API Catalog, and ZAAS), set `sslDebug` under `apiml`:
+To enable SSL debugging on the API ML single-service deployment (which bundles Gateway, Discovery Service, API Catalog, and ZAAS), set `sslDebug` under `apiml`:
 
 ```yaml
 components:
@@ -290,13 +290,13 @@ The `sslDebug` property can also be enabled for other API ML components.
 
 ## Services that are not running appear to be running
 
-Services that are not running appear to be running. The following message is displayed in the Discovery service:
+Services that are not running appear to be running. The following message is displayed in the Discovery Service:
 
    **EMERGENCY! EUREKA MAY BE INCORRECTLY CLAIMING INSTANCES ARE UP WHEN THEY'RE NOT. RENEWALS ARE LESSER THAN THRESHOLD AND HENCE THE INSTANCES ARE NOT BEING EXPIRED JUST TO BE SAFE.**
 
 **Cause:**
 
-This message is expected behavior of the Discovery service. If a service is incorrectly terminated without properly unregistering from Eureka, the service initially enters _eviction status_ for a brief timeframe before the service is deregistered. Failure to properly terminate occurs when a service fails to respond to three consecutive heartbeat renewals. After the three heartbeat renewals are returned without a response, the Eureka Discovery service keeps the service in _eviction status_ for one additional minute. If the service does not respond within this minute, the Eureka service unregisters this unresponsive service. When more than 15 percent of currently registered services are in _eviction status_, _self preservation mode_ is enabled. In _self preservation mode_, no services in eviction status are deregistered. As a result, these services continue to appear to be running even though they are not running.
+This message is expected behavior of the Discovery Service. If a service is incorrectly terminated without properly unregistering from Eureka, the service initially enters _eviction status_ for a brief timeframe before the service is deregistered. Failure to properly terminate occurs when a service fails to respond to three consecutive heartbeat renewals. After the three heartbeat renewals are returned without a response, the Eureka Discovery Service keeps the service in _eviction status_ for one additional minute. If the service does not respond within this minute, the Eureka service unregisters this unresponsive service. When more than 15 percent of currently registered services are in _eviction status_, _self preservation mode_ is enabled. In _self preservation mode_, no services in eviction status are deregistered. As a result, these services continue to appear to be running even though they are not running.
 
 **Solution:**
 
@@ -305,28 +305,32 @@ Use one of the following options to exit self preservation mode:
 * **Restart the services that appear to be running**  
 Relaunch the services that appear to be registered. After the message disappears, close each of the services one at a time. Allow for a three minute period between closing each service. The procedure for restarting services that are not part of Zowe is specific to the services and is documented in the service documentation.
 
-* **Restart the Discovery service**  
-Manually restart the Discovery service. The new instance will not be in self preservation mode. In a few minutes, the running services re-register.
+* **Restart the Discovery Service**  
+Manually restart the Discovery Service. The new instance will not be in self preservation mode. In a few minutes, the running services re-register.
 
-    **Note:**
+  :::note
 
-    The Discovery service can be stopped with the following command:  
-    ```F <instance-job-name>,APPL=STOP(<component_name>)```
+  The Discovery Service can be stopped with the following command:  
+  ```F <instance-job-name>,APPL=STOP(discovery)```
 
-    The Discovery service can be started again with the following command:  
-    ```F <instance-job-name>,APPL=START(<component_name>)```
+  The Discovery Service can be started again with the following command:  
+  ```F <instance-job-name>,APPL=START(discovery)```
 
-    **Example:**
+  **Example:**
 
-    ```
-    F ZWESLSTC,APPL=STOP(discovery-service)
-    F ZWESLSTC,APPL=START(discovery-service)
-    ```
+  ```
+  F ZWESLSTC,APPL=STOP(discovery)
+  F ZWESLSTC,APPL=START(discovery)
+  ```
+
+  In the command, `discovery` is the component ID. In single-service deployment mode, the Discovery Service is embedded in the API Gateway address space and cannot be stopped or started independently. To restart the Discovery Service, stop and start the entire single-service address space.
+
+  :::
 
 * **Adjust the threshold of services in eviction status**  
-Change the frequency of the Discovery service from entering self preservation mode by adjusting the threshold of services in eviction status.
+Change the frequency of the Discovery Service from entering self preservation mode by adjusting the threshold of services in eviction status.
 
-    **Note:** The default threshold is .85. This results in the Discovery service entering self preservation mode when 15 percent of currently registered services are in _eviction status_.
+    **Note:** The default threshold is .85. This results in the Discovery Service entering self preservation mode when 15 percent of currently registered services are in _eviction status_.
 
     **Example:**
 
@@ -334,7 +338,7 @@ Change the frequency of the Discovery service from entering self preservation mo
     eureka.renewalPercentThreshold=0.3
     ```
 
-    This threshold limit causes the Discovery service to enter self preservation mode when less than 30 percent of services are not responding.
+    This threshold limit causes the Discovery Service to enter self preservation mode when less than 30 percent of services are not responding.
 
 ## Debug and Fix Common Problems with SSL/TLS Setup
 
