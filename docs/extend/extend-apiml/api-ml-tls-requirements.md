@@ -37,17 +37,32 @@ The default value for each service is in the [application.yml](https://github.co
 
 ### Configuring ciphers in the `zowe.yaml` file
 
-Set the ciphers in the `zowe.yaml` file:
+Set the ciphers in the `zowe.yaml` file. The `ciphers` property must be a YAML array of strings. If you specify a single comma-separated string, the `zowe.yaml` schema validation fails.
 
 ```yaml
 zowe:
   network:
     server:
       tls:
-        ciphers: <cipher-list>
+        # Array in item list form
+        ciphers:
+          - <cipher-1>
+          - <cipher-2>
     client:
       tls:
-        ciphers: <cipher-list>
+        # Array in square brackets
+        ciphers: [ '<cipher-1>', '<cipher-2>' ]
+```
+
+Both forms are valid YAML arrays, and you can use either form for `server` and `client`. Specify the property only once per `tls` section. The following example is **not** valid:
+
+```yaml
+zowe:
+  network:
+    server:
+      tls:
+        # Invalid: a single string is not an array
+        ciphers: "<cipher-1>,<cipher-2>"
 ```
 
 :::note
