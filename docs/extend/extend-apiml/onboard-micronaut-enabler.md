@@ -54,7 +54,7 @@ Currently, the only build automation system for use with onboarding a Micronaut 
     implementation "org.zowe.apiml.sdk:onboarding-enabler-micronaut:$zoweApimlVersion"
     ```
 
-    Note: Requires Java 17 and Micronaut Platform 4.x.
+    **Note:** Requires Java 17 and Micronaut Platform 4.x.
 
 5. (Optional) Add a shadow plug-in to create a runnable jar file. Update the `gradle.build file` with a plugin:
 

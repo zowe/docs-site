@@ -86,10 +86,9 @@ Create a yaml file named `service-configuration.yml` inside the `/config` direct
        caFile: ssl/localhost.pem
        keyPassword: password
   ```
-:::note
- `caFile`, `certificate` and `keystore` are used together. If one is missing, the SSL context is not created.
-
- `ssl.keyPassword` is used for outbound TLS only. When the enabler calls the Discovery Service to register, `ssl.keyPassword` unlocks the client certificate used by the enabler. `ssl.keyPassword` is not used for serving inbound requests. Configure your web server's TLS separately.
+:::notes
+- `caFile`, `certificate` and `keystore` are used together. If one is missing, the SSL context is not created.
+- `ssl.keyPassword` is used for outbound TLS only. When the enabler calls the Discovery Service to register, `ssl.keyPassword` unlocks the client certificate used by the enabler. `ssl.keyPassword` is not used for serving inbound requests. Configure your web server's TLS separately.
 :::
 
 ## Registering your service with API ML

@@ -48,7 +48,7 @@ If you have a multi-module project, you have to run the npm command from the sub
 
 ## Configuring your service
 
-Create `config/service-configuration.yml`. The enabler resolves this path from the process working directory (where you run node), not from the location of `index.js`. Only the eureka, instance (including metadata), and ssl sections are used. 
+Create `config/service-configuration.yml`. The enabler resolves this path from the process working directory (where you run node), not from the location of `index.js`. Only the `eureka`, `instance` (including `metadata`), and `ssl` sections are used. 
 
 The following example shows a sample configuration. 
  
@@ -105,10 +105,9 @@ The following example shows a sample configuration.
     
   ```
 
-:::note
-For `ssl`, provide either `p12File: ssl/localhost.keystore.p12` or `certificate:` and `keystore:` values.
-
-Top-level `serviceId`, `routes`, `apiInfo` and `catalogUiTile` are not transformed by the enabler. Define them in `instance.metadata` using the apiml.* keys.
+:::notes
+- For `ssl`, provide either `p12File: ssl/localhost.keystore.p12` or `certificate:` and `keystore:` values.
+- Top-level `serviceId`, `routes`, `apiInfo` and `catalogUiTile` are not transformed by the enabler. Define them in `instance.metadata` using the apiml.* keys.
 :::
 
 ## Registering your service with API ML
@@ -127,7 +126,7 @@ To register your service with API ML, use the following procedure.
     
    ```
 
-   Note: The package is ESM. Your project requires `"type": "module"` in `package.json` (or .mjs files).
+   **Note:** The package is ESM. Your project requires `"type": "module"` in `package.json` (or .mjs files).
 
 2. Start your Node.js service and verify that the service is registered to the Zowe API Mediation Layer.
 

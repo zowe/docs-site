@@ -41,7 +41,7 @@ The following steps outline the overall process to onboard a REST service with t
 ## Configuring your project
 
 :::note
-Spring Enabler 3.x requires Spring Boot 4, Spring Framework 7 and Java 17 or later. See [Important updates in Zowe V3](../../whats-new/breaking-changes-v3.md). Earlier Spring Boot versions require an earlier enabler.
+Spring Enabler 3.x requires Spring Boot 4, Spring Framework 7 and Java 17. See [Important updates in Zowe V3](../../whats-new/breaking-changes-v3.md). Earlier Spring Boot versions require an earlier enabler.
 :::
 
 Use either _Gradle_ or _Maven_ as your build automation system to manage your project builds.
@@ -435,7 +435,7 @@ Use the following procedure to add Swagger API documentation to your project.
         implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1'
         ```
 
-        Note: springdoc 3.x is the Spring Boot 4 line. springdoc 2.x fails at startup on Spring Boot 4.
+        **Note:** springdoc 3.x is the Spring Boot 4 line. springdoc 2.x fails at startup on Spring Boot 4.
 
       * For _Maven_, add the following dependency in `pom.xml`:
     
