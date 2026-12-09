@@ -66,7 +66,17 @@ zowe:
 ```
 
 :::note
-The client list defaults to the server list. You can also set the ciphers under `components.gateway.zowe.network.*` (all components) or, in single-service deployments, `components.apiml.zowe.network.*`. The first value set takes precedence, in the order component, gateway, `zowe.network`. Set `minTls` and `maxTls` under the same `tls` keys. For the full list of properties, see the [Zowe YAML configuration file reference](../../appendix/zowe-yaml-configuration.md).
+* If you do not set the client ciphers, they default to the server ciphers.
+* You can also set the ciphers at the following locations:
+    * `components.gateway.zowe.network.*` for the API Gateway (all components)
+    * `components.apiml.zowe.network.*` for single-service deployments
+* If ciphers are set in more than one location, the first value found takes precedence, in this order:
+    1. Component-level settings
+    2. `components.gateway.zowe.network.*`
+    3. `zowe.network.*`
+* Set `minTls` and `maxTls` under the same `tls` keys as `ciphers`.
+
+For the full list of properties, see the [Zowe YAML configuration file reference](../../appendix/zowe-yaml-configuration.md).
 :::
 
 ### Overriding ciphers on localhost (development)
@@ -84,7 +94,7 @@ TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256,TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256,
 TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384,TLS_AES_128_GCM_SHA256,TLS_AES_256_GCM_SHA384
 ```
 
-:::noteNotes:
+:::noteN
 * Ensure that the version of Java you use is compatible with the default cipher set.
 * Only IANA cipher names are supported. For more information, see [Cipher Suites](https://wiki.mozilla.org/Security/Server_Side_TLS#Cipher_suites) or [List of Ciphers](https://testssl.sh/openssl-iana.mapping.html).
 :::
