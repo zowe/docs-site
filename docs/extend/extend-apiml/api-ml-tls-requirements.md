@@ -10,6 +10,19 @@ API ML requires TLS-secured HTTPS communication for all internal services. Confi
     - Acts strictly as a client, not an HTTPS server.
     - Must trust the API Gateway's server certificate through a local truststore or a SAF keyring that contains the Gateway's CA or server certificate.
 
+- **API Mediation Layer (single-service deployment)**
+
+    In the recommended single-service deployment, the Gateway, Discovery Service, API Catalog, and Caching Service run together in one address space, so you configure a single set of TLS settings.
+    - Exposes an external HTTPS port for API Clients and web browsers.
+    - Exposes an internal HTTPS port for service registration and internal communication.
+    - Requires a keystore or SAF keyring with a server certificate that is trusted by external API Clients and web browsers, because API ML serves web UIs.
+    - Requires a truststore or SAF keyring that contains the certificates needed to trust downstream API Services, including the client certificates of services that register.
+
+<details>
+<summary>Click here for TLS requirements of each component in multi-service deployment.</summary>
+
+When you run API ML components as separate services, configure each component with its own keystore, truststore, and HTTPS port.
+
 - **Gateway Service**
     - Exposes an external HTTPS port.
     - Requires a keystore or SAF keyring with a server certificate that is trusted by external API Clients and web browsers, because the Gateway serves web UIs.
@@ -23,6 +36,8 @@ API ML requires TLS-secured HTTPS communication for all internal services. Confi
     - Exposes an internal HTTPS port.
     - Requires a keystore or SAF keyring with a server certificate.
     - Requires a truststore or SAF keyring that contains the certificates needed to trust registering API Services.
+
+</details>
 
 - **API Service**
     - Exposes an HTTPS port.
