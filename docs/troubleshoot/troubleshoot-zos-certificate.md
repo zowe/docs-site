@@ -403,7 +403,8 @@ RACDCERT CHKCERT CERTAUTH LABEL('your-zosmf-ca-label')
 ```
 Record its SHA-256 fingerprint.
 3. The fingerprints must match. If they do not, the certificate in `ZOWEKeyring` is not the correct CA. Export the actual issuing CA from the z/OSMF LPAR security data base and re-import the CA.
-:::Important
+
+:::caution Important
 Connect CA certificates to `ZOWEKeyring` with `USAGE(CERTAUTH)` only.
 
 Do not connect the personal certificate (typically owned by `IZUSVR`, `label DefaultzOSMFCert.IZUDFLT`) of the z/OSMF server to ZOWEKeyring.

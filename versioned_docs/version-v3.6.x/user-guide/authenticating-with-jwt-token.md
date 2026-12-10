@@ -251,3 +251,23 @@ The JWT must use the RS256 signature algorithm. The secret used to sign the JWT 
 ```
 
 
+## Verifying the JWT signature
+
+API ML signs the authentication JWT with an asymmetric private key that is generated during Zowe keystore configuration, using the RS256 signature algorithm.
+
+* **Private key location**  
+The private key is stored under the alias `localhost` in the PKCS12 keystore at `${KEYSTORE_DIRECTORY}/localhost/localhost.keystore.p12`. The Gateway reads the public key that is required to validate the JWT signature from the keystore.
+
+* **Public key verification**  
+Third-party applications can validate the JWT signature programmatically by retrieving the public key from one of the following Gateway endpoints:
+    * `/gateway/api/v1/auth/keys/public` returns the public key in PEM format.
+    * `/gateway/api/v1/auth/keys/public/all` and `/gateway/api/v1/auth/keys/public/current` return a JSON Web Key Set in [JWK format](https://datatracker.ietf.org/doc/html/rfc7517).
+
+## z/OSMF JSON Web Token support
+
+You can enable your z/OSMF instance to support JWTs. For more information, see [Enabling JSON Web Token support](https://www.ibm.com/docs/en/zos/3.1.0?topic=configurations-enabling-json-web-token-support) in the IBM documentation. In this case, API ML adopts and passes through the JWT that z/OSMF generates, instead of generating a unique Zowe JWT.
+
+With this setup:
+
+* The core authentication endpoints `/gateway/api/v1/auth/login` and `/gateway/auth/check` remain fully functional and work in the same way with or without z/OSMF JWT.
+* The Gateway endpoints `/gateway/api/v1/auth/keys/public/all` and `/gateway/api/v1/auth/keys/public/current` serve the z/OSMF JSON Web Key (JWK) dynamically, so that clients can verify token signatures natively.
