@@ -48,15 +48,13 @@ If you have a multi-module project, you have to run the npm command from the sub
 
 ## Configuring your service
 
-Create a yaml file named `service-configuration.yml` inside a `/config` directory at the same level of your `index.js`, and add the following configuration properties. 
+Create `config/service-configuration.yml`. The enabler resolves this path from the process working directory (where you run node), not from the location of `index.js`. Only the `eureka`, `instance` (including `metadata`), and `ssl` sections are used. 
 
 The following example shows a sample configuration. 
  
  **Example:**
     
    ```yaml
-    serviceId: hwexpress
-    title: Hello World express REST API
     eureka:
       ssl: true
       host: localhost
@@ -68,25 +66,6 @@ The following example shows a sample configuration.
       registryFetchInterval: 5
     
     
-    description: Hello World REST API Service implemented in Express and Node.js
-    baseUrl: https://localhost:10020/hwexpress
-    homePageRelativeUrl: https://localhost:10020/
-    statusPageRelativeUrl: https://localhost:10020/info
-    healthCheckRelativeUrl: https://localhost:10020/status
-    discoveryServiceUrls:
-      - https://localhost:10011/eureka
-    routes:
-      - gatewayUrl: api/v1
-        serviceRelativeUrl: /api/v1
-    apiInfo:
-      - apiId: zowe.apiml.hwexpress
-        gatewayUrl: "api/v1"
-        swaggerUrl: https://localhost:10020/swagger.json
-    catalogUiTile:
-      id: cademoapps
-      title: Sample API Mediation Layer Applications
-      description: Applications which demonstrate how to make a service integrated to the API Mediation Layer ecosystem
-      version: 1.0.0
     instance:
       app: hwexpress
       vipAddress: hwexpress
@@ -126,6 +105,11 @@ The following example shows a sample configuration.
     
   ```
 
+:::note
+- For `ssl`, provide either `p12File: ssl/localhost.keystore.p12` or `certificate:` and `keystore:` values.
+- Top-level `serviceId`, `routes`, `apiInfo` and `catalogUiTile` are not transformed by the enabler. Define them in `instance.metadata` using the apiml.* keys.
+:::
+
 ## Registering your service with API ML
 
 To register your service with API ML, use the following procedure.
@@ -133,14 +117,19 @@ To register your service with API ML, use the following procedure.
 1. Inside your Node.js service `index.js`, add the following code block to register your service with Eureka:
 
    ```js
-    const apiLayerService = require("@zowe/apiml-onboarding-enabler-nodejs");
-    tlsOptions = apiLayerService.tlsOptions;
-    const httpsServer = https.createServer(tlsOptions, app);
-    httpsServer.listen(args.port, function () {
-        apiLayerService.connectToEureka();
+    import https from 'https';
+    import { getTlsOptions, connectToEureka } from '@zowe/apiml-onboarding-enabler-nodejs';
+    const httpsServer = https.createServer(getTlsOptions(), app); 
+    httpsServer.listen(port, () => {
+        connectToEureka();
     });
     
    ```
+
+   :::note
+   The package is ESM. Your project requires `"type": "module"` in `package.json` (or .mjs files).
+   :::
+
 2. Start your Node.js service and verify that the service is registered to the Zowe API Mediation Layer.
 
 ## Validating the discoverability of your API service by the Discovery Service
@@ -155,7 +144,7 @@ Once you build and start your service successfully, you can use the option of va
 
 Specific addresses and user credentials for the individual API ML components depend on your target runtime environment.
 
-:::note Notes:
+:::note:
 * If you are working with a local installation of API ML, and you are using our dummy identity provider, enter `user` for both `username` and `password`. If API ML was installed by system administrators, ask them to provide you
 with actual addresses of API ML components and the respective user credentials.  
 * Wait for the Discovery Service to fully register your service. This process may take a few minutes after your

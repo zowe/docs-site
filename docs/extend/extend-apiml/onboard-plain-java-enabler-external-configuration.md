@@ -61,17 +61,18 @@ You can initialize your service onboarding configuration using different methods
 
 ### Automatic initialization of the onboarding configuration by a single method call  
 
-The following code block shows automatic initialization of the onboarding configuration by a single method call:  
+The following method initializes the onboarding configuration in a single method call:  
        
-```
-public ApiMediationServiceConfig initializeAPIMLConfiguration(ServletContext context); 
+```java
+public ApiMediationServiceConfig loadConfiguration(ServletContext context) throws ServiceDefinitionException; 
 ```
 
-This method receives the `ServletContext` parameter, which holds a map of parameters that provide all necessary information for building the onboarding configuration.
+This method receives the `ServletContext` parameter, which holds a map of parameters that provide all necessary information for building the onboarding configuration. The method throws `ServiceDefinitionException` if the configuration cannot be loaded or is invalid.
+
 The following code block is an example of Java Servlet context configuration.
 
 **Example:**
-```
+```java
 <Context>
    
    <Parameter name="apiml.config.location" value="/service-config.yml"/>
@@ -160,7 +161,7 @@ The external configuration file takes precedence over the basic configuration fi
 After loading and before merging, each configuration will be separately patched using Java System properties.
 :::          
   
-The following code block presents an example of how to load and merge onboarding configuration from _YAML_ files.
+The following code block presents an example of how to load and merge onboarding configuration from _YAML_ files. The listener uses `jakarta.servlet` types (Jakarta EE 9+).
 
 **Example:**
 ```
@@ -186,9 +187,9 @@ public class ApiDiscoveryListener implements ServletContextListener {
         ServletContext context = sce.getServletContext();
 
         /*
-         * Call loadConfiguration method with both config file names initialized above.
+         * Load the configuration from the ServletContext init parameters.
          */
-        ApiMediationServiceConfig defaultConfig = new ApiMediationServiceConfigReader().initializeAPIMLConfiguration(context);
+        ApiMediationServiceConfig defaultConfig = new ApiMediationServiceConfigReader().loadConfiguration(context);
 
         /*
          * Instantiate {@link ApiMediationClientImpl} which is used to un/register the service with API ML Discovery service.

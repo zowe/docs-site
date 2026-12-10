@@ -15,7 +15,7 @@ To configure SAF IDT on z/OS, see [Configure signed SAF Identity tokens (IDT)](.
 
 To create your own implementation of the SAF IDT provider, follow these steps:
 
-1. Implement the existing `org.zowe.apiml.gateway.security.service.saf.SafIdtProvider` interface. 
+1. Implement the existing `org.zowe.apiml.zaas.security.service.saf.SafIdtProvider` interface. 
 
 ```java
 public interface SafIdtProvider {
@@ -56,27 +56,22 @@ The `SafIdtProvider` interface contains the `generate` and `verify` methods. The
  *
  * Copyright Contributors to the Zowe Project.
  */
-package org.zowe.apiml.gateway.security.service.saf;
+package org.zowe.apiml.zaas.security.service.saf;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestTemplate;
-import org.zowe.apiml.gateway.security.service.AuthenticationService;
-import org.zowe.apiml.passticket.PassTicketService;
 
 @Configuration
 @RequiredArgsConstructor
 public class SafProviderBeansConfig {
     @Bean
     @ConditionalOnProperty(name = "apiml.security.saf.provider", havingValue = "rest")
-    public SafIdtProvider restSafProvider(
-            RestTemplate restTemplate,
-            AuthenticationService authenticationService,
-            PassTicketService passTicketService
-    ) {
-        return new SafRestAuthenticationService(restTemplate, authenticationService, passTicketService);
+    SafIdtProvider restSafProvider(RestTemplate restTemplate
+    ) { 
+        return new SafRestAuthenticationService(restTemplate); 
     }
 }
 ```

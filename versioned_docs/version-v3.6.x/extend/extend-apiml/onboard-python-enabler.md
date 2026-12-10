@@ -54,7 +54,7 @@ Create a yaml file named `service-configuration.yml` inside the `/config` direct
 
     instance:
        app: pythonservice
-       scheme: https
+       scheme: https #This value triggers SSL setup.
        vipAddress: pythonservice
        instanceId: localhost:pythonservice:10018
        homePageUrl: https://localhost:10018/pythonservice
@@ -65,7 +65,7 @@ Create a yaml file named `service-configuration.yml` inside the `/config` direct
        secureVipAddress: pythonservice
        statusPageUrl: https://localhost:10018/pythonservice/application/info
        healthCheckUrl: https://localhost:10018/pythonservice/application/health
-       nonSecurePortEnabled': false
+       portEnabled: false
        securePortEnabled: true
        metadata:
           apiml.catalog.tile.id: 'cademoapps'
@@ -86,6 +86,10 @@ Create a yaml file named `service-configuration.yml` inside the `/config` direct
        caFile: ssl/localhost.pem
        keyPassword: password
   ```
+:::note
+- `caFile`, `certificate` and `keystore` are used together. If one is missing, the SSL context is not created.
+- `ssl.keyPassword` is used for outbound TLS only. When the enabler calls the Discovery Service to register, `ssl.keyPassword` unlocks the client certificate used by the enabler. `ssl.keyPassword` is not used for serving inbound requests. Configure your web server's TLS separately.
+:::
 
 ## Registering your service with API ML
 
@@ -95,10 +99,10 @@ To register your service with API ML, use the following procedure:
 
    ```python
    from fastapi import FastAPI
-   from onboarding_enabler_python.registration import PythonEnabler
+   from zowe_apiml_onboarding_enabler_python.registration import PythonEnabler
        
    app = FastAPI()
-   enabler = PythonEnabler(config_file="service-configuration.yml")
+   enabler = PythonEnabler(config_file="config/service-configuration.yml")
        
    @app.on_event("startup")
    def register_service():
