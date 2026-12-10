@@ -396,6 +396,11 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 
    For more information, see [Installing the z/OS build via SMP/E](../user-guide/install-zowe-smpe.md).
 
+   :::warning Zowe fails to start after applying the v3.6 PTFs over v3.5
+   If you apply the v3.6 PTFs (`UO06684` and `UO06685`) over a v3.5 runtime and the `ZWEPAX.*.manifest.txt` files are missing from the runtime directory, `ZWESHPAX` does not remove the obsolete v3.5 files. Both the v3.5 and v3.6 Spring Boot libraries then remain in `BOOT-INF/lib`, and the API Mediation Layer fails to start with a `java.lang.NoSuchMethodError`. The SMP/E job still ends with `RC=00`. To avoid the problem, delete `BOOT-INF/lib` before you apply the PTFs. For the symptoms and the full solution, see [API Mediation Layer fails to start with NoSuchMethodError after applying v3.6 SMP/E PTFs over v3.5](../troubleshoot/troubleshoot-zos-startup.md#api-mediation-layer-fails-to-start-with-nosuchmethoderror-after-applying-v36-smpe-ptfs-over-v35).
+   :::
+
+
    </details>
 
    :::
