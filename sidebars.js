@@ -787,8 +787,7 @@ module.exports = {
               link: { type: "doc", id: "extend/extend-apiml/quick-start-for-development" },
               items: [
                 "extend/extend-apiml/api-mediation-layer-development-setup",
-                "extend/extend-apiml/certificate-management-in-zowe-apiml",
-                "extend/extend-apiml/api-ml-tls-requirements",
+                "extend/extend-apiml/certificate-management-in-zowe-apiml", 
               ]
             },
             {
