@@ -51,3 +51,7 @@ Disallow: /v1.22.x/
 Disallow: /v1.23.x/
 Disallow: /v1.24.x/
 Disallow: /v1.25.x/
+
+# Supported versioned docs (/v3.6.x/, /v2.18.x/) and unsupported snapshots stay
+# crawlable so crawlers can observe the canonical and noindex signals added in #5281.
+Sitemap: https://docs.zowe.org/sitemap.xml
