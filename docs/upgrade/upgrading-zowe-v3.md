@@ -392,14 +392,14 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 
    If you do not run `ZWE4ZFS`, the `ZWE5MKD` job still creates the directory, but in the file system that already contains the path prefix.
 
-   **Note:** The mount that `ZWE4ZFS` creates does not survive an IPL. To mount the file system automatically, add a `MOUNT` statement to the `BPXPRMxx` member of `PARMLIB`. The `ZWE4ZFS` job lists the statement to use.
+   **Note:**  
+   The mount that `ZWE4ZFS` creates does not survive an IPL. To mount the file system automatically, add a `MOUNT` statement to the `BPXPRMxx` member of `PARMLIB`. The `ZWE4ZFS` job lists the statement to use.
 
    For more information, see [Installing the z/OS build via SMP/E](../user-guide/install-zowe-smpe.md).
 
-   :::warning Zowe fails to start after applying the v3.6 PTFs over v3.5
+   **Important:**  
+   **Zowe fails to start after applying the v3.6 PTFs over v3.5**  
    If you apply the v3.6 PTFs (`UO06684` and `UO06685`) over a v3.5 runtime and the `ZWEPAX.*.manifest.txt` files are missing from the runtime directory, `ZWESHPAX` does not remove the obsolete v3.5 files. Both the v3.5 and v3.6 Spring Boot libraries then remain in `BOOT-INF/lib`, and the API Mediation Layer fails to start with a `java.lang.NoSuchMethodError`. The SMP/E job still ends with `RC=00`. To avoid the problem, delete `BOOT-INF/lib` before you apply the PTFs. For the symptoms and the full solution, see [API Mediation Layer fails to start with NoSuchMethodError after applying v3.6 SMP/E PTFs over v3.5](../troubleshoot/troubleshoot-zos-startup.md#api-mediation-layer-fails-to-start-with-nosuchmethoderror-after-applying-v36-smpe-ptfs-over-v35).
-   :::
-
 
    </details>
 
@@ -411,9 +411,9 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 
    If you install from the convenience build (PAX file).  
 
-   1. Download the Zowe v3.6 PAX file and upload it to USS in binary mode.  
-   2. Back up your existing runtime directory, and then expand the PAX file into the same runtime directory with `pax -ppx -rf <zowe-V.v.p>.pax`. The backup preserves the previous runtime so that you can restore it if you need to downgrade.  
-   3. Run `zwe install` with the `zowe.yaml` file that you prepared in the previous section and the `--allow-overwrite` option.  
+   5. Download the Zowe v3.6 PAX file and upload it to USS in binary mode.  
+   6. Back up your existing runtime directory, and then expand the PAX file into the same runtime directory with `pax -ppx -rf <zowe-V.v.p>.pax`. The backup preserves the previous runtime so that you can restore it if you need to downgrade.  
+   7. Run `zwe install` with the `zowe.yaml` file that you prepared in the previous section and the `--allow-overwrite` option.  
    **Example:**  
    `<runtime-directory>/bin/zwe install -c /path/to/zowe.yaml --allow-overwrite`.  
    Without `--allow-overwrite`, existing data sets are not updated, and the command issues message `ZWEL0301W`.
