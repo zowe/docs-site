@@ -1310,11 +1310,13 @@ Contact your administrator.
 
   **Reason:**
 
-  The ZAAS could not find the z/OSMF instance from the Discovery Service or it could not communicate with the provided z/OSMF instance.
+  The ZAAS could not find the z/OSMF instance from the Discovery Service or it could not communicate with the provided z/OSMF instance. The message is logged one minute after the ZAAS starts if the z/OSMF instance is still unavailable. The ZAAS continues to run.
 
   **Action:**
 
-  Ensure that the z/OSMF instance is configured correctly and that it is successfully registered to the Discovery Service and that the API Mediation Layer can communicate with the provided z/OSMF instance. The default timeout is 5 minutes. On a slower system, add the variable components.zaas.apiml.security.jwtInitializerTimeout:... and the value in minutes into Zowe's configuration to override this value.
+  1. Verify that z/OSMF is running and responds to a request to `/zosmf/info`. For an example request, see [z/OSMF troubleshooting](./cli/zosmf-cli.md#alternate-methods).
+  2. Verify that z/OSMF is registered to the Discovery Service and has the status `UP`. For more information, see [Discovery Service](../user-guide/api-mediation/api-mediation-overview.md#discovery-service).
+  3. Verify that the `zOSMF` host and port in `zowe.yaml` are correct, and that the API Mediation Layer trusts the z/OSMF certificate. For more information, see [YAML configurations - zOSMF](../appendix/zowe-yaml-configuration.md#yaml-configurations---zosmf) and [ZWEAM511E](#zweam511e).
 
 ### ZWEAG121E
 

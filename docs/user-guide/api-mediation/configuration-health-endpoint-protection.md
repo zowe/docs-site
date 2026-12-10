@@ -3,7 +3,7 @@
 :::info Role: system programmer
 ::: 
 
-As a system programmer, you can configure the security settings for the API Gateway's operational endpoints. By default, the API ML endpoints require authentication to prevent unauthorized access to sensitive operational metadata. This behavior applies to both single-service and microservices deployment modes.
+As a system programmer, you can configure the security settings for the API Gateway's operational endpoints. By default, the API ML endpoints require authentication to prevent unauthorized access to sensitive operational metadata. This behavior applies to both single-service and microservices deployment modes. This topic focuses on the single-service deployment, in which the API Gateway property is the primary setting.
 
 Review this topic to identify which endpoints are protected, determine default authentication settings, update your monitoring requests with supported credentials, and optionally opt into unauthenticated access if your environment requires it.
 
@@ -20,7 +20,9 @@ Monitoring systems, availability probes, readiness checks, automated scripts, an
 
 Beginning with Zowe v3.6, the API Gateway configuration has been expanded to govern multiple endpoints under a single property, which differs from other components whose settings remained unchanged. 
 
-The following matrix details which endpoints are governed by the `apiml.health.protected` property for each component:
+Before Zowe v3.6, `/application/info` and `/application/version` remained unauthenticated even when `apiml.health.protected` was `true`. In v3.6, these two endpoints, `/gateway/version`, and `/gateway/api/v1/version` are covered by the property.
+
+In a single-service deployment, the `components.gateway.apiml.health.protected` property is the primary setting. The following matrix details which endpoints are governed by the `apiml.health.protected` property for each component:
 
 | Component | Governed Endpoints | Property |
 | :--- | :--- | :--- |
@@ -33,7 +35,7 @@ The following matrix details which endpoints are governed by the `apiml.health.p
 
 When protection is enabled, unauthenticated requests to the listed endpoints return an HTTP `401`. Authenticated read (`GET`) requests to these endpoints are allowed. 
 
-Accessing these informational endpoints does **not** require the `ZOWE.APIML.DEBUG` SAF resource, as that resource is strictly reserved for modifying sensitive actuator state.
+Accessing these informational endpoints does **not** require access to the `APIML.DEBUG` profile in the `ZOWE` class. Starting in Zowe v3.6, that profile is required only for the actuator endpoints that change the running configuration, `/application/loggers` and `/application/gateway`, which need `CONTROL` access.
 
 You can authenticate monitoring and diagnostic requests using the following supported methods:
 

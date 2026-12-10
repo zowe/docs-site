@@ -53,39 +53,34 @@ Ensure that your system uses the same version of Java as the classes and method 
 
 ### How SAF resource checking works
 
-When a user accesses a protected endpoint, the API Mediation Layer Gateway intercepts the request and determines which SAF resource to check. The process follows these steps:
+API ML uses SAF resource checking to protect its own endpoints. The Gateway checks resources in the `ZOWE` class, such as `APIML.SERVICES` and `APIML.DEBUG`, and does not check SAF resources on behalf of the services that it routes to. The process follows these steps:
 
-1. The Gateway identifies the target SAF class and resource name based on the endpoint being accessed.
-2. The configured authorization provider (`native`, `endpoint`, or `dummy`) performs the SAF authorization check.
-3. The External Security Manager (ESM) such as IBM RACF, CA ACF2, or CA Top Secret evaluates the access.
-4. If the user is authorized, the request proceeds to the target service. If not, the request is denied with a `403 Forbidden` response.
-5. For Gateway actuator endpoints, the system uses this mechanism with debug-control to verify and control actuator modification access.
+1. A request reaches an API ML endpoint that is protected by a SAF resource.
+2. The configured authorization provider (`native`, `endpoint`, or `dummy`) performs the SAF authorization check for the authenticated user.
+3. The External Security Manager (ESM), such as IBM RACF, ACF2, or Top Secret, evaluates the access.
+4. If the user has the required access level, the request is processed. If not, API ML denies the request.
 
-#### Concrete SAF configuration examples
+#### Authorization boundaries
 
-The following table shows common RACF resources used by Zowe components:
+Selecting an authorization provider does not cause the Gateway to enforce SAF resources, such as `MQQUEUE` or `FACILITY` profiles, on the APIs that the Gateway routes to. Each routed service authorizes its own users. To control access to a service, configure the security of that service.
 
-| SAF Class | Resource Name | Description |
-|-----------|--------------|-------------|
-| `MQQUEUE` | `<queue_name>` | Controls access to IBM MQ queues for MQ REST API users |
-| `FACILITY` | `IRR.RUSERMAP` | Controls access to RACF user mapping and identity propagation |
-| `FACILITY` | `BPX.SERVER` | Controls access to z/OS UNIX System Services server processes |
-| `FACILITY` | `EZB.INITACCESS` | Controls access to TCP/IP stack initialization |
-| `ZOWE` | `APIML.DEBUG` | Controls actuator modification access with `CONTROL` level |
+The following table lists the SAF resources that API ML itself uses:
 
-For example, to allow a user to access an IBM MQ queue named `APP.REQUEST.QUEUE`, a RACF profile would be defined as:
+| SAF Class | Resource Name | Required access level | Description |
+|-----------|--------------|-----------------------|-------------|
+| `ZOWE` | `APIML.SERVICES` | `READ` | Controls access to information about API services. For more information, see [Obtaining information about API services](../obtaining-information-about-api-services.md). |
+| `ZOWE` | `APIML.DEBUG` | `CONTROL` | Controls access to the actuator endpoints that change the running configuration. For more information, see [Configuring APIML.DEBUG](#configuring-apimldebug). |
 
-```
-RDEFINE MQQUEUE APP.REQUEST.QUEUE UACC(NONE)
-PERMIT APP.REQUEST.QUEUE CLASS(MQQUEUE) ID(ZWEADMIN) ACCESS(READ)
-```
+:::note
+API ML can return an access error in three different situations. Identify which situation applies before you troubleshoot.
 
-Similarly, to control access to the RACF user mapping facility:
-
-```
-RDEFINE FACILITY IRR.RUSERMAP UACC(NONE)
-PERMIT IRR.RUSERMAP CLASS(FACILITY) ID(ZWEADMIN) ACCESS(READ)
-```
+- **Authorization check:**  
+  A client calls `POST /gateway/auth/check` to ask whether the authenticated user has access to a SAF resource. The response reports the result of that check. It does not indicate that the endpoint itself is denied.
+- **Protected endpoint denial:**  
+  A client calls an API ML endpoint that requires a SAF resource, such as an actuator endpoint that requires `CONTROL` access to `APIML.DEBUG`. API ML denies the request when the user does not have the required access level to that resource.
+- **Authentication failure:**  
+  A client sends a request without valid credentials. API ML rejects the request before it performs any SAF check. Endpoints that require authentication only, such as the health, info, and version endpoints, return this failure. For more information, see [Configuring health check, information, and version endpoint protection](./configuration-health-endpoint-protection.md).
+:::
 
 ### Configuring APIML.DEBUG
 
@@ -137,24 +132,9 @@ To use the endpoint provider it is necessary to enable the endpoint property and
    
 3. Restart Zowe.
 
-### Setting up MQ REST endpoint for SAF authorization
-
-If you use IBM MQ REST API, you can configure SAF resource checking for MQ endpoints.
-
-1. Open the file `zowe.yaml`.
-2. Set the SAF authorization provider to `endpoint`:
-   ```yaml
-   components.gateway.apiml.security.authorization.provider: endpoint
-   components.gateway.apiml.security.authorization.endpoint.enabled: true
-   ```
-3. Define the endpoint URL that performs the MQ SAF authorization check:
-   ```yaml
-   components.gateway.apiml.security.authorization.endpoint.url: https://<mq_host>:<mq_port>/ibmmq/rest/v1/authorization
-   ```
-4. Ensure the MQ REST API is configured to use RACF profiles with the class `MQQUEUE` for access control.
-5. Restart Zowe.
-
-For more information about MQ REST API authorization, see the [IBM MQ Knowledge Center](https://www.ibm.com/docs/en/ibm-mq).
+:::note Endpoint provider limitations
+The endpoint provider accepts only the resource class `ZOWE`. For each check, the provider calls `<configured-url>/{entity}/{level}` and passes the authentication of the user in a cookie. The endpoint provider does not check resources of other classes, such as `MQQUEUE` or `FACILITY`.
+:::
 
 :::tip Provider recommendations
 - Use the **native** provider in production environments for best performance and direct SAF integration on z/OS.
@@ -165,17 +145,19 @@ For more information about MQ REST API authorization, see the [IBM MQ Knowledge 
 
 Use the Dummy provider for testing purpose outside of the mainframe.
 
-1. Open the file `zowe.yml`.
+1. Open the file `zowe.yaml`.
 2. Find or add the following property with the value `dummy`:
   ```
   components.gateway.apiml.security.authorization.provider: dummy
   ```
 
-3. Create the file `saf.yml` in the following folders where the application is running:
- * `<zowe_installation_dir>/components/zaas/bin folder (V3)`  
-  The directory for the ZAAS application 
- * `<zowe_installation_dir>/components/gateway/bin folder (V3)`  
-  The directory for the Gateway 
+3. Create the file `saf.yml` in the working directory of the Gateway. The path is relative to the component working directory (`./saf.yml`):
+ * `<zowe_installation_dir>/components/gateway/bin`  
+  The working directory for the Gateway. In a single-service deployment, the Gateway process includes the ZAAS functionality, so this is the only location required.
+
+    In a multi-service deployment, also create the file in the working directory of the ZAAS application:
+ * `<zowe_installation_dir>/components/zaas/bin`  
+  The working directory for the ZAAS application 
   
     Alternatively, you can create the file `mock-saf.yml` in the test module (root folder). 
 
@@ -185,27 +167,44 @@ Use the Dummy provider for testing purpose outside of the mainframe.
 It is necessary to read the file outside of the JAR. A file (inner or outside) has to exist.
 :::
 
-The following YAML presents the structure of the file:
+The following YAML presents the structure of the file. Each key is on its own line, and each level is indented below its parent:
 
 ```yaml
-  safAccess:
-    {CLASS}:
-      {RESOURCE}:
-        - {UserID}
+safAccess:
+  <CLASS>:
+    <RESOURCE>:
+      <LEVEL>:
+        - <UserID>
 ```
 - **CLASS**  
   Specifies the name of the SAF class.
 - **RESOURCE**  
   Specifies the name of the SAF resource.
+- **LEVEL**  
+  Specifies the access level, such as `READ` or `CONTROL`. The user IDs listed under the level are granted that access.
+- **UserID**  
+  Specifies a user ID that has the access level to the resource.
+
+The following example grants `READ` access to `APIML.SERVICES` and `CONTROL` access to `APIML.DEBUG` in the `ZOWE` class:
+
+```yaml
+safAccess:
+  ZOWE:
+    APIML.SERVICES:
+      READ:
+        - ZWEADMIN
+        - USER1
+    APIML.DEBUG:
+      CONTROL:
+        - ZWEADMIN
+```
 
 :::note Notes
-- Classes and resources are mapped into a map with user IDs contained in a list.
-- The load method does not support formatting with periods (`.`), such as shown in the following example.  
-  
-  **Example:** `{CLASS}.{RESOURCE}`
-- Ensure that each element is separated.
+- Classes and resources are mapped into a map. Each resource maps access levels to a list of user IDs.
+- The load method does not support combining the elements on one line with periods (`.`), such as `safAccess.<CLASS>.<RESOURCE>.<LEVEL>: [users]`. A period that is part of a resource name, such as `APIML.SERVICES`, is valid.
+- Ensure that each element is separated onto its own line.
 - The field `safAccess` is not required to define an empty file without a definition.
-- Classes and resources cannot be defined without the user ID list.
+- Classes and resources cannot be defined without the access level and the user ID list.
 - When a user has multiple definitions of the same class and resource only the most privileged access level loads.
 
 :::
@@ -213,7 +212,6 @@ The following YAML presents the structure of the file:
 ## Related resources
 
 - [IBM RACF documentation](https://www.ibm.com/docs/en/zos/latest?topic=racf)
-- [IBM MQ security documentation](https://www.ibm.com/docs/en/ibm-mq/latest?topic=security)
 - [Class PlatformAccessControl (IBM Java)](https://www.ibm.com/support/knowledgecenter/SSYKE2_8.0.0/com.ibm.java.zsecurity.api.80.doc/com.ibm.os390.security/com/ibm/os390/security/PlatformAccessControl.html?view=kc#checkPermission-java.lang.String-java.lang.String-java.lang.String-int-)
 - [Zowe ZSS documentation](../../getting-started/zowe-architecture.md#zss)
 

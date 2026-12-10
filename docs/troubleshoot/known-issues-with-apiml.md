@@ -98,6 +98,10 @@ You can fix it by setting up the security environment as described in the [Zowe 
 
 ## SEC0002 error when logging in to API Catalog
 
+:::note Version applicability
+This section applies to Zowe v2.x and earlier. The SEC0002 error code, the log sample, and the port values (such as 7552) in this section are from those versions. In Zowe v3.x, identify the message code in the API response or log, and then see [Error Message Codes](./troubleshoot-apiml-error-codes.md).
+:::
+
 **Reason:**
 
 SEC0002 error typically appears when users fail to log in to API Catalog. The following image shows the API Catalog login page with the SEC0002 error.
@@ -147,9 +151,9 @@ If changing the z/OSMF configuration does not fix the issue, reconfigure Zowe.
 
 **Follow these steps:**
 
-1. Open `.zowe_profile` in the home directory of the user who installed Zowe.
-2. Modify the value of the `ZOWE_ZOSMF_PORT` variable. 
-3. Reinstall Zowe.
+1. Open the `zowe.yaml` file that is used to launch Zowe.
+2. Modify the value of the `zOSMF.port` property. For more information, see [YAML configurations - zOSMF](../appendix/zowe-yaml-configuration.md#yaml-configurations---zosmf).
+3. Restart Zowe.
 
 
 ### Missing z/OSMF host name in subject alternative names
@@ -176,7 +180,7 @@ Fix the missing z/OSMF host name in subject alternative names using the followin
 **Follow these steps:**
 
 1. Obtain a valid certificate for z/OSMF and place it in the z/OSMF keyring. For more information, see [Configure the z/OSMF Keyring and Certificate](https://www.ibm.com/support/knowledgecenter/en/SSLTBW_2.3.0/com.ibm.zos.v2r3.izua300/izuconfig_KeyringAndCertificate.htm).
-2. Re-create the Zowe keystore by deleting it and re-creating it. For more information, see [Zowe certificate configuration overview](../user-guide/configure-certificates.md) and the corresponding sub-articles in this section. The Zowe keystore directory is the value of the `KEYSTORE_DIRECTORY` variable in the `zowe.yaml` file that is used to launch Zowe.
+2. Re-create the Zowe keystore by deleting it and re-creating it. For more information, see [Zowe certificate configuration overview](../user-guide/configure-certificates.md) and the corresponding sub-articles in this section. The Zowe keystore directory is the value of the `zowe.setup.certificate.pkcs12.directory` property in the `zowe.yaml` file that is used to launch Zowe.
 
 **Insecure fix**
 
@@ -209,7 +213,7 @@ Request a new certificate that contains a valid z/OSMF host name in the subject 
 
 **Re-create the Zowe keystore**
 
-Recreate the Zowe keystore by first deleting it and then recreating it. For more information, see [Scenario 2: Importing a file-based PKCS12 certificate](../user-guide/certificates-configuration-scenarios.md#scenario-2-use-a-file-based-pkcs12-keystore-and-import-a-certificate-generated-by-another-ca).  The Zowe keystore directory is the value of the `KEYSTORE_DIRECTORY` variable in the `zowe.yaml` file that is used to launch Zowe.
+Recreate the Zowe keystore by first deleting it and then recreating it. For more information, see [Scenario 2: Importing a file-based PKCS12 certificate](../user-guide/certificates-configuration-scenarios.md#scenario-2-use-a-file-based-pkcs12-keystore-and-import-a-certificate-generated-by-another-ca).  The Zowe keystore directory is the value of the `zowe.setup.certificate.pkcs12.directory` property in the `zowe.yaml` file that is used to launch Zowe.
 
 ### Caching Service fails to start with PersistenceException
 

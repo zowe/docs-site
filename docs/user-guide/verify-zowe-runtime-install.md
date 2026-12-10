@@ -2,9 +2,10 @@
 
 After the Zowe&trade; started task `ZWESLSTC` is running, follow the procedures applicable to your installation to verify that the components are functional. 
 
-- [Verifying Zowe Application Framework installation](#verifying-zowe-application-framework-installation)
-- [Verifying API Mediation Layer installation](#verifying-api-mediation-layer-installation)
-- [Verifying z/OS Services installation](#verifying-zos-services-installation)
+- [Verifying Zowe installation on z/OS](#verifying-zowe-installation-on-zos)
+  - [Verifying Zowe Application Framework installation](#verifying-zowe-application-framework-installation)
+  - [Verifying API Mediation Layer installation](#verifying-api-mediation-layer-installation)
+  - [Verifying z/OS Services installation](#verifying-zos-services-installation)
 
 :::note
 Not all components may have been started. Which components have been started depends on your setting of the component `enabled` status in Zowe configuration file (usually `zowe.yaml`). 
@@ -50,22 +51,39 @@ is the host on which you installed the Zowe API Mediation Layer.
 - **_httpsPort_**  
 is the port number value `zowe.externalPort` in `zowe.yaml`. For more information, see [Domain and port to access Zowe](../appendix/zowe-yaml-configuration.md#domain-and-port-to-access-zowe).
 
+:::note
+Health endpoints are protected by default. A request without credentials returns HTTP `401 Unauthorized`, which does **not** mean that API Mediation Layer is down. Supply valid credentials, as shown in the following example, or see [Configuring health check, information, and version endpoint protection](./api-mediation/configuration-health-endpoint-protection.md) to review which endpoints are protected and how to change the setting.
+:::
+
 **Example:**
 
-The following example illustrates how to use the **curl** utility to invoke an API Mediation Layer endpoint and the **grep** utility to parse out the response status variable value. The `curl` command is a powerful tool used for making HTTP requests from the command line. It allows you to send and receive data from various protocols, including HTTP, HTTPS, FTP, and more. 
+The following example illustrates how to use the **curl** utility to invoke an API Mediation Layer endpoint with Basic authentication and the **awk** utility to parse out the response status variable value. The `curl` command is a powerful tool used for making HTTP requests from the command line. The `curl` command allows you to send and receive data from various protocols, including HTTP, HTTPS, FTP, and more. 
 
 ```
-$ curl -v -k --silent https://myhost:httpsPort/apicatalog/api/v1/application/health 2>&1 | awk '/"status":"UP"/' | awk -F\" '{print$4;}'
+$ curl -v -k --silent --user '<user>:<password>' https://myhost:httpsPort/apicatalog/api/v1/application/health 2>&1 | awk '/"status":"UP"/' | awk -F\" '{print$4;}'
 UP
 ```
 
+Replace `<user>` and `<password>` with a valid z/OS user ID and password. Alternatively, send an API ML JWT or a Personal Access Token as a Bearer token by replacing `--user '<user>:<password>'` with `-H 'Authorization: Bearer <token>'`. For more information, see [Authenticating with a Personal Access Token](./api-mediation/authenticating-with-personal-access-token.md).
+
+To confirm that protection is active, send the same request without credentials and check the HTTP status code:
+
+```
+$ curl -k --silent --output /dev/null --write-out '%{http_code}\n' https://myhost:httpsPort/apicatalog/api/v1/application/health
+401
+```
+
+Reading the health endpoints requires authentication only. Reading these endpoints does not require access to the `APIML.DEBUG` profile in the `ZOWE` class. In Zowe v3.6 and later, that profile is required only for the actuator endpoints that change the running configuration.
+
+In a single-service deployment, the `components.gateway.apiml.health.protected` property in `zowe.yaml` controls this behavior. The default value is `true`. Setting the value to `false` allows unauthenticated access to the health, info, and version endpoints that the API Gateway governs. In a microservices deployment, the Discovery Service, API Catalog, and ZAAS have their own `apiml.health.protected` properties. For details, see [Configuring health check, information, and version endpoint protection](./api-mediation/configuration-health-endpoint-protection.md).
+
 -  **`-v`**  
-The `-v` option stands for "verbose." When you include this option, curl provides more detailed information during the request and response process. It displays additional information such as the request headers, response headers, and other debugging details.
+The `-v` option stands for "verbose." When you include this option, curl provides more detailed information during the request and response process. The `-v` option displays additional information such as the request headers, response headers, and other debugging details.
 
 - **`-k`**  
-The `-k` option stands for "insecure" or "insecure SSL." When you include this option, curl allows insecure connections and bypasses SSL certificate verification. It is useful when making requests to HTTPS URLs with self-signed certificates or when dealing with SSL certificate issues. However, it is important to note that using `-k` removes security checks and may expose you to potential security risks. Exercise caution when using this option, especially in production environments.
+The `-k` option stands for "insecure" or "insecure SSL." When you include this option, curl allows insecure connections and bypasses SSL certificate verification. The `-k` option is useful when making requests to HTTPS URLs with self-signed certificates or when dealing with SSL certificate issues. However, it is important to note that using `-k` removes security checks and may expose you to potential security risks. Exercise caution when using this option, especially in production environments.
 
-The response `UP` confirms that API Mediation Layer is installed and is running properly. For more instructions about `curl` command, see the [tutorial](https://curl.se/docs/manual.html).
+The response `UP` to an authenticated request confirms that API Mediation Layer is installed and is running properly. For more instructions about `curl` command, see the [tutorial](https://curl.se/docs/manual.html).
 
 ## Verifying z/OS Services installation
 
@@ -77,9 +95,7 @@ To verify a service is necessary to call any available endpoint, for example:
 https://hostName:gatewayPort/serviceId/api/v1/version
 ```
 
-where: 
-
 * **`gatewayPort`**  
-is the port number that is assigned to `zowe.externalPort` in the `zowe.yaml` file used to launch Zowe. For more information, see [Domain and port to access Zowe](../appendix/zowe-yaml-configuration.md#domain-and-port-to-access-zowe).
+Specifies the port number that is assigned to `zowe.externalPort` in the `zowe.yaml` file used to launch Zowe. For more information, see [Domain and port to access Zowe](../appendix/zowe-yaml-configuration.md#domain-and-port-to-access-zowe).
 
 The path `serviceId/api/v1/version` depends on a specific service. You can also use API Catalog to verify a registered service.
