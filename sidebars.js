@@ -788,6 +788,7 @@ module.exports = {
               items: [
                 "extend/extend-apiml/api-mediation-layer-development-setup",
                 "extend/extend-apiml/certificate-management-in-zowe-apiml", 
+                "extend/extend-apiml/api-ml-tls-requirements",
               ]
             },
             {
