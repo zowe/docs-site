@@ -372,27 +372,59 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 
    :::info
    <details>
-   <summary>Click here for an example of how to install with SMP/E. </summary>
+   <summary>Click here for an example of how to upgrade with SMP/E. </summary>
 
-   If you install with SMP/E, the sample JCL jobs create the runtime directory for you. You do not run `pax` or `zwe install`. Instead, you edit the sample jobs and submit them in order.
+   Upgrading zowe with PTF using SMP/E, the sample JCL jobs create the runtime directory for you. You do not need to reconfigure zowe; PTF application would handle the changed to the runtime.
 
-   1. Edit and submit the sample jobs that Zowe supplies in the `ZOWE.AZWE003.F1` data set, in the following order: 
-      * `ZWE2RCVE` (RECEIVE)
-      * `ZWE3ALOC` (allocate target libraries)
-      * `ZWE4ZFS` (optional, create the file system)
-      * `ZWE5MKD` (create the directories)
-      * `ZWE6DDEF` (DDDEFs)
-      * `ZWE7APLY` (APPLY)
-      * `ZWE8ACPT` (ACCEPT)  
-   2. In `ZWE4ZFS` and `ZWE5MKD`, replace the `-PathPrefix-` string with the high-level directory where you want Zowe installed. The value must be an absolute path that begins and ends with a slash (`/`), and it is case sensitive. In `ZWE4ZFS`, also replace `${fsdsn}` with the data set name of the zFS file system.  
-   **Example:**  
-   If you set `-PathPrefix-` to `/service/`, the jobs create the runtime directory `/service/usr/lpp/zowe`.
-   3. Submit `ZWE4ZFS` from a user ID with UID 0 or with access to the `BPX.SUPERUSER` profile. The job allocates and formats the zFS file system, creates the mount point `/service/usr/lpp/zowe`, and mounts the file system there. Each job must end with return code 0.
-   4. Set `zowe.runtimeDirectory` in your `zowe.yaml` file to the new directory, for example `/service/usr/lpp/zowe`.
+   For the full JCL and detailed instructions, follow the readme shipped with the PTF package:
+   ZOWE.AZWE003.UO06684.readme.htm (included in your SMP/E download package).
+  
+   Step 1 — Allocate host data sets
+   Allocate a sequential data set on z/OS for each PTF file and upload both in binary mode from your workstation.
+   
+   Step 2 — Read the HOLD(ACTION) instructions
+   The PTF carries mandatory actions. Complete them at the stated timing before proceeding.
+    
+   pre-APPLY	Stop the Zowe servers (ZWESLSTC, ZWESISTC)
+   pre-APPLY	Check that ZWEPAX.*.manifest.txt exists in your Zowe runtime home directory. 
+   
+   ls /usr/lpp/zowe/ZWEPAX.*.manifest.txt
+   
+   If the file exists, proceed to Step 3.
+   If the file does not exist, the SMP/E cleanup script cannot safely determine what files belong to the previous version. Before applying the PTF, manually delete the shared library directory:
+   
+   rm -rf /usr/lpp/zowe/components/apiml-common-lib/bin/BOOT-INF/lib
 
-   If you do not run `ZWE4ZFS`, the `ZWE5MKD` job still creates the directory, but in the file system that already contains the path prefix.
-
-   **Note:** The mount that `ZWE4ZFS` creates does not survive an IPL. To mount the file system automatically, add a `MOUNT` statement to the `BPXPRMxx` member of `PARMLIB`. The `ZWE4ZFS` job lists the statement to use.
+   :::caution
+   This step is required to prevent old and new JAR versions from co-existing, which would cause API ML to fail to start after the PTF is applied, even though the SMP/E APPLY job ends with RC=00.
+   :::
+  
+   Step 3 — ACCEPT the prerequisites
+   ACCEPT the previously applied prerequisite PTFs, enabling clean rollback of the new PTF if needed.
+  
+   Step 4 — RECEIVE the PTF
+   RECEIVE both UO06684 and UO06685 into the global zone.
+  
+   Step 5 — APPLY the PTF
+   Submit first with CHECK to validate, then remove CHECK and re-submit for the actual apply. 
+   Each step must end with RC=00. Do not proceed to ACCEPT if any step fails.
+  
+   Step 6 — Start Zowe and verify, then ACCEPT
+   Start Zowe and confirm all components are running with new version
+   ACCEPT is permanent and removes the ability to roll back.
+  
+   Rolling Back a PTF
+   If Zowe does not start correctly after applying a PTF and you need to revert
+  
+   1 Stop Zowe
+   
+   2 Submit ZWES5RST (RESTORE) to back out the PTF
+   
+   3 Start Zowe to confirm it returns to the previous version
+  
+   :::note
+   RESTORE is only available before ACCEPT. Once ACCEPT has been run, the PTF cannot be backed out using SMP/E. This is why verifying Zowe before accepting is critical.
+   :::
 
    For more information, see [Installing the z/OS build via SMP/E](../user-guide/install-zowe-smpe.md).
 
@@ -419,7 +451,7 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 
    :::
 
-2. **Initialize your Zowe instance with `zwe init`.**  
+1. **Initialize your Zowe instance with `zwe init`.**  
    You do not need to repeat your initial Zowe setup. In a USS shell, run only the `zwe init` substeps that apply to your upgrade. Point these commands at your `zowe.yaml` file with the `-c` option.  
 
    **Example:**  
@@ -479,7 +511,7 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 
    Review the output of each `zwe init` substep to confirm that your data sets are properly initialized and that no `ZWEL0301W` message appears.
 
-3. **Refresh the PROCLIB members if required.**  
+2. **Refresh the PROCLIB members if required.**  
    The members `ZWESLSTC`, `ZWESISTC`, and `ZWESASTC` in your PROCLIB are generated from your `zowe.yaml` settings and the Zowe JCL templates. Refresh these members if the new build changes the started task JCL, or if you changed a setting that the members contain, such as the data set prefix, `authLoadlib`, `authPluginLib`, the ZIS member suffix, or the cross-memory server name. Otherwise, your existing members continue to work.
 
    To refresh the members, run `zwe init stc` or submit the `ZWEISTC` job. Because the members already exist, you must specify `--allow-overwrite`. Without appending this option, the command writes nothing to your PROCLIB and issues message `ZWEL0301W` for each existing member. The option replaces the members, so first back up any members that you customized.
@@ -487,7 +519,7 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
    For command details, see [zwe init stc](../appendix/zwe_server_command_reference/zwe/init/zwe-init-stc.md) in the reference section.
 
 
-4. **Review the automatic startup checks.**  
+3. **Review the automatic startup checks.**  
    Zowe v3.6 runs the following checks automatically each time it starts.  
    For more information, see [z/OS pre-flight checks](../user-guide/zos-preflight.md).
 
@@ -515,12 +547,12 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 
    If the Java or Node.js version changed from your previous installation, set `java.home` or `node.home` in `zowe.yaml` to a supported installation. At each startup, Zowe logs the effective action of every startup check and where the action comes from.
 
-5. **Start your Zowe instance.**  
+4. **Start your Zowe instance.**  
    Start Zowe using your usual method. For more information about starting Zowe, see [Starting and Stopping Zowe](../user-guide/start-zowe-zos.md).Check the startup log for messages at the `ERROR` level. To view the log, open the job output in SDSF, or in the **Jobs** view of Zowe Explorer.
 
    After you validate the upgrade, as described in [Verifying the upgrade](#verifying-the-upgrade), you can stop Zowe the same way that you started it. For example, stop the `ZWESLSTC` started task, or run `<runtime-directory>/bin/zwe stop -c /path/to/zowe.yaml`.
 
-6. **Resolve any startup failures.**  
+5. **Resolve any startup failures.**  
    Review the startup log for `ERROR` messages, identify the check or component that failed, correct the cause (often a property in your `zowe.yaml`), and start Zowe again.
 
    :::tip
@@ -567,7 +599,7 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 
    </details>
 
-7. **If the Caching Service fails to start, clear the Infinispan persistence data.**  
+6. **If the Caching Service fails to start, clear the Infinispan persistence data.**  
    If the Caching Service uses Infinispan storage, persistence data written by the earlier Infinispan version can prevent the service from starting after the upgrade. If this occurs, use the following procedure:
 
    a. Stop Zowe.  
