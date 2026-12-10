@@ -6,10 +6,12 @@ Review the following topics for information that can help you troubleshoot probl
 
 The `ZWESLSTC` started task on z/OS brings up a number of address spaces. There is no single message that **Zowe has launched and is ready to run** as the sequence of address spaces initialization is environment-dependent. Note that the message ID `ZWED0021I` is typically the last one that is logged. More details on each subsystem and their startup messages are described in the following sections.
 
-- [How to check if `ZWESLSTC` startup is successful](#how-to-check-if-zweslstc-startup-is-successful)
-  - [Check the startup of API Mediation Layer](#check-the-startup-of-api-mediation-layer)
-  - [Check the startup of Zowe Desktop](#check-the-startup-of-zowe-desktop)
-  - [Check the startup of Zowe System Services](#check-the-startup-of-zowe-system-services)
+- [Troubleshooting startup of Zowe z/OS components](#troubleshooting-startup-of-zowe-zos-components)
+  - [How to check if `ZWESLSTC` startup is successful](#how-to-check-if-zweslstc-startup-is-successful)
+    - [Check the startup of API Mediation Layer](#check-the-startup-of-api-mediation-layer)
+    - [Check the startup of Zowe Desktop](#check-the-startup-of-zowe-desktop)
+    - [Check the startup of Zowe System Services](#check-the-startup-of-zowe-system-services)
+    - [API Mediation Layer fails to start with `NoSuchMethodError` after applying v3.6 SMP/E PTFs over v3.5](#api-mediation-layer-fails-to-start-with-nosuchmethoderror-after-applying-v36-smpe-ptfs-over-v35)
 
 The most complete way to check that Zowe started successfully is to check that each component successfully completed its initialization. Each component writes messages to the JES `SYSPRINT` and writes severe errors to the `STDERR` job spool file.
 
@@ -78,3 +80,28 @@ The `zssServer` registers itself with the cross memory server running under the 
 ```log
 ZWES1014I ZIS status - 'Ok' (name='ZWESIS_STD      ', cmsRC='0', description='Ok', clientVersion='2')
 ```
+
+### API Mediation Layer fails to start with `NoSuchMethodError` after applying v3.6 SMP/E PTFs over v3.5
+
+**Symptom**
+
+After you apply the Zowe v3.6 SMP/E PTFs (`UO06684` and `UO06685`) over a Zowe v3.5 runtime, the API Mediation Layer fails to start and the log contains a `java.lang.NoSuchMethodError`. The SMP/E APPLY job ends with `RC=00`, and the launcher status is `0`, so neither the SMP/E return code nor the launcher status indicates a problem.
+
+**Cause**
+
+The `ZWESHPAX` program that extracts the PTF content removes obsolete files from the previous runtime before the program extracts the new files. `ZWESHPAX` identifies the obsolete files by using the `ZWEPAX.*.manifest.txt` file that the previous installation wrote to disk. When no manifest file exists on disk, `ZWESHPAX` treats the installation as a clean GA install, logs `No cleanup actions required`, and extracts the v3.6 files on top of the v3.5 files.
+
+Zowe v3.6 upgrades Spring Boot from 3.x to 4.x, and the Spring Boot upgrade changes the file names of the libraries in `BOOT-INF/lib`. For example, `spring-boot-3.5.14.jar` becomes `spring-boot-4.1.1.jar`. Because the file names differ, the v3.6 libraries do not replace the v3.5 libraries, and both versions of each library remain on disk. The API ML then loads two incompatible versions of Spring Boot at the same time, and the conflict causes the `NoSuchMethodError`.
+
+The Spring Boot file name change exposed a latent defect in `ZWESHPAX` that has existed since Zowe v3.0.0. For more information, see [issue 4963](https://github.com/zowe/zowe-install-packaging/issues/4963) in the `zowe-install-packaging` repository.
+
+**Solution**
+
+1. Stop Zowe.
+2. Delete the `BOOT-INF/lib` directory of each affected API ML component in the Zowe runtime directory. To locate the directories, search the runtime directory for `BOOT-INF/lib`.
+3. Re-apply the v3.6 PTFs so that `ZWESHPAX` extracts a complete set of v3.6 files.
+4. Start Zowe.
+
+:::tip
+Before you apply the PTFs, check whether the `ZWEPAX.*.manifest.txt` files exist in the runtime directory. If the manifest files are missing, delete `BOOT-INF/lib` before you apply the v3.6 PTFs.
+:::
