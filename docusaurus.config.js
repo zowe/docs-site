@@ -243,16 +243,20 @@ module.exports = {
               label: "v3.6.x LTS",              
             },
             "v3.5.x": {
-              label: "v3.5.x LTS",              
+              label: "v3.5.x LTS",
+              noIndex: true, // out of support; see #5281
             },
             "v3.4.x": {
-              label: "v3.4.x LTS",              
+              label: "v3.4.x LTS",
+              noIndex: true, // out of support; see #5281
             },
             "v3.3.x": {
               label: "v3.3.x LTS",
+              noIndex: true, // out of support; see #5281
             },
             "v3.2.x": {
               label: "v3.2.x LTS",
+              noIndex: true, // out of support; see #5281
             },
             "v2.18.x": {
               label: "v2.18.x LTS",
