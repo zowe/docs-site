@@ -783,7 +783,7 @@ module.exports = {
             "extend/extend-apiml/onboard-overview",
             {
               type: "category",
-              label: "API Mediation Layer Quick start for development",
+              label: "API Mediation Layer quick start for development",
               link: { type: "doc", id: "extend/extend-apiml/quick-start-for-development" },
               items: [
                 "extend/extend-apiml/api-mediation-layer-development-setup",
