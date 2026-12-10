@@ -507,6 +507,7 @@ module.exports = {
     label: "Zowe server-side components",
     collapsed: false,
     items: [
+      "upgrade/zowe-server-side-upgrading-checklist",
       "upgrade/upgrading-zowe-v3",
       "upgrade/upgrade-zowe-v2",
       "upgrade/upgrade-zowe-no-downtime",

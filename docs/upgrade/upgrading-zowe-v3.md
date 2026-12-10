@@ -16,6 +16,10 @@ Follow the steps described in this article to ensure a smooth upgrade to Zowe v3
 2. [**Upgrading the runtime**](#upgrading-the-runtime) to Zowe v3.6.
 3. [**Verify the upgrade**](#verifying-the-upgrade) with the post-upgrade checklist.
 
+:::tip
+Use the [Zowe server-side upgrade checklist](./zowe-server-side-upgrading-checklist.md) to plan and track the upgrade tasks in the order that you should perform them.
+:::
+
 :::note
 The workspace directory should be re-created only if you are using the app-server component. 
 :::
@@ -367,221 +371,221 @@ After you prepare your current Zowe instance, upgrade the Zowe runtime to v3.6. 
 Stop your running Zowe instance before you replace the runtime files, data sets, or PROCLIB members. For more information about stopping Zowe, see [Starting and Stopping Zowe](../user-guide/start-zowe-zos.md).
 :::
 
-1. **Install the Zowe v3.6 build.**  
-   For information about the available installation methods, see [Installing Overview](../user-guide/installing.md). The installation places the `SZWESAMP` and `SZWEAUTH` data sets under the data set prefix that `zowe.setup.dataset.prefix` defines in your `zowe.yaml`. The next step creates or updates your custom data sets.
+### Step 1: Install the Zowe v3.6 build {#install-zowe}
+For information about the available installation methods, see [Installing Overview](../user-guide/installing.md). The installation places the `SZWESAMP` and `SZWEAUTH` data sets under the data set prefix that `zowe.setup.dataset.prefix` defines in your `zowe.yaml`. The next step creates or updates your custom data sets.
 
-   :::info
-   <details>
-   <summary>Click here for an example of how to install with SMP/E. </summary>
+:::info
+<details>
+<summary>Click here for an example of how to install with SMP/E. </summary>
 
-   If you install with SMP/E, the sample JCL jobs create the runtime directory for you. You do not run `pax` or `zwe install`. Instead, you edit the sample jobs and submit them in order.
+If you install with SMP/E, the sample JCL jobs create the runtime directory for you. You do not run `pax` or `zwe install`. Instead, you edit the sample jobs and submit them in order.
 
-   1. Edit and submit the sample jobs that Zowe supplies in the `ZOWE.AZWE003.F1` data set, in the following order: 
-      * `ZWE2RCVE` (RECEIVE)
-      * `ZWE3ALOC` (allocate target libraries)
-      * `ZWE4ZFS` (optional, create the file system)
-      * `ZWE5MKD` (create the directories)
-      * `ZWE6DDEF` (DDDEFs)
-      * `ZWE7APLY` (APPLY)
-      * `ZWE8ACPT` (ACCEPT)  
-   2. In `ZWE4ZFS` and `ZWE5MKD`, replace the `-PathPrefix-` string with the high-level directory where you want Zowe installed. The value must be an absolute path that begins and ends with a slash (`/`), and it is case sensitive. In `ZWE4ZFS`, also replace `${fsdsn}` with the data set name of the zFS file system.  
-   **Example:**  
-   If you set `-PathPrefix-` to `/service/`, the jobs create the runtime directory `/service/usr/lpp/zowe`.
-   3. Submit `ZWE4ZFS` from a user ID with UID 0 or with access to the `BPX.SUPERUSER` profile. The job allocates and formats the zFS file system, creates the mount point `/service/usr/lpp/zowe`, and mounts the file system there. Each job must end with return code 0.
-   4. Set `zowe.runtimeDirectory` in your `zowe.yaml` file to the new directory, for example `/service/usr/lpp/zowe`.
+1. Edit and submit the sample jobs that Zowe supplies in the `ZOWE.AZWE003.F1` data set, in the following order: 
+   * `ZWE2RCVE` (RECEIVE)
+   * `ZWE3ALOC` (allocate target libraries)
+   * `ZWE4ZFS` (optional, create the file system)
+   * `ZWE5MKD` (create the directories)
+   * `ZWE6DDEF` (DDDEFs)
+   * `ZWE7APLY` (APPLY)
+   * `ZWE8ACPT` (ACCEPT)  
+2. In `ZWE4ZFS` and `ZWE5MKD`, replace the `-PathPrefix-` string with the high-level directory where you want Zowe installed. The value must be an absolute path that begins and ends with a slash (`/`), and it is case sensitive. In `ZWE4ZFS`, also replace `${fsdsn}` with the data set name of the zFS file system.  
+**Example:**  
+If you set `-PathPrefix-` to `/service/`, the jobs create the runtime directory `/service/usr/lpp/zowe`.
+3. Submit `ZWE4ZFS` from a user ID with UID 0 or with access to the `BPX.SUPERUSER` profile. The job allocates and formats the zFS file system, creates the mount point `/service/usr/lpp/zowe`, and mounts the file system there. Each job must end with return code 0.
+4. Set `zowe.runtimeDirectory` in your `zowe.yaml` file to the new directory, for example `/service/usr/lpp/zowe`.
 
-   If you do not run `ZWE4ZFS`, the `ZWE5MKD` job still creates the directory, but in the file system that already contains the path prefix.
+If you do not run `ZWE4ZFS`, the `ZWE5MKD` job still creates the directory, but in the file system that already contains the path prefix.
 
-   **Note:** The mount that `ZWE4ZFS` creates does not survive an IPL. To mount the file system automatically, add a `MOUNT` statement to the `BPXPRMxx` member of `PARMLIB`. The `ZWE4ZFS` job lists the statement to use.
+**Note:** The mount that `ZWE4ZFS` creates does not survive an IPL. To mount the file system automatically, add a `MOUNT` statement to the `BPXPRMxx` member of `PARMLIB`. The `ZWE4ZFS` job lists the statement to use.
 
-   For more information, see [Installing the z/OS build via SMP/E](../user-guide/install-zowe-smpe.md).
+For more information, see [Installing the z/OS build via SMP/E](../user-guide/install-zowe-smpe.md).
 
-   </details>
+</details>
 
-   :::
+:::
 
-   :::info
-   <details>
-   <summary>Click here for an example of how to install from the convenience build (PAX file). </summary>
+:::info
+<details>
+<summary>Click here for an example of how to install from the convenience build (PAX file). </summary>
 
-   If you install from the convenience build (PAX file).  
+If you install from the convenience build (PAX file).  
 
-   1. Download the Zowe v3.6 PAX file and upload it to USS in binary mode.  
-   2. Back up your existing runtime directory, and then expand the PAX file into the same runtime directory with `pax -ppx -rf <zowe-V.v.p>.pax`. The backup preserves the previous runtime so that you can restore it if you need to downgrade.  
-   3. Run `zwe install` with the `zowe.yaml` file that you prepared in the previous section and the `--allow-overwrite` option.  
-   **Example:**  
-   `<runtime-directory>/bin/zwe install -c /path/to/zowe.yaml --allow-overwrite`.  
-   Without `--allow-overwrite`, existing data sets are not updated, and the command issues message `ZWEL0301W`.
+1. Download the Zowe v3.6 PAX file and upload it to USS in binary mode.  
+2. Back up your existing runtime directory, and then expand the PAX file into the same runtime directory with `pax -ppx -rf <zowe-V.v.p>.pax`. The backup preserves the previous runtime so that you can restore it if you need to downgrade.  
+3. Run `zwe install` with the `zowe.yaml` file that you prepared in the previous section and the `--allow-overwrite` option.  
+**Example:**  
+`<runtime-directory>/bin/zwe install -c /path/to/zowe.yaml --allow-overwrite`.  
+Without `--allow-overwrite`, existing data sets are not updated, and the command issues message `ZWEL0301W`.
 
-   For more information, see [Installing the z/OS build via Convenience Build (PAX file)](../user-guide/install-zowe-zos-convenience-build.md). 
+For more information, see [Installing the z/OS build via Convenience Build (PAX file)](../user-guide/install-zowe-zos-convenience-build.md). 
 
-   </details>
+</details>
 
-   :::
+:::
 
-2. **Initialize your Zowe instance with `zwe init`.**  
-   You do not need to repeat your initial Zowe setup. In a USS shell, run only the `zwe init` substeps that apply to your upgrade. Point these commands at your `zowe.yaml` file with the `-c` option.  
+### Step 2: Initialize your Zowe instance with `zwe init` {#initialize-zowe}
+You do not need to repeat your initial Zowe setup. In a USS shell, run only the `zwe init` substeps that apply to your upgrade. Point these commands at your `zowe.yaml` file with the `-c` option.  
 
-   **Example:**  
+**Example:**  
 
-   ```
-   <runtime-directory>/bin/zwe init mvs -c /path/to/zowe.yaml --allow-overwrite
-   ```
+```
+<runtime-directory>/bin/zwe init mvs -c /path/to/zowe.yaml --allow-overwrite
+```
 
-   * `zwe init mvs` copies the new Zowe load modules and sample members from the `SZWEAUTH` and `SZWESAMP` data sets into your custom data sets, such as the authorized load library and the PARMLIB. Zowe runs from your custom data sets, so without this step, Zowe continues to run the previous load modules. When the custom data sets already exist under your data set prefix, such as in an in-place upgrade, you must specify `--allow-overwrite`. Without the `--allow-overwrite` option, the `zwe init mvs` command does not update the existing data sets and issues message `ZWEL0301W`. When you create the custom data sets under a new data set prefix, the `--allow-overwrite` option is not required.
+* `zwe init mvs` copies the new Zowe load modules and sample members from the `SZWEAUTH` and `SZWESAMP` data sets into your custom data sets, such as the authorized load library and the PARMLIB. Zowe runs from your custom data sets, so without this step, Zowe continues to run the previous load modules. When the custom data sets already exist under your data set prefix, such as in an in-place upgrade, you must specify `--allow-overwrite`. Without the `--allow-overwrite` option, the `zwe init mvs` command does not update the existing data sets and issues message `ZWEL0301W`. When you create the custom data sets under a new data set prefix, the `--allow-overwrite` option is not required.
 
-     :::warning
-     The `--allow-overwrite` option replaces existing members in your custom data sets, including the `ZWESIP00` member in your PARMLIB. Before you run `zwe init mvs`, back up any members that you customized.
-     :::
+  :::warning
+  The `--allow-overwrite` option replaces existing members in your custom data sets, including the `ZWESIP00` member in your PARMLIB. Before you run `zwe init mvs`, back up any members that you customized.
+  :::
 
-   * `zwe init apfauth` APF authorizes the Zowe load libraries. Run this command only if you changed the data set prefix or the names of the Zowe load libraries. Data sets that are already APF authorized remain authorized after the upgrade. Running `zwe init apfauth` requires elevated authority. If you do not have the required authority, ask your system programmer to run the command.
+* `zwe init apfauth` APF authorizes the Zowe load libraries. Run this command only if you changed the data set prefix or the names of the Zowe load libraries. Data sets that are already APF authorized remain authorized after the upgrade. Running `zwe init apfauth` requires elevated authority. If you do not have the required authority, ask your system programmer to run the command.
 
-     ```
-     <runtime-directory>/bin/zwe init apfauth -c /path/to/zowe.yaml
-     ```
+  ```
+  <runtime-directory>/bin/zwe init apfauth -c /path/to/zowe.yaml
+  ```
 
-   You can skip `zwe init security` and `zwe init certificate`. Existing SAF permissions and keyrings or keystores carry over to the new version, unless an SMP/E HOLD statement states otherwise.  
+You can skip `zwe init security` and `zwe init certificate`. Existing SAF permissions and keyrings or keystores carry over to the new version, unless an SMP/E HOLD statement states otherwise.  
 
-   If you do re-run `zwe init certificate` with a keystore, note that in Zowe v3.6 it generates a random password when `zowe.setup.certificate.pkcs12.password` or `zowe.setup.certificate.pkcs12.caPassword` is left at the default value. Keyring scenarios are unaffected. Update any automation that relies on the literal default password. See [zwe init certificate](../appendix/zwe_server_command_reference/zwe/init/zwe-init-certificate.md).  
+If you do re-run `zwe init certificate` with a keystore, note that in Zowe v3.6 it generates a random password when `zowe.setup.certificate.pkcs12.password` or `zowe.setup.certificate.pkcs12.caPassword` is left at the default value. Keyring scenarios are unaffected. Update any automation that relies on the literal default password. See [zwe init certificate](../appendix/zwe_server_command_reference/zwe/init/zwe-init-certificate.md).  
 
-   * For the full list of steps that an upgrade requires, see [Installation and configuration tasks](./upgrading-zowe.md#installation-and-configuration-tasks).  
-   * For more information about the `zwe init` options, see [Configuring Zowe with zwe init](../user-guide/initialize-zos-system.md) and [zwe init mvs](../appendix/zwe_server_command_reference/zwe/init/zwe-init-mvs.md).
+* For the full list of steps that an upgrade requires, see [Installation and configuration tasks](./upgrading-zowe.md#installation-and-configuration-tasks).  
+* For more information about the `zwe init` options, see [Configuring Zowe with zwe init](../user-guide/initialize-zos-system.md) and [zwe init mvs](../appendix/zwe_server_command_reference/zwe/init/zwe-init-mvs.md).
 
-   :::warning
-   Back up any customized members in your custom data sets, such as `<prefix>.CUST.PARMLIB` and `<prefix>.CUST.JCLLIB`, before you run `zwe init mvs --allow-overwrite`. The command can overwrite existing members, as message `ZWEL0300W` states.
-   :::
+:::warning
+Back up any customized members in your custom data sets, such as `<prefix>.CUST.PARMLIB` and `<prefix>.CUST.JCLLIB`, before you run `zwe init mvs --allow-overwrite`. The command can overwrite existing members, as message `ZWEL0300W` states.
+:::
 
-   :::note
-   The `zowe.yaml` file is the required configuration file for the installation and initialization of Zowe. Review the `zowe.yaml` structure in the [Zowe YAML server configuration file reference](../appendix/zowe-yaml-configuration.md) and customize it according to your requirements.
-   :::
+:::note
+The `zowe.yaml` file is the required configuration file for the installation and initialization of Zowe. Review the `zowe.yaml` structure in the [Zowe YAML server configuration file reference](../appendix/zowe-yaml-configuration.md) and customize it according to your requirements.
+:::
 
-   The following example shows the output that `zwe init mvs --allow-overwrite` displays in your USS shell during an upgrade, when the custom data sets from your previous installation already exist. In the example, `<prefix>` is the value of `zowe.setup.dataset.prefix` in your `zowe.yaml`, for example `MY.ZOWE.V3`. The `ZWEL0300W` warnings are expected during an upgrade: they state that the existing data sets are overwritten with the contents of the new build. The final line confirms that initialization succeeded.
+The following example shows the output that `zwe init mvs --allow-overwrite` displays in your USS shell during an upgrade, when the custom data sets from your previous installation already exist. In the example, `<prefix>` is the value of `zowe.setup.dataset.prefix` in your `zowe.yaml`, for example `MY.ZOWE.V3`. The `ZWEL0300W` warnings are expected during an upgrade: they state that the existing data sets are overwritten with the contents of the new build. The final line confirms that initialization succeeded.
 
-   **Example:**
+**Example:**
 
-   ```
-   >> Initialize Zowe custom data sets
+```
+>> Initialize Zowe custom data sets
 
-   Create data sets if they do not exist
-   Warning ZWEL0300W: <prefix>.CUST.PARMLIB already exists. This dataset will be overwritten.
-   Warning ZWEL0300W: <prefix>.CUST.JCLLIB already exists. This dataset will be overwritten.
-   Warning ZWEL0300W: <prefix>.SZWEAUTH already exists. This dataset will be overwritten.
-   Warning ZWEL0300W: <prefix>.CUST.ZWESAPL already exists. This dataset will be overwritten.
+Create data sets if they do not exist
+Warning ZWEL0300W: <prefix>.CUST.PARMLIB already exists. This dataset will be overwritten.
+Warning ZWEL0300W: <prefix>.CUST.JCLLIB already exists. This dataset will be overwritten.
+Warning ZWEL0300W: <prefix>.SZWEAUTH already exists. This dataset will be overwritten.
+Warning ZWEL0300W: <prefix>.CUST.ZWESAPL already exists. This dataset will be overwritten.
 
-   Copy <prefix>.SZWESAMP(ZWESIP00) to <prefix>.CUST.PARMLIB(ZWESIP00)
-   Copy components/zss/LOADLIB/ZWESIS01 to <prefix>.SZWEAUTH(ZWESIS01)
-   Copy components/zss/LOADLIB/ZWESAUX to <prefix>.SZWEAUTH(ZWESAUX)
-   Copy components/zss/LOADLIB/ZWESISDL to <prefix>.SZWEAUTH(ZWESISDL)
-   Copy components/launcher/bin/zowe_launcher to <prefix>.SZWEAUTH(ZWELNCH)
+Copy <prefix>.SZWESAMP(ZWESIP00) to <prefix>.CUST.PARMLIB(ZWESIP00)
+Copy components/zss/LOADLIB/ZWESIS01 to <prefix>.SZWEAUTH(ZWESIS01)
+Copy components/zss/LOADLIB/ZWESAUX to <prefix>.SZWEAUTH(ZWESAUX)
+Copy components/zss/LOADLIB/ZWESISDL to <prefix>.SZWEAUTH(ZWESISDL)
+Copy components/launcher/bin/zowe_launcher to <prefix>.SZWEAUTH(ZWELNCH)
 
-   >> Zowe custom data sets are initialized successfully.
-   ```
+>> Zowe custom data sets are initialized successfully.
+```
 
-   Review the output of each `zwe init` substep to confirm that your data sets are properly initialized and that no `ZWEL0301W` message appears.
+Review the output of each `zwe init` substep to confirm that your data sets are properly initialized and that no `ZWEL0301W` message appears.
 
-3. **Refresh the PROCLIB members if required.**  
-   The members `ZWESLSTC`, `ZWESISTC`, and `ZWESASTC` in your PROCLIB are generated from your `zowe.yaml` settings and the Zowe JCL templates. Refresh these members if the new build changes the started task JCL, or if you changed a setting that the members contain, such as the data set prefix, `authLoadlib`, `authPluginLib`, the ZIS member suffix, or the cross-memory server name. Otherwise, your existing members continue to work.
+### Step 3: Refresh the PROCLIB members if required {#refresh-proclib}
+The members `ZWESLSTC`, `ZWESISTC`, and `ZWESASTC` in your PROCLIB are generated from your `zowe.yaml` settings and the Zowe JCL templates. Refresh these members if the new build changes the started task JCL, or if you changed a setting that the members contain, such as the data set prefix, `authLoadlib`, `authPluginLib`, the ZIS member suffix, or the cross-memory server name. Otherwise, your existing members continue to work.
 
-   To refresh the members, run `zwe init stc` or submit the `ZWEISTC` job. Because the members already exist, you must specify `--allow-overwrite`. Without appending this option, the command writes nothing to your PROCLIB and issues message `ZWEL0301W` for each existing member. The option replaces the members, so first back up any members that you customized.
+To refresh the members, run `zwe init stc` or submit the `ZWEISTC` job. Because the members already exist, you must specify `--allow-overwrite`. Without appending this option, the command writes nothing to your PROCLIB and issues message `ZWEL0301W` for each existing member. The option replaces the members, so first back up any members that you customized.
 
-   For command details, see [zwe init stc](../appendix/zwe_server_command_reference/zwe/init/zwe-init-stc.md) in the reference section.
+For command details, see [zwe init stc](../appendix/zwe_server_command_reference/zwe/init/zwe-init-stc.md) in the reference section.
 
 
-4. **Review the automatic startup checks.**  
-   Zowe v3.6 runs the following checks automatically each time it starts.  
-   For more information, see [z/OS pre-flight checks](../user-guide/zos-preflight.md).
+### Step 4: Review the automatic startup checks {#review-startup-checks}
+Zowe v3.6 runs the following checks automatically each time it starts.  
+For more information, see [z/OS pre-flight checks](../user-guide/zos-preflight.md).
 
-   :::tip
-   If failure occurs during startup validation, we recommend that you set `zowe.launchScript.logLevel` to `debug` (or `trace` for more detail) to write additional startup diagnostics to the Zowe log. 
-   :::
+:::tip
+If failure occurs during startup validation, we recommend that you set `zowe.launchScript.logLevel` to `debug` (or `trace` for more detail) to write additional startup diagnostics to the Zowe log. 
+:::
 
-   | Startup check | Default behavior | Override property |
-   |---------------|------------------|-------------------|
-   | Certificate | `warn`. Checks that the certificates are valid for use by Zowe. | `zowe.launchScript.startupChecks.certificate` |
-   | Superuser (UID 0) check | `exit`. Zowe does not start if it runs as the USS superuser (UID 0), because running as UID 0 is strongly discouraged. | `zowe.launchScript.startupChecks.user` |
-   | Components | `warn`. Checks that every component listed under `components` has a manifest file. | `zowe.launchScript.startupChecks.components` |
-   | Ports | `exit`. Checks that each enabled component can bind to its port and that no other program occupies the port. | `zowe.launchScript.startupChecks.ports` |
-   | z/OSMF | `exit`. Checks that z/OSMF is running and meets the Zowe requirements. | `zowe.launchScript.startupChecks.zosmf` |
-   | z/OSMF JWT | `warn`. Applies when Zowe uses z/OSMF JWT authentication. Checks that z/OSMF JWT support is usable. | `zowe.launchScript.startupChecks.zosmfjwt` |
-   | AT-TLS ports | `warn`. Checks the AT-TLS port configuration. | `zowe.launchScript.startupChecks.attls` |
-   | Java minimum version | `exit`. Zowe does not start if the Java version is lower than 17. | `zowe.launchScript.startupChecks.javaMin` |
-   | Java maximum version | `warn`. Zowe logs a warning if the Java version is higher than 21. | `zowe.launchScript.startupChecks.javaMax` |
-   | Node.js minimum version | `exit`. Zowe does not start if the Node.js version is lower than 18. | `zowe.launchScript.startupChecks.nodeMin` |
-   | Node.js maximum version | `warn`. Zowe logs a warning if the Node.js version is higher than 24. | `zowe.launchScript.startupChecks.nodeMax` |
+| Startup check | Default behavior | Override property |
+|---------------|------------------|-------------------|
+| Certificate | `warn`. Checks that the certificates are valid for use by Zowe. | `zowe.launchScript.startupChecks.certificate` |
+| Superuser (UID 0) check | `exit`. Zowe does not start if it runs as the USS superuser (UID 0), because running as UID 0 is strongly discouraged. | `zowe.launchScript.startupChecks.user` |
+| Components | `warn`. Checks that every component listed under `components` has a manifest file. | `zowe.launchScript.startupChecks.components` |
+| Ports | `exit`. Checks that each enabled component can bind to its port and that no other program occupies the port. | `zowe.launchScript.startupChecks.ports` |
+| z/OSMF | `exit`. Checks that z/OSMF is running and meets the Zowe requirements. | `zowe.launchScript.startupChecks.zosmf` |
+| z/OSMF JWT | `warn`. Applies when Zowe uses z/OSMF JWT authentication. Checks that z/OSMF JWT support is usable. | `zowe.launchScript.startupChecks.zosmfjwt` |
+| AT-TLS ports | `warn`. Checks the AT-TLS port configuration. | `zowe.launchScript.startupChecks.attls` |
+| Java minimum version | `exit`. Zowe does not start if the Java version is lower than 17. | `zowe.launchScript.startupChecks.javaMin` |
+| Java maximum version | `warn`. Zowe logs a warning if the Java version is higher than 21. | `zowe.launchScript.startupChecks.javaMax` |
+| Node.js minimum version | `exit`. Zowe does not start if the Node.js version is lower than 18. | `zowe.launchScript.startupChecks.nodeMin` |
+| Node.js maximum version | `warn`. Zowe logs a warning if the Node.js version is higher than 24. | `zowe.launchScript.startupChecks.nodeMax` |
 
-   A failing check that is set to `exit` prevents Zowe from starting. A failing check that is set to `warn` logs a warning, and Zowe continues to start. A check that is set to `disabled` does not run.
+A failing check that is set to `exit` prevents Zowe from starting. A failing check that is set to `warn` logs a warning, and Zowe continues to start. A check that is set to `disabled` does not run.
 
-   To change the behavior of all startup checks at once, set `zowe.launchScript.startupChecks.default` to `exit`, `warn`, or `disabled`. This value overrides the defaults in the table for every check that you do not set individually. A value that you set for a specific check always takes precedence.
+To change the behavior of all startup checks at once, set `zowe.launchScript.startupChecks.default` to `exit`, `warn`, or `disabled`. This value overrides the defaults in the table for every check that you do not set individually. A value that you set for a specific check always takes precedence.
 
-   If the Java or Node.js version changed from your previous installation, set `java.home` or `node.home` in `zowe.yaml` to a supported installation. At each startup, Zowe logs the effective action of every startup check and where the action comes from.
+If the Java or Node.js version changed from your previous installation, set `java.home` or `node.home` in `zowe.yaml` to a supported installation. At each startup, Zowe logs the effective action of every startup check and where the action comes from.
 
-5. **Start your Zowe instance.**  
-   Start Zowe using your usual method. For more information about starting Zowe, see [Starting and Stopping Zowe](../user-guide/start-zowe-zos.md).Check the startup log for messages at the `ERROR` level. To view the log, open the job output in SDSF, or in the **Jobs** view of Zowe Explorer.
+### Step 5: Start your Zowe instance {#start-zowe}
+Start Zowe using your usual method. For more information about starting Zowe, see [Starting and Stopping Zowe](../user-guide/start-zowe-zos.md). Check the startup log for messages at the `ERROR` level. To view the log, open the job output in SDSF, or in the **Jobs** view of Zowe Explorer.
 
-   After you validate the upgrade, as described in [Verifying the upgrade](#verifying-the-upgrade), you can stop Zowe the same way that you started it. For example, stop the `ZWESLSTC` started task, or run `<runtime-directory>/bin/zwe stop -c /path/to/zowe.yaml`.
+After you validate the upgrade, as described in [Verifying the upgrade](#verifying-the-upgrade), you can stop Zowe the same way that you started it. For example, stop the `ZWESLSTC` started task, or run `<runtime-directory>/bin/zwe stop -c /path/to/zowe.yaml`.
 
-6. **Resolve any startup failures.**  
-   Review the startup log for `ERROR` messages, identify the check or component that failed, correct the cause (often a property in your `zowe.yaml`), and start Zowe again.
+### Step 6: Resolve any startup failures {#resolve-startup-failures}
+Review the startup log for `ERROR` messages, identify the check or component that failed, correct the cause (often a property in your `zowe.yaml`), and start Zowe again.
 
-   :::tip
-   If your security requirements allow it, you can set the matching `zowe.launchScript.startupChecks.*` property to `warn` or `disabled`. Each property accepts the values `exit`, `warn`, or `disabled`. The following example lists the properties with their default values:
+:::tip
+If your security requirements allow it, you can set the matching `zowe.launchScript.startupChecks.*` property to `warn` or `disabled`. Each property accepts the values `exit`, `warn`, or `disabled`. The following example lists the properties with their default values:
 
-   **Example:**
-   ```yaml
-   zowe:
-     launchScript:
-       startupChecks:
-         user: exit           # superuser (UID 0) check for ZWESVUSR
-         ports: exit          # port availability check
-         zosmf: exit          # z/OSMF availability check
-         certificate: warn    # certificate validation check
-         components: warn     # component manifest check
-         attls: warn          # AT-TLS port check
-         javaMin: exit        # minimum Java version check
-         javaMax: warn        # maximum Java version check
-         nodeMin: exit        # minimum Node.js version check
-         nodeMax: warn        # maximum Node.js version check
-   ```
+**Example:**
+```yaml
+zowe:
+  launchScript:
+    startupChecks:
+      user: exit           # superuser (UID 0) check for ZWESVUSR
+      ports: exit          # port availability check
+      zosmf: exit          # z/OSMF availability check
+      certificate: warn    # certificate validation check
+      components: warn     # component manifest check
+      attls: warn          # AT-TLS port check
+      javaMin: exit        # minimum Java version check
+      javaMax: warn        # maximum Java version check
+      nodeMin: exit        # minimum Node.js version check
+      nodeMax: warn        # maximum Node.js version check
+```
 
-   Setting a check to `warn` or `disabled` hides a real misconfiguration. Use these values as a temporary measure, and resolve the underlying finding.
-   :::
+Setting a check to `warn` or `disabled` hides a real misconfiguration. Use these values as a temporary measure, and resolve the underlying finding.
+:::
 
-   <details>
-   <summary> Click for an example of a failed start. </summary>
+<details>
+<summary> Click for an example of a failed start. </summary>
 
-   The following example shows a failed start. The startup checks pass, and then the validation of the API ML component fails. This example shows a component validation error, separate from the startup checks in the previous step. Zowe does not start until you correct the reported problem and start Zowe again.
+The following example shows a failed start. The startup checks pass, and then the validation of the API ML component fails. This example shows a component validation error, separate from the startup checks in the previous step. Zowe does not start until you correct the reported problem and start Zowe again.
 
-   **Example:**
-   ```
-   <timestamp> <ZWELS:nnn> ZWESVUSR INFO (zwe-internal-start-prepare) Zowe version: v3.6.0
-   <timestamp> <ZWELS:nnn> ZWESVUSR INFO (validateJavaHome) Java version: 17.0.10
-   <timestamp> <ZWELS:nnn> ZWESVUSR INFO (zwe-validate-certificate) Certificate checks passed.
-   <timestamp> <ZWELS:nnn> ZWESVUSR INFO (zwe-internal-start-prepare,global_validate) global validations are successful
-   ERROR: <timestamp> <ZWELS:nnn> ZWESVUSR ERROR (zwe-internal-start-prepare,validate_components) Error: Component apiml ended with nonzero rc=1
-   <timestamp> <ZWELS:nnn> ZWESVUSR WARN (zwe-internal-start-prepare,validate_components) 1 errors were found during validation, please check the message, correct any properties required in <workspace>/.env/.zowe-merged.yaml and re-launch Zowe.
-   <timestamp> <ZWELNCH:nnn> ZWESVUSR WARN ZWEL0066W command '<runtime>/bin/utils/configmgr' ended with code 1
-   <timestamp> <ZWELNCH:nnn> ZWESVUSR ERROR ZWEL0030E failed to prepare Zowe instance
-   ```
+**Example:**
+```
+<timestamp> <ZWELS:nnn> ZWESVUSR INFO (zwe-internal-start-prepare) Zowe version: v3.6.0
+<timestamp> <ZWELS:nnn> ZWESVUSR INFO (validateJavaHome) Java version: 17.0.10
+<timestamp> <ZWELS:nnn> ZWESVUSR INFO (zwe-validate-certificate) Certificate checks passed.
+<timestamp> <ZWELS:nnn> ZWESVUSR INFO (zwe-internal-start-prepare,global_validate) global validations are successful
+ERROR: <timestamp> <ZWELS:nnn> ZWESVUSR ERROR (zwe-internal-start-prepare,validate_components) Error: Component apiml ended with nonzero rc=1
+<timestamp> <ZWELS:nnn> ZWESVUSR WARN (zwe-internal-start-prepare,validate_components) 1 errors were found during validation, please check the message, correct any properties required in <workspace>/.env/.zowe-merged.yaml and re-launch Zowe.
+<timestamp> <ZWELNCH:nnn> ZWESVUSR WARN ZWEL0066W command '<runtime>/bin/utils/configmgr' ended with code 1
+<timestamp> <ZWELNCH:nnn> ZWESVUSR ERROR ZWEL0030E failed to prepare Zowe instance
+```
 
-   Correct the property that the component reports, and then start Zowe again.
+Correct the property that the component reports, and then start Zowe again.
 
-   </details>
+</details>
 
-7. **If the Caching Service fails to start, clear the Infinispan persistence data.**  
-   If the Caching Service uses Infinispan storage, persistence data written by the earlier Infinispan version can prevent the service from starting after the upgrade. If this occurs, use the following procedure:
+### Step 7: If the Caching Service fails to start, clear the Infinispan persistence data {#clear-infinispan-data}
+If the Caching Service uses Infinispan storage, persistence data written by the earlier Infinispan version can prevent the service from starting after the upgrade. If this occurs, use the following procedure:
 
-   a. Stop Zowe.  
-   b. Remove the Infinispan persistence directory. Delete the contents or the folder located at:
-      `<zowe.workspaceDirectory>/caching-service`.  
-   c. Restart Zowe.
+a. Stop Zowe.  
+b. Remove the Infinispan persistence directory. Delete the contents or the folder located at:
+   `<zowe.workspaceDirectory>/caching-service`.  
+c. Restart Zowe.
 
-   :::warning  
-   Removing the persistence directory clears all stored Caching Service data, including revoked Personal Access Tokens (PATs) and revoked Zowe JWTs.
-   :::
+:::warning  
+Removing the persistence directory clears all stored Caching Service data, including revoked Personal Access Tokens (PATs) and revoked Zowe JWTs.
+:::
 
-   :::note  
-   Infinispan virtual threads are turned off by default. On z/OS, leave the `components.caching-service.storage.infinispan.useVirtualThreads` property set to `false`. If you set the property to `true` on z/OS, the Caching Service issues a warning at startup, and virtual threads can stall Caching Service clustering in HA mode.
-   :::
+:::note  
+Infinispan virtual threads are turned off by default. On z/OS, leave the `components.caching-service.storage.infinispan.useVirtualThreads` property set to `false`. If you set the property to `true` on z/OS, the Caching Service issues a warning at startup, and virtual threads can stall Caching Service clustering in HA mode.
+:::
 
 ## Verifying the upgrade
 
