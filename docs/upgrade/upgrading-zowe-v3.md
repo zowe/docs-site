@@ -374,56 +374,60 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
    <details>
    <summary>Click here for an example of how to upgrade with SMP/E. </summary>
 
-   Upgrading zowe with PTF using SMP/E, the sample JCL jobs create the runtime directory for you. You do not need to reconfigure zowe; PTF application would handle the changed to the runtime.
+   When you upgrade Zowe with a PTF through SMP/E, the sample JCL jobs create the runtime directory for you. You do not need to reconfigure Zowe manually. Applying the PTF updates the runtime.
 
-   For the full JCL and detailed instructions, follow the readme shipped with the PTF package:
-   ZOWE.AZWE003.UO06684.readme.htm (included in your SMP/E download package).
-  
-   Step 1 — Allocate host data sets
-   Allocate a sequential data set on z/OS for each PTF file and upload both in binary mode from your workstation.
-   
-   Step 2 — Read the HOLD(ACTION) instructions
-   The PTF carries mandatory actions. Complete them at the stated timing before proceeding.
-    
-   pre-APPLY	Stop the Zowe servers (ZWESLSTC, ZWESISTC)
-   pre-APPLY	Check that ZWEPAX.*.manifest.txt exists in your Zowe runtime home directory. 
-   
-   ls /usr/lpp/zowe/ZWEPAX.*.manifest.txt
-   
-   If the file exists, proceed to Step 3.
-   If the file does not exist, the SMP/E cleanup script cannot safely determine what files belong to the previous version. Before applying the PTF, manually delete the shared library directory:
-   
-   rm -rf /usr/lpp/zowe/components/apiml-common-lib/bin/BOOT-INF/lib
+   For the full JCL and detailed instructions, see the readme that ships with the PTF package, `ZOWE.AZWE003.UO06684.readme.htm`, which is included in your SMP/E download package.
 
-   :::caution
-   This step is required to prevent old and new JAR versions from co-existing, which would cause API ML to fail to start after the PTF is applied, even though the SMP/E APPLY job ends with RC=00.
-   :::
-  
-   Step 3 — ACCEPT the prerequisites
-   ACCEPT the previously applied prerequisite PTFs, enabling clean rollback of the new PTF if needed.
-  
-   Step 4 — RECEIVE the PTF
-   RECEIVE both UO06684 and UO06685 into the global zone.
-  
-   Step 5 — APPLY the PTF
-   Submit first with CHECK to validate, then remove CHECK and re-submit for the actual apply. 
-   Each step must end with RC=00. Do not proceed to ACCEPT if any step fails.
-  
-   Step 6 — Start Zowe and verify, then ACCEPT
-   Start Zowe and confirm all components are running with new version
-   ACCEPT is permanent and removes the ability to roll back.
-  
-   Rolling Back a PTF
-   If Zowe does not start correctly after applying a PTF and you need to revert
-  
-   1 Stop Zowe
-   
-   2 Submit ZWES5RST (RESTORE) to back out the PTF
-   
-   3 Start Zowe to confirm it returns to the previous version
-  
+   1. **Allocate host data sets.**  
+      Allocate a sequential data set on z/OS for each PTF file, then upload both files from your workstation in binary mode.
+
+   2. **Complete the HOLD(ACTION) instructions.**  
+      The PTF carries mandatory HOLD(ACTION) actions. Complete each action at the stated timing. Before you APPLY the PTF, complete the following pre-APPLY actions:
+
+      1. Stop the Zowe servers (`ZWESLSTC` and `ZWESISTC`).
+      2. Verify that the `ZWEPAX.*.manifest.txt` file exists in your Zowe runtime home directory.
+
+         ```
+         ls /usr/lpp/zowe/ZWEPAX.*.manifest.txt
+         ```
+
+         - If the file exists, continue to the next step.
+         - If the file does not exist, the SMP/E cleanup script cannot determine which files belong to the previous version. Before you APPLY the PTF, delete the shared library directory manually:
+
+           ```
+           rm -rf /usr/lpp/zowe/components/apiml-common-lib/bin/BOOT-INF/lib
+           ```
+
+         :::caution
+         Do not skip this deletion. If old and new JAR versions co-exist, API ML fails to start after the PTF is applied, even though the SMP/E APPLY job ends with RC=00.
+         :::
+
+   3. **ACCEPT the prerequisite PTFs.**  
+      ACCEPT the prerequisite PTFs that you previously applied. This ensures that you can cleanly RESTORE the new PTF if necessary.
+
+   4. **RECEIVE the PTFs.**  
+      RECEIVE both `UO06684` and `UO06685` into the global zone.
+
+   5. **APPLY the PTFs.**  
+      Submit the APPLY job with the `CHECK` operand to validate the request. When the job ends with RC=00, remove `CHECK` and resubmit the job to perform the APPLY. Each job must end with RC=00. If any job fails, resolve the failure before you continue.
+
+   6. **Start Zowe, verify the upgrade, and then ACCEPT the PTFs.**  
+      Start Zowe and confirm that all components are running at the new version. Then ACCEPT the PTFs.
+
+      :::caution
+      ACCEPT is permanent. After you ACCEPT a PTF, you cannot back it out with SMP/E. Do not ACCEPT until you have verified the upgrade.
+      :::
+
+   **Rolling back a PTF**
+
+   If Zowe does not start correctly after you APPLY the PTF, back out the PTF:
+
+   1. Stop Zowe.
+   2. Submit the `ZWES5RST` (RESTORE) job to back out the PTF.
+   3. Start Zowe and confirm that it returns to the previous version.
+
    :::note
-   RESTORE is only available before ACCEPT. Once ACCEPT has been run, the PTF cannot be backed out using SMP/E. This is why verifying Zowe before accepting is critical.
+   RESTORE is available only before ACCEPT.
    :::
 
    For more information, see [Installing the z/OS build via SMP/E](../user-guide/install-zowe-smpe.md).
