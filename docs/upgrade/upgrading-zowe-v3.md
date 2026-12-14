@@ -418,9 +418,8 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
    6. **Start Zowe, verify the upgrade, and then ACCEPT the PTFs.**  
       Start Zowe and confirm that all components are running at the new version. Then ACCEPT the PTFs.
 
-      :::caution
-      ACCEPT is permanent. After you ACCEPT a PTF, you cannot back it out with SMP/E. Do not ACCEPT until you have verified the upgrade.
-      :::
+      **Warning:** ACCEPT is permanent. After you ACCEPT a PTF, you cannot back it out with SMP/E. Do not ACCEPT until you have verified the upgrade.
+  
 
    **Rolling back a PTF**
 
@@ -430,9 +429,8 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
    2. Submit the `ZWES5RST` (RESTORE) job to back out the PTF.
    3. Start Zowe and confirm that it returns to the previous version.
 
-   :::note
-   RESTORE is available only before ACCEPT.
-   :::
+   **Note:** RESTORE is available only before ACCEPT.
+  
 
    For more information, see [Installing the z/OS build via SMP/E](../user-guide/install-zowe-smpe.md).
 
