@@ -21,7 +21,7 @@ This article contains the following topics:
   - [Getting Started (Step by Step Instructions)](#getting-started-step-by-step-instructions)
 ## Pre-requisites
 
-- Java SDK version 1.8.
+- Java 17. ZAAS client versions earlier than Zowe v3 / API ML 3.x require Java 8.
 - An active instance of the API ML Gateway Service.
 - A property file which defines the keystore or truststore certificates.
 
@@ -176,7 +176,7 @@ You will need to specify the version of the `zaas-client` you want. `zaas-client
 
     ```groovy
     dependencies {
-        compile 'org.zowe.apiml.sdk:zaas-client:{{version}}'
+        implementation 'org.zowe.apiml.sdk:zaas-client:{{version}}'
     }
     ```
 
@@ -220,7 +220,7 @@ You will need to specify the version of the `zaas-client` you want. `zaas-client
 
 3. To use `zaas-client`, provide a property file for configuration.
 
-    **Tip:** Check `org.zowe.apiml.zaasclient.config.ConfigProperites` to see which properties are required in the property file.
+    **Tip:** Check `org.zowe.apiml.zaasclient.config.ConfigProperties` to see which properties are required in the property file.
 
    **Configuration Properties:**
 

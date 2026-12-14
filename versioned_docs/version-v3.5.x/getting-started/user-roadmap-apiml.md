@@ -82,9 +82,9 @@ The following definition of skill levels about Zowe assist you with gathering th
 
 > Zowe skill level: Advanced
 
-- [**API Mediation Layer Security Overview**](../extend/extend-apiml/zowe-api-mediation-layer-security-overview.md)
+- [**Zowe API ML TLS requirements**](../extend/extend-apiml/api-ml-tls-requirements.md)
 
-   This article describes how API ML uses Transport Layer Security (TLS). Use this guide to familiarize yourself with the API ML security concepts.
+   This article describes the Transport Layer Security (TLS) requirements for each API ML component and how to set the ciphers that API ML services use.
 
 - [**Using API ML Single Sign On**](../user-guide/api-mediation-sso.md)
 
