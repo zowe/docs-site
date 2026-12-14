@@ -48,7 +48,7 @@ The full URL follows the format: `https://<gateway-hostname>:<gateway-port>/gate
 **Example:**
 
 ```bash
-curl -v -c - -X POST "https://<gateway-hostname>:<gateway-port>/gateway/api/v1/auth/login" -d "{ \"username\": \"zowe\", \"password\": \"password\"}"
+curl -X POST https://<gateway_hostname>:<gateway_port>/gateway/api/v1/auth/refresh -v --cert user.cer --key user.key -H "Cookie: apimlAuthenticationToken=eyJra...."
 ```
 
 :::note
