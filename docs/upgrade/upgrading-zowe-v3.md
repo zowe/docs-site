@@ -634,6 +634,9 @@ After Zowe v3.6 starts, use the following checklist to confirm that the upgrade 
 
 ## System and Security Changes from Zowe v2 and v1
 
+<details>
+<summary>Click here for details about system and security changes from Zowe v2 and v1.</summary>
+
 :::note
 These changes apply to upgrades from Zowe v2 and v1. If you are upgrading from Zowe v3.5 or an earlier v3.x version, you can skip this section.
 :::
@@ -654,7 +657,60 @@ The following network changes are needed for added or removed servers:
 | files-api | Removed | 7559 | ZWE1EF | This component was deprecated in Zowe v2 and is now removed. Ensure that you switch to using equivalent z/OSMF endpoints. |
 | cloud-gateway | Removed | 7563 | ZWE1CG | The cloud-gateway has been removed as a standalone component and merged into the gateway. |
 
+</details>
+
+## Configuration changes in Zowe v3
+
+Review the following Zowe v3 configuration changes. These changes apply to all upgrades to Zowe v3.6, regardless of your current version.
+
+### Keyrings
+
+Zowe v2 accepts an empty value for `zowe.certificate.keystore.password` and `zowe.certificate.truststore.password` when using keyring-based certificates. Zowe v3.6 requires both of these parameters to be set to the literal value `password`.
+
+**Example:**
+
+```yaml
+zowe:
+  certificate:
+    keystore:
+      type: JCERACFKS
+      file: safkeyring://ZWESVUSR/ZoweKeyring
+      password: password
+      alias: localhost
+    truststore:
+      type: JCERACFKS
+      file: safkeyring://ZWESVUSR/ZoweKeyring
+      password: password
+```
+
+### Caching Service
+
+The Caching Service now defaults to **Infinispan** mode instead of **VSAM**. A new parameter for the key exchange port has been added to the default configuration.
+
+```yaml
+components:
+  caching-service:
+    storage:
+      mode: infinispan
+      infinispan:
+        jgroups:
+          port: 7600
+          keyExchange:
+            port: 7601
+```
+
+:::note
+If you enable single-service deployment mode, **Infinispan is the required storage option** for the Caching Service. Other storage modes are not supported in single-service deployment mode.
+:::
+
+### Single-service deployment mode
+
+Starting from Zowe v3.4.0, we recommend using the single-service deployment of API Mediation Layer. API ML single-service deployment mode runs the API Gateway, Discovery Service, API Catalog, and Caching Service in a single JVM process, which improves performance and simplifies configuration. For more information about enabling this mode and requirements for single-service deployment, see [Enabling single-service deployment of API Mediation Layer](../user-guide/api-mediation/api-mediation-modulith.md).
+
 ## Configuration changes from Zowe v2 and v1
+
+<details>
+<summary>Click here for details about configuration changes from Zowe v2 and v1.</summary>
 
 :::note
 These changes apply to upgrades from Zowe v2 and v1. If you are upgrading from Zowe v3.5 or an earlier v3.x version, you can skip this section. For Zowe v3.5 configuration changes, see **Upgrading from Zowe v3.x to v3.6** in [Preparing Your Current Zowe Instance](#preparing-your-current-zowe-instance).
@@ -681,24 +737,6 @@ components:
 
 If you use keyrings, verify that Zowe YAML references to `safkeyring`. Use two forward slashes (`safkeyring://`). Do not use four forward slashes (`safkeyring:////`).
 
-Zowe v2 accepts an empty value for `zowe.certificate.keystore.password` and `zowe.certificate.truststore.password` when using keyring-based certificates. Zowe v3.6 requires both of these parameters to be set to the literal value `password`.
-
-**Example:**
-
-```yaml
-zowe:
-  certificate:
-    keystore:
-      type: JCERACFKS
-      file: safkeyring://ZWESVUSR/ZoweKeyring
-      password: password
-      alias: localhost
-    truststore:
-      type: JCERACFKS
-      file: safkeyring://ZWESVUSR/ZoweKeyring
-      password: password
-```
-
 #### Gateway z/OSMF service configuration
 
 The service ID for `gateway.apiml.security.auth.zosmf` has changed to **ibmzosmf**. <br />
@@ -715,31 +753,6 @@ components:
             jwtAutoconfiguration: jwt
             serviceId: ibmzosmf
 ```
-
-#### Caching Service
-
-The Caching service now defaults to **Infinispan** mode instead of **VSAM**.
-A new parameter for the key exchange port has been added to the default configuration.
-
-```yaml
-components:
-  caching-service:
-    storage:
-      mode: infinispan
-      infinispan:
-        jgroups:
-          port: 7600
-          keyExchange:
-            port: 7601
-```
-
-:::note
-If you enable single-service deployment mode, **Infinispan is the required storage option** for the Caching Service. Other storage modes are not supported in single-service deployment mode.
-:::
-
-#### Single-service deployment mode
-
-Starting from Zowe v3.4.0, we recommend using the single-service deployment of API Mediation Layer. API ML single-service deployment mode runs the API Gateway, Discovery Service, API Catalog, and Caching Service in a single JVM process, which improves performance and simplifies configuration. For more information about enabling this mode and requirements for single-service deployment, see [Enabling single-service deployment of API Mediation Layer](../user-guide/api-mediation/api-mediation-modulith.md).
 
 #### ZSS Server
 
@@ -769,3 +782,4 @@ components:
       internal:
 ```
 
+</details>
