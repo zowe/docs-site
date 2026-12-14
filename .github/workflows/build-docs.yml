@@ -25,10 +25,17 @@ jobs:
       cancel-in-progress: true
 
     steps:
-      # - name: Set Swap Space
-      #   uses: pierotofy/set-swap-space@master
-      #   with:
-      #     swap-size-gb: 6
+      # The build can exceed the runner's RAM (the Node heap limit is 11 GB),
+      # which makes the kernel OOM-kill it ("Killed"). Add swap on the larger
+      # /mnt disk to give it headroom.
+      - name: Add swap space
+        run: |
+          sudo swapoff -a
+          sudo fallocate -l 10G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
 
       - name: Checkout
         uses: actions/checkout@v4
