@@ -370,8 +370,8 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 1. **Install the Zowe v3.6 build.**  
    For information about the available installation methods, see [Installing Overview](../user-guide/installing.md). The installation places the `SZWESAMP` and `SZWEAUTH` data sets under the data set prefix that `zowe.setup.dataset.prefix` defines in your `zowe.yaml`. The next step creates or updates your custom data sets.
 
-<details>
-<summary>Click here for an example of how to upgrade with SMP/E. </summary>
+  <details>
+  <summary>Click here for an example of how to upgrade with SMP/E. </summary>
 
 When you upgrade Zowe with a PTF through SMP/E, the sample JCL jobs create the runtime directory for you. You do not need to reconfigure Zowe manually. Applying the PTF updates the runtime.
 
@@ -380,30 +380,30 @@ For the full JCL and detailed instructions, see the readme that ships with the P
 1. **Allocate host data sets.**  
     Allocate a sequential data set on z/OS for each PTF file, then upload both files from your workstation in binary mode.
 
-  :::note
-  The examples in this procedure use `/usr/lpp/zowe`, the default Zowe runtime directory. If your runtime directory is different, substitute your own path.
-  :::
+    :::note
+    The examples in this procedure use `/usr/lpp/zowe`, the default Zowe runtime directory. If your runtime directory is different, substitute your own path.
+    :::
 
 2. **Complete the HOLD(ACTION) instructions.**  
     The PTF carries mandatory HOLD(ACTION) actions. Complete each action at the stated timing. Before you APPLY the PTF, complete the following pre-APPLY actions:
 
-  1. Stop the Zowe servers (`ZWESLSTC` and `ZWESISTC`).
-  2. Verify that the `ZWEPAX.*.manifest.txt` file exists in your Zowe runtime home directory.
+     1. Stop the Zowe servers (`ZWESLSTC` and `ZWESISTC`).
+     2. Verify that the `ZWEPAX.*.manifest.txt` file exists in your Zowe runtime home directory.
 
-  ```
-  ls /usr/lpp/zowe/ZWEPAX.*.manifest.txt
-  ```
+    ```
+    ls /usr/lpp/zowe/ZWEPAX.*.manifest.txt
+    ```
 
-  - If the file exists, continue to the next step.
-  - If the file does not exist, the SMP/E cleanup script cannot determine which files belong to the previous version. Before you APPLY the PTF, delete the shared library directory manually:
+     - If the file exists, continue to the next step.
+     - If the file does not exist, the SMP/E cleanup script cannot determine which files belong to the previous version. Before you APPLY the PTF, delete the shared library directory manually:
 
-  ```
-  rm -rf /usr/lpp/zowe/components/apiml-common-lib/bin/BOOT-INF/lib
-  ```
+    ```
+    rm -rf /usr/lpp/zowe/components/apiml-common-lib/bin/BOOT-INF/lib
+    ```
 
-  :::caution
-  Do not skip this deletion. If old and new JAR versions co-exist, API ML fails to start after the PTF is applied, even though the SMP/E APPLY job ends with RC=00.
-  :::
+    :::caution
+    Do not skip this deletion. If old and new JAR versions co-exist, API ML fails to start after the PTF is applied, even though the SMP/E APPLY job ends with RC=00.
+    :::
     
 
 3. **ACCEPT the prerequisite PTFs.**  
@@ -438,10 +438,10 @@ RESTORE is available only before ACCEPT.
 
 For more information, see [Installing the z/OS build via SMP/E](../user-guide/install-zowe-smpe.md).
 
-</details>
+  </details>
 
-<details>
-<summary>Click here for an example of how to install from the convenience build (PAX file). </summary>
+  <details>
+  <summary>Click here for an example of how to install from the convenience build (PAX file). </summary>
 
 If you install from the convenience build (PAX file).  
 
@@ -455,67 +455,60 @@ If you install from the convenience build (PAX file).
 
    For more information, see [Installing the z/OS build via Convenience Build (PAX file)](../user-guide/install-zowe-zos-convenience-build.md). 
 
-</details>
+  </details>
 
 2. **Initialize your Zowe instance with `zwe init`.**  
-   You do not need to repeat your initial Zowe setup. In a USS shell, run only the `zwe init` substeps that apply to your upgrade. Point these commands at your `zowe.yaml` file with the `-c` option.  
-
-   **Example:**  
-
-   ```
-   <runtime-directory>/bin/zwe init mvs -c /path/to/zowe.yaml --allow-overwrite
-   ```
-
-   * `zwe init mvs` copies the new Zowe load modules and sample members from the `SZWEAUTH` and `SZWESAMP` data sets into your custom data sets, such as the authorized load library and the PARMLIB. Zowe runs from your custom data sets, so without this step, Zowe continues to run the previous load modules. When the custom data sets already exist under your data set prefix, such as in an in-place upgrade, you must specify `--allow-overwrite`. Without the `--allow-overwrite` option, the `zwe init mvs` command does not update the existing data sets and issues message `ZWEL0301W`. When you create the custom data sets under a new data set prefix, the `--allow-overwrite` option is not required.
-
-     :::warning
-     The `--allow-overwrite` option replaces existing members in your custom data sets, including the `ZWESIP00` member in your PARMLIB. Before you run `zwe init mvs`, back up any members that you customized.
-     :::
-
-   * `zwe init apfauth` APF authorizes the Zowe load libraries. Run this command only if you changed the data set prefix or the names of the Zowe load libraries. Data sets that are already APF authorized remain authorized after the upgrade. Running `zwe init apfauth` requires elevated authority. If you do not have the required authority, ask your system programmer to run the command.
-
-     ```
-     <runtime-directory>/bin/zwe init apfauth -c /path/to/zowe.yaml
-     ```
-
-   You can skip `zwe init security` and `zwe init certificate`. Existing SAF permissions and keyrings or keystores carry over to the new version, unless an SMP/E HOLD statement states otherwise.  
-
-   If you do re-run `zwe init certificate` with a keystore, note that in Zowe v3.6 it generates a random password when `zowe.setup.certificate.pkcs12.password` or `zowe.setup.certificate.pkcs12.caPassword` is left at the default value. Keyring scenarios are unaffected. Update any automation that relies on the literal default password. See [zwe init certificate](../appendix/zwe_server_command_reference/zwe/init/zwe-init-certificate.md).  
-
-   * For the full list of steps that an upgrade requires, see [Installation and configuration tasks](./upgrading-zowe.md#installation-and-configuration-tasks).  
-   * For more information about the `zwe init` options, see [Configuring Zowe with zwe init](../user-guide/initialize-zos-system.md) and [zwe init mvs](../appendix/zwe_server_command_reference/zwe/init/zwe-init-mvs.md).
+   You do not need to repeat your initial Zowe setup. In a USS shell, run only the `zwe init` substeps that apply to your upgrade. Point each command at your `zowe.yaml` file with the `-c` option. For the structure of this file, see the [Zowe YAML server configuration file reference](../appendix/zowe-yaml-configuration.md).
 
    :::warning
-   Back up any customized members in your custom data sets, such as `<prefix>.CUST.PARMLIB` and `<prefix>.CUST.JCLLIB`, before you run `zwe init mvs --allow-overwrite`. The command can overwrite existing members, as message `ZWEL0300W` states.
+   The `--allow-overwrite` option replaces existing members in your custom data sets, such as `ZWESIP00` in `<prefix>.CUST.PARMLIB` and the members in `<prefix>.CUST.JCLLIB`. Before you run `zwe init mvs --allow-overwrite`, back up any members that you customized. The command reports each overwrite with message `ZWEL0300W`.
    :::
 
-   :::note
-   The `zowe.yaml` file is the required configuration file for the installation and initialization of Zowe. Review the `zowe.yaml` structure in the [Zowe YAML server configuration file reference](../appendix/zowe-yaml-configuration.md) and customize it according to your requirements.
-   :::
+   1. **Run `zwe init mvs`.**  
+      This command copies the new Zowe load modules and sample members from the `SZWEAUTH` and `SZWESAMP` data sets into your custom data sets, such as the authorized load library and the PARMLIB. Zowe runs from your custom data sets, so if you skip this command, Zowe continues to run the previous load modules.
 
-   The following example shows the output that `zwe init mvs --allow-overwrite` displays in your USS shell during an upgrade, when the custom data sets from your previous installation already exist. In the example, `<prefix>` is the value of `zowe.setup.dataset.prefix` in your `zowe.yaml`, for example `MY.ZOWE.V3`. The `ZWEL0300W` warnings are expected during an upgrade: they state that the existing data sets are overwritten with the contents of the new build. The final line confirms that initialization succeeded.
+      * If the custom data sets already exist under your data set prefix, as in an in-place upgrade, specify `--allow-overwrite`. Without this option, the command does not update the existing data sets and issues message `ZWEL0301W`.
+      * If you create the custom data sets under a new data set prefix, `--allow-overwrite` is not required.
 
-   **Example:**
+      ```
+      <runtime-directory>/bin/zwe init mvs -c /path/to/zowe.yaml --allow-overwrite
+      ```
 
-   ```
-   >> Initialize Zowe custom data sets
+      The following output is an example of what the command displays during an upgrade when the custom data sets already exist. `<prefix>` is the value of `zowe.setup.dataset.prefix` in your `zowe.yaml`, for example `MY.ZOWE.V3`. The `ZWEL0300W` warnings are expected: they state that the existing data sets are overwritten with the contents of the new build. The final line confirms that initialization succeeded.
 
-   Create data sets if they do not exist
-   Warning ZWEL0300W: <prefix>.CUST.PARMLIB already exists. This dataset will be overwritten.
-   Warning ZWEL0300W: <prefix>.CUST.JCLLIB already exists. This dataset will be overwritten.
-   Warning ZWEL0300W: <prefix>.SZWEAUTH already exists. This dataset will be overwritten.
-   Warning ZWEL0300W: <prefix>.CUST.ZWESAPL already exists. This dataset will be overwritten.
+      ```
+      >> Initialize Zowe custom data sets
 
-   Copy <prefix>.SZWESAMP(ZWESIP00) to <prefix>.CUST.PARMLIB(ZWESIP00)
-   Copy components/zss/LOADLIB/ZWESIS01 to <prefix>.SZWEAUTH(ZWESIS01)
-   Copy components/zss/LOADLIB/ZWESAUX to <prefix>.SZWEAUTH(ZWESAUX)
-   Copy components/zss/LOADLIB/ZWESISDL to <prefix>.SZWEAUTH(ZWESISDL)
-   Copy components/launcher/bin/zowe_launcher to <prefix>.SZWEAUTH(ZWELNCH)
+      Create data sets if they do not exist
+      Warning ZWEL0300W: <prefix>.CUST.PARMLIB already exists. This dataset will be overwritten.
+      Warning ZWEL0300W: <prefix>.CUST.JCLLIB already exists. This dataset will be overwritten.
+      Warning ZWEL0300W: <prefix>.SZWEAUTH already exists. This dataset will be overwritten.
+      Warning ZWEL0300W: <prefix>.CUST.ZWESAPL already exists. This dataset will be overwritten.
 
-   >> Zowe custom data sets are initialized successfully.
-   ```
+      Copy <prefix>.SZWESAMP(ZWESIP00) to <prefix>.CUST.PARMLIB(ZWESIP00)
+      Copy components/zss/LOADLIB/ZWESIS01 to <prefix>.SZWEAUTH(ZWESIS01)
+      Copy components/zss/LOADLIB/ZWESAUX to <prefix>.SZWEAUTH(ZWESAUX)
+      Copy components/zss/LOADLIB/ZWESISDL to <prefix>.SZWEAUTH(ZWESISDL)
+      Copy components/launcher/bin/zowe_launcher to <prefix>.SZWEAUTH(ZWELNCH)
 
-   Review the output of each `zwe init` substep to confirm that your data sets are properly initialized and that no `ZWEL0301W` message appears.
+      >> Zowe custom data sets are initialized successfully.
+      ```
+
+      Review the output to confirm that your data sets are initialized and that no `ZWEL0301W` message appears.
+
+   2. **Run `zwe init apfauth` if required.**  
+      This command APF authorizes the Zowe load libraries. Run it only if you changed the data set prefix or the names of the Zowe load libraries. Data sets that are already APF authorized remain authorized after the upgrade. This command requires elevated authority. If you do not have the required authority, ask your system programmer to run it.
+
+      ```
+      <runtime-directory>/bin/zwe init apfauth -c /path/to/zowe.yaml
+      ```
+
+   You can skip `zwe init security` and `zwe init certificate`. Existing SAF permissions and keyrings or keystores carry over to the new version, unless an SMP/E HOLD statement states otherwise.
+
+   If you re-run `zwe init certificate` with a keystore, in Zowe v3.6 the command generates a random password when `zowe.setup.certificate.pkcs12.password` or `zowe.setup.certificate.pkcs12.caPassword` is left at the default value. Keyring scenarios are unaffected. Update any automation that relies on the literal default password. See [zwe init certificate](../appendix/zwe_server_command_reference/zwe/init/zwe-init-certificate.md).
+
+   For the full list of upgrade steps, see [Installation and configuration tasks](./upgrading-zowe.md#installation-and-configuration-tasks). For more information about the `zwe init` options, see [Configuring Zowe with zwe init](../user-guide/initialize-zos-system.md) and [zwe init mvs](../appendix/zwe_server_command_reference/zwe/init/zwe-init-mvs.md).
+
 
 3. **Refresh the PROCLIB members if required.**  
    The members `ZWESLSTC`, `ZWESISTC`, and `ZWESASTC` in your PROCLIB are generated from your `zowe.yaml` settings and the Zowe JCL templates. Refresh these members if the new build changes the started task JCL, or if you changed a setting that the members contain, such as the data set prefix, `authLoadlib`, `authPluginLib`, the ZIS member suffix, or the cross-memory server name. Otherwise, your existing members continue to work.
