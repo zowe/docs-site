@@ -370,7 +370,6 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 1. **Install the Zowe v3.6 build.**  
    For information about the available installation methods, see [Installing Overview](../user-guide/installing.md). The installation places the `SZWESAMP` and `SZWEAUTH` data sets under the data set prefix that `zowe.setup.dataset.prefix` defines in your `zowe.yaml`. The next step creates or updates your custom data sets.
 
-   :::info
    <details>
    <summary>Click here for an example of how to upgrade with SMP/E. </summary>
 
@@ -389,20 +388,19 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
       1. Stop the Zowe servers (`ZWESLSTC` and `ZWESISTC`).
       2. Verify that the `ZWEPAX.*.manifest.txt` file exists in your Zowe runtime home directory.
 
-         ```
-         ls /usr/lpp/zowe/ZWEPAX.*.manifest.txt
-         ```
+      ```
+      ls /usr/lpp/zowe/ZWEPAX.*.manifest.txt
+      ```
 
-         - If the file exists, continue to the next step.
-         - If the file does not exist, the SMP/E cleanup script cannot determine which files belong to the previous version. Before you APPLY the PTF, delete the shared library directory manually:
+      - If the file exists, continue to the next step.
+      - If the file does not exist, the SMP/E cleanup script cannot determine which files belong to the previous version. Before you APPLY the PTF, delete the shared library directory manually:
 
-           ```
-           rm -rf /usr/lpp/zowe/components/apiml-common-lib/bin/BOOT-INF/lib
-           ```
+      ```
+      rm -rf /usr/lpp/zowe/components/apiml-common-lib/bin/BOOT-INF/lib
+      ```
 
-         :::caution
-         Do not skip this deletion. If old and new JAR versions co-exist, API ML fails to start after the PTF is applied, even though the SMP/E APPLY job ends with RC=00.
-         :::
+      **Warning!**  Do not skip this deletion. If old and new JAR versions co-exist, API ML fails to start after the PTF is applied, even though the SMP/E APPLY job ends with RC=00.
+    
 
    3. **ACCEPT the prerequisite PTFs.**  
       ACCEPT the prerequisite PTFs that you previously applied. This ensures that you can cleanly RESTORE the new PTF if necessary.
@@ -416,7 +414,7 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
    6. **Start Zowe, verify the upgrade, and then ACCEPT the PTFs.**  
       Start Zowe and confirm that all components are running at the new version. Then ACCEPT the PTFs.
 
-      **Warning:** ACCEPT is permanent. After you ACCEPT a PTF, you cannot back it out with SMP/E. Do not ACCEPT until you have verified the upgrade.
+      **Warning!** ACCEPT is permanent. After you ACCEPT a PTF, you cannot back it out with SMP/E. Do not ACCEPT until you have verified the upgrade.
   
 
    **Rolling back a PTF**
@@ -434,17 +432,14 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 
    </details>
 
-   :::
-
-   :::info
    <details>
    <summary>Click here for an example of how to install from the convenience build (PAX file). </summary>
 
    If you install from the convenience build (PAX file).  
 
-   1. Download the Zowe v3.6 PAX file and upload it to USS in binary mode.  
-   2. Back up your existing runtime directory, and then expand the PAX file into the same runtime directory with `pax -ppx -rf <zowe-V.v.p>.pax`. The backup preserves the previous runtime so that you can restore it if you need to downgrade.  
-   3. Run `zwe install` with the `zowe.yaml` file that you prepared in the previous section and the `--allow-overwrite` option.  
+   4. Download the Zowe v3.6 PAX file and upload it to USS in binary mode.  
+   5. Back up your existing runtime directory, and then expand the PAX file into the same runtime directory with `pax -ppx -rf <zowe-V.v.p>.pax`. The backup preserves the previous runtime so that you can restore it if you need to downgrade.  
+   6. Run `zwe install` with the `zowe.yaml` file that you prepared in the previous section and the `--allow-overwrite` option.  
    **Example:**  
    `<runtime-directory>/bin/zwe install -c /path/to/zowe.yaml --allow-overwrite`.  
    Without `--allow-overwrite`, existing data sets are not updated, and the command issues message `ZWEL0301W`.
@@ -453,9 +448,7 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 
    </details>
 
-   :::
-
-1. **Initialize your Zowe instance with `zwe init`.**  
+2. **Initialize your Zowe instance with `zwe init`.**  
    You do not need to repeat your initial Zowe setup. In a USS shell, run only the `zwe init` substeps that apply to your upgrade. Point these commands at your `zowe.yaml` file with the `-c` option.  
 
    **Example:**  
@@ -515,7 +508,7 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 
    Review the output of each `zwe init` substep to confirm that your data sets are properly initialized and that no `ZWEL0301W` message appears.
 
-2. **Refresh the PROCLIB members if required.**  
+3. **Refresh the PROCLIB members if required.**  
    The members `ZWESLSTC`, `ZWESISTC`, and `ZWESASTC` in your PROCLIB are generated from your `zowe.yaml` settings and the Zowe JCL templates. Refresh these members if the new build changes the started task JCL, or if you changed a setting that the members contain, such as the data set prefix, `authLoadlib`, `authPluginLib`, the ZIS member suffix, or the cross-memory server name. Otherwise, your existing members continue to work.
 
    To refresh the members, run `zwe init stc` or submit the `ZWEISTC` job. Because the members already exist, you must specify `--allow-overwrite`. Without appending this option, the command writes nothing to your PROCLIB and issues message `ZWEL0301W` for each existing member. The option replaces the members, so first back up any members that you customized.
