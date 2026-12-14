@@ -47,7 +47,7 @@ To obtain a JWT, call the endpoint with the credentials for either basic authent
 **Example:**
 
 ```bash
-curl -v -c - -X POST "https://zowe:7554/gateway/api/v1/auth/login" -d "{ \"username\": \"zowe\", \"password\": \"password\"}"
+curl -X POST https://<gateway_hostname>:<gateway_port>/gateway/api/v1/auth/refresh -v --cert user.cer --key user.key -H "Cookie: apimlAuthenticationToken=eyJra...."
 ```
 The following output describes the status of the JWT:
 
