@@ -632,33 +632,6 @@ After Zowe v3.6 starts, use the following checklist to confirm that the upgrade 
 - Confirm z/OSMF is reachable through the API Gateway by the `/ibmzosmf` route, not `/zosmf`. Note that the `/ibmzosmf` route was introduced with the release of v3 and is not specific to the v3.6 upgrade.
 - (HA installations only) Confirm that on startup, Zowe creates `.zowe-<haInstance>-merged.yaml` in the workspace `.env` directory, and that `ZWE_HA_INSTANCE_CONFIG` points to that file. For more information about HA upgrades, see [Upgrading Zowe in HA for zero downtime](./upgrade-zowe-no-downtime.md).
 
-## System and Security Changes from Zowe v2 and v1
-
-<details>
-<summary>Click here for details about system and security changes from Zowe v2 and v1.</summary>
-
-:::note
-These changes apply to upgrades from Zowe v2 and v1. If you are upgrading from Zowe v3.5 or an earlier v3.x version, you can skip this section.
-:::
-
-* **SAF Settings**  
-Existing SAF settings for Zowe do not need to be changed for v3. Install steps such as zwe init security, the job or workflow `ZWESECUR`, and the jobs `ZWEIRAC`, `ZWEITSS`, and `ZWEIACF` are not required to be re-run.
-
-* **Keyrings and Keystores**  
-Existing keyrings and keystores do not need to be changed for v3. Install steps such as `zwe init certificate`, the job or workflow `ZWEKRING`, or jobs starting with `ZWEIKR*` are not required to be re-run.
-
-The following network changes are needed for added or removed servers:
-
-| Component name | Change | Default Port | Default Jobname | Details |
-|----------------|--------|--------------|-----------------|---------|
-| zaas | Added | 7558 | ZWE1AZ | This component is responsible for authentication and is now required when using the API Mediation Layer |
-| metrics-service | Removed | 7551 | ZWE1MS | This service has been deprecated and removed. The Open Telemetry standard serves as a replacement. |
-| jobs-api | Removed | 7558 | ZWE1EJ | This component was deprecated in Zowe v2 and is now removed. Ensure that you switch to using equivalent z/OSMF endpoints. |
-| files-api | Removed | 7559 | ZWE1EF | This component was deprecated in Zowe v2 and is now removed. Ensure that you switch to using equivalent z/OSMF endpoints. |
-| cloud-gateway | Removed | 7563 | ZWE1CG | The cloud-gateway has been removed as a standalone component and merged into the gateway. |
-
-</details>
-
 ## Configuration changes in Zowe v3
 
 Review the following Zowe v3 configuration changes. These changes apply to all upgrades to Zowe v3.6, regardless of your current version.
@@ -706,6 +679,50 @@ If you enable single-service deployment mode, **Infinispan is the required stora
 ### Single-service deployment mode
 
 Starting from Zowe v3.4.0, we recommend using the single-service deployment of API Mediation Layer. API ML single-service deployment mode runs the API Gateway, Discovery Service, API Catalog, and Caching Service in a single JVM process, which improves performance and simplifies configuration. For more information about enabling this mode and requirements for single-service deployment, see [Enabling single-service deployment of API Mediation Layer](../user-guide/api-mediation/api-mediation-modulith.md).
+
+### Deprecated Settings in Zowe v3
+
+The following configuration parameters have been deprecated in Zowe v3. Ensure that these parameters are removed from your configuration.
+
+**zowe.useConfigmgr**  
+The parameter `zowe.useConfigmgr=false` is no longer supported.
+
+**components.gateway.server.internal**  
+The internal gateway server has been removed due to limited usage.
+
+```yaml
+components:
+  gateway:
+    server:
+      internal:
+```
+
+## System and Security Changes from Zowe v2 and v1
+
+<details>
+<summary>Click here for details about system and security changes from Zowe v2 and v1.</summary>
+
+:::note
+These changes apply to upgrades from Zowe v2 and v1. If you are upgrading from Zowe v3.5 or an earlier v3.x version, you can skip this section.
+:::
+
+* **SAF Settings**  
+Existing SAF settings for Zowe do not need to be changed for v3. Install steps such as zwe init security, the job or workflow `ZWESECUR`, and the jobs `ZWEIRAC`, `ZWEITSS`, and `ZWEIACF` are not required to be re-run.
+
+* **Keyrings and Keystores**  
+Existing keyrings and keystores do not need to be changed for v3. Install steps such as `zwe init certificate`, the job or workflow `ZWEKRING`, or jobs starting with `ZWEIKR*` are not required to be re-run.
+
+The following network changes are needed for added or removed servers:
+
+| Component name | Change | Default Port | Default Jobname | Details |
+|----------------|--------|--------------|-----------------|---------|
+| zaas | Added | 7558 | ZWE1AZ | This component is responsible for authentication and is now required when using the API Mediation Layer |
+| metrics-service | Removed | 7551 | ZWE1MS | This service has been deprecated and removed. The Open Telemetry standard serves as a replacement. |
+| jobs-api | Removed | 7558 | ZWE1EJ | This component was deprecated in Zowe v2 and is now removed. Ensure that you switch to using equivalent z/OSMF endpoints. |
+| files-api | Removed | 7559 | ZWE1EF | This component was deprecated in Zowe v2 and is now removed. Ensure that you switch to using equivalent z/OSMF endpoints. |
+| cloud-gateway | Removed | 7563 | ZWE1CG | The cloud-gateway has been removed as a standalone component and merged into the gateway. |
+
+</details>
 
 ## Configuration changes from Zowe v2 and v1
 
@@ -763,23 +780,6 @@ components:
   zss:
     agent:
       64bit: true
-```
-
-### Deprecated Settings in Zowe v3
-
-The following configuration parameters have been deprecated in Zowe v3. Ensure that these parameters are removed from your configuration.
-
-**zowe.useConfigmgr**  
-The parameter `zowe.useConfigmgr=false` is no longer supported.
-
-**components.gateway.server.internal**  
-The internal gateway server has been removed due to limited usage.
-
-```yaml
-components:
-  gateway:
-    server:
-      internal:
 ```
 
 </details>
