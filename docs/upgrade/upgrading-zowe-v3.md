@@ -367,8 +367,8 @@ After you prepare your current Zowe instance, upgrade the Zowe runtime to v3.6. 
 Stop your running Zowe instance before you replace the runtime files, data sets, or PROCLIB members. For more information about stopping Zowe, see [Starting and Stopping Zowe](../user-guide/start-zowe-zos.md).
 :::
 
-1. **Install the Zowe v3.6 build.**  
-   For information about the available installation methods, see [Installing Overview](../user-guide/installing.md). The installation places the `SZWESAMP` and `SZWEAUTH` data sets under the data set prefix that `zowe.setup.dataset.prefix` defines in your `zowe.yaml`. The next step creates or updates your custom data sets.
+1. **Upgrade the Zowe runtime to v3.6.**  
+   Use the same installation method that you used for your existing Zowe instance. If you installed with SMP/E, apply the v3.6 PTF to upgrade the existing installation. If you installed from the convenience build (PAX file), install the v3.6 build over your existing runtime and then update your custom data sets. For information about the available installation methods, see [Installing Overview](../user-guide/installing.md).
 
   <details>
   <summary>Click here for an example of how to upgrade with SMP/E. </summary>
@@ -443,11 +443,14 @@ For more information, see [Installing the z/OS build via SMP/E](../user-guide/in
   <details>
   <summary>Click here for an example of how to install from the convenience build (PAX file). </summary>
 
-If you install from the convenience build (PAX file).  
+If you installed Zowe from the convenience build (PAX file), install the v3.6 build and then update your custom data sets and PROCLIB members.  
 
-1. Download the Zowe v3.6 PAX file and upload it to USS in binary mode.  
-2. Back up your existing runtime directory, and then expand the PAX file into the same runtime directory with `pax -ppx -rf <zowe-V.v.p>.pax`. The backup preserves the previous runtime so that you can restore it if you need to downgrade.  
-3. Run `zwe install` with the `zowe.yaml` file that you prepared in the previous section and the `--allow-overwrite` option.  
+1. **Download the Zowe v3.6 PAX file.**  
+   Upload the PAX file to USS in binary mode.  
+2. **Back up your runtime directory and expand the PAX file.**  
+   Back up your existing runtime directory, and then expand the PAX file into the same runtime directory with `pax -ppx -rf <zowe-V.v.p>.pax`. The backup preserves the previous runtime so that you can restore it if you need to downgrade.  
+3. **Run `zwe install`.**  
+   Run `zwe install` with the `zowe.yaml` file that you prepared in the previous section and the `--allow-overwrite` option. The installation places the `SZWESAMP` and `SZWEAUTH` data sets under the data set prefix that `zowe.setup.dataset.prefix` defines in your `zowe.yaml`. The next step creates or updates your custom data sets.  
    
    **Example:**  
    `<runtime-directory>/bin/zwe install -c /path/to/zowe.yaml --allow-overwrite`.  
@@ -455,9 +458,7 @@ If you install from the convenience build (PAX file).
 
    For more information, see [Installing the z/OS build via Convenience Build (PAX file)](../user-guide/install-zowe-zos-convenience-build.md). 
 
-  </details>
-
-2. **Initialize your Zowe instance with `zwe init`.**  
+4. **Initialize your Zowe instance with `zwe init`.**  
    You do not need to repeat your initial Zowe setup. In a USS shell, run only the `zwe init` substeps that apply to your upgrade. Point each command at your `zowe.yaml` file with the `-c` option. For the structure of this file, see the [Zowe YAML server configuration file reference](../appendix/zowe-yaml-configuration.md).
 
    :::warning
@@ -509,16 +510,16 @@ If you install from the convenience build (PAX file).
 
    For the full list of upgrade steps, see [Installation and configuration tasks](./upgrading-zowe.md#installation-and-configuration-tasks). For more information about the `zwe init` options, see [Configuring Zowe with zwe init](../user-guide/initialize-zos-system.md) and [zwe init mvs](../appendix/zwe_server_command_reference/zwe/init/zwe-init-mvs.md).
 
-
-3. **Refresh the PROCLIB members if required.**  
+5. **Refresh the PROCLIB members if required.**  
    The members `ZWESLSTC`, `ZWESISTC`, and `ZWESASTC` in your PROCLIB are generated from your `zowe.yaml` settings and the Zowe JCL templates. Refresh these members if the new build changes the started task JCL, or if you changed a setting that the members contain, such as the data set prefix, `authLoadlib`, `authPluginLib`, the ZIS member suffix, or the cross-memory server name. Otherwise, your existing members continue to work.
 
    To refresh the members, run `zwe init stc` or submit the `ZWEISTC` job. Because the members already exist, you must specify `--allow-overwrite`. Without appending this option, the command writes nothing to your PROCLIB and issues message `ZWEL0301W` for each existing member. The option replaces the members, so first back up any members that you customized.
 
    For command details, see [zwe init stc](../appendix/zwe_server_command_reference/zwe/init/zwe-init-stc.md) in the reference section.
 
+  </details>
 
-4. **Review the automatic startup checks.**  
+2. **Review the automatic startup checks.**  
    Zowe v3.6 runs the following checks automatically each time it starts.  
    For more information, see [z/OS pre-flight checks](../user-guide/zos-preflight.md).
 
@@ -546,12 +547,12 @@ If you install from the convenience build (PAX file).
 
    If the Java or Node.js version changed from your previous installation, set `java.home` or `node.home` in `zowe.yaml` to a supported installation. At each startup, Zowe logs the effective action of every startup check and where the action comes from.
 
-5. **Start your Zowe instance.**  
+3. **Start your Zowe instance.**  
    Start Zowe using your usual method. For more information about starting Zowe, see [Starting and Stopping Zowe](../user-guide/start-zowe-zos.md).Check the startup log for messages at the `ERROR` level. To view the log, open the job output in SDSF, or in the **Jobs** view of Zowe Explorer.
 
    After you validate the upgrade, as described in [Verifying the upgrade](#verifying-the-upgrade), you can stop Zowe the same way that you started it. For example, stop the `ZWESLSTC` started task, or run `<runtime-directory>/bin/zwe stop -c /path/to/zowe.yaml`.
 
-6. **Resolve any startup failures.**  
+4. **Resolve any startup failures.**  
    Review the startup log for `ERROR` messages, identify the check or component that failed, correct the cause (often a property in your `zowe.yaml`), and start Zowe again.
 
    :::tip
@@ -598,7 +599,7 @@ If you install from the convenience build (PAX file).
 
    </details>
 
-7. **If the Caching Service fails to start, clear the Infinispan persistence data.**  
+5. **If the Caching Service fails to start, clear the Infinispan persistence data.**  
    If the Caching Service uses Infinispan storage, persistence data written by the earlier Infinispan version can prevent the service from starting after the upgrade. If this occurs, use the following procedure:
 
    a. Stop Zowe.  
