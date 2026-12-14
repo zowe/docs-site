@@ -381,9 +381,7 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
    1. **Allocate host data sets.**  
       Allocate a sequential data set on z/OS for each PTF file, then upload both files from your workstation in binary mode.
 
-   :::note
-   The examples in this procedure use `/usr/lpp/zowe`, the default Zowe runtime directory. If your runtime directory is different, substitute your own path.
-   :::
+    **Note:** The examples in this procedure use `/usr/lpp/zowe`, the default Zowe runtime directory. If your runtime directory is different, substitute your own path.
 
    2. **Complete the HOLD(ACTION) instructions.**  
       The PTF carries mandatory HOLD(ACTION) actions. Complete each action at the stated timing. Before you APPLY the PTF, complete the following pre-APPLY actions:
