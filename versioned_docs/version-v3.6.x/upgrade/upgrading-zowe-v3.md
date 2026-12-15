@@ -395,7 +395,7 @@ For the full JCL and detailed instructions, see the readme that ships with the P
     ```
 
      - If the file exists, continue to the next step.
-     - If the file does not exist, the SMP/E cleanup script (`ZWESHPAX`) cannot determine which files belong to the previous version. It treats the system as a clean GA installation, logs `No cleanup actions required`, and extracts the new JAR files on top of the old ones. Before you APPLY the PTF, delete the shared library directory manually:
+     - If the file does not exist, the SMP/E cleanup script (`ZWESHPAX`) cannot determine which files belong to the previous version. `ZWESHPAX` treats the system as a clean GA installation, logs `No cleanup actions required`, and extracts the new JAR files on top of the old ones. Before you APPLY the PTF, delete the shared library directory manually:
 
     ```
     rm -rf /usr/lpp/zowe/components/apiml-common-lib/bin/BOOT-INF/lib
