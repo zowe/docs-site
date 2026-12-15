@@ -622,6 +622,8 @@ If you installed Zowe from the convenience build (PAX file), install the v3.6 bu
 
 #### API ML fails to start after applying an SMP/E PTF
 
+For the corresponding startup troubleshooting entry, see [API Mediation Layer fails to start with NoSuchMethodError after applying v3.6 SMP/E PTFs](../troubleshoot/troubleshoot-zos-startup.md#api-mediation-layer-fails-to-start-with-nosuchmethoderror-after-applying-v36-smpe-ptfs).
+
 **Symptoms**
 
 After you apply the Zowe v3.6 PTFs (`UO06684` and `UO06685`) over an earlier runtime, such as v3.5, the following conditions occur:
