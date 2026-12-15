@@ -186,6 +186,7 @@ The new token overwrites the old cookie with a Set-Cookie header. As part of the
 :::note Notes:
 - The endpoint is disabled by default. For more information, see [Enable JWT endpoint](./api-mediation/configuration-jwt.md#enabling-a-jwt-refresh-endpoint).
 - The endpoint is protected by a client certificate.
+- Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). This is not an authorization failure — the request carries no ZWE message. Verify that the client presents a certificate issued by a CA in the Gateway truststore. For the equivalent PassTicket endpoint, see [Requesting a PassTicket](#requesting-a-passticket).
 - The refresh request requires the token in one of the following formats:
   - Cookie named `apimlAuthenticationToken`.
   - Bearer authentication
@@ -217,7 +218,7 @@ HTTP/1.1 204
 Set-Cookie: apimlAuthenticationToken=eyJhbGciOiJSUzI1NiJ9...; Path=/; Secure; HttpOnly
 ```
 
-The outpu explains the status of the JWTs involved:
+The output explains the status of the JWTs involved:
 
 * **Status Code HTTP/1.1 204**  
 Just like the login flow, the `204` No Content status means the server successfully authorized the request and performed the action without needing to return a JSON response body.
@@ -227,6 +228,26 @@ The Set-Cookie header contains a brand new `apimlAuthenticationToken`. Because t
 
 * **Invalidation of the Old JWT**  
 While not explicitly visible in the string text of the cookie itself, the context of a successful `204` response at this endpoint indicates that the previous JWT is now invalidated and can no longer be used for authentication.
+
+## Requesting a PassTicket
+
+API clients can request a PassTicket for the user associated with a valid JWT.
+
+Use the `auth/ticket` endpoint to generate a PassTicket. The full path of the `auth/ticket` endpoint appears as the following URL:
+
+```
+https://<gateway-hostname>:<gateway-port>/gateway/api/v1/auth/ticket
+```
+
+The request takes the `applicationName` parameter, which is the name of the application for which the PassTicket is generated. The response is a JSON object that contains information associated with the ticket.
+
+:::note
+- The endpoint is protected by a client certificate.
+- Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). This is not an authorization failure — the request carries no ZWE message. Verify that the client presents a certificate issued by a CA in the Gateway truststore.
+- The ticket request requires the token in one of the following formats:
+    - Cookie named `apimlAuthenticationToken`.
+    - Bearer authentication
+:::
 
 ## Token format
 
