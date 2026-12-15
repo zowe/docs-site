@@ -559,7 +559,7 @@ Contact your administrator.
 
 ### ZWEAM701E
 
-  The request to the URL `%s` has failed: `%s` caused by: `%s`
+  The request to the URL `%s` failed with an internal server error. See the server logs for details.
 
   **Reason:**
 
@@ -567,7 +567,7 @@ Contact your administrator.
 
   **Action:**
 
-  Refer to specific exception details for troubleshooting. Create an issue with this message.
+  Refer to specific exception details in the server logs for troubleshooting. Create an issue with this message.
 
 ## Security common messages
 
