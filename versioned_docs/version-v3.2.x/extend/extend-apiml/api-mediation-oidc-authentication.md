@@ -122,10 +122,10 @@ Use the commands specific to your ESM to create a distributed identity mapping f
 User specified parameters are presented in the section [Parameters in the ESM commands](#parameters-in-the-esm-commands).
 :::
 
-**For RACF**
+**For IBM RACF**
 
 <details> 
-<summary> Click here for RACF configuration details.</summary>
+<summary> Click here for IBM RACF configuration details.</summary>
 
 
 ```markup
@@ -207,7 +207,7 @@ For more details about mapping a distributed identity username and a distributed
 - **label-name**  
    Specifies the name for the distributed-identity mapping filter.
 
-   **Example for RACF:**
+   **Example for IBM RACF:**
 
    ```markup
    RACMAP ID(ab00001) MAP USERDIDFILTER(NAME('aaa.bbb@richradioham.com')) REGISTRY(NAME('zowe.org')) WITHLABEL('identity mapping for ab00001')
