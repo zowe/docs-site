@@ -85,7 +85,7 @@ The `auth/ticket` endpoint generates a PassTicket for the user associated with a
   **Notes:** 
   
    - The endpoint is disabled by default. For more information, see [Enable JWT token endpoint](../../user-guide/api-mediation/configuration-jwt.md#enabling-a-jwt-token-refresh-endpoint).
-   - The endpoint is protected by a client certificate.
+   - The endpoint is protected by a client certificate. Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). This is not an authorization failure. The request carries no ZWE message. Verify that the client presents a certificate issued by a CA in the Gateway truststore.
 
   The refresh request requires the token in one of the following formats:
   

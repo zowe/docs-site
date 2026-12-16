@@ -186,7 +186,7 @@ The new token overwrites the old cookie with a Set-Cookie header. As part of the
 :::note Notes:
 - The endpoint is disabled by default. For more information, see [Enable JWT endpoint](./api-mediation/configuration-jwt.md#enabling-a-jwt-refresh-endpoint).
 - The endpoint is protected by a client certificate.
-- Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). This is not an authorization failure — the request carries no ZWE message. Verify that the client presents a certificate issued by a CA in the Gateway truststore. For the equivalent PassTicket endpoint, see [Requesting a PassTicket](#requesting-a-passticket).
+- Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). This is not an authorization failure. The request carries no ZWE message. Verify that the client presents a certificate issued by a CA in the Gateway truststore. For the equivalent PassTicket endpoint, see [Requesting a PassTicket](#requesting-a-passticket).
 - The refresh request requires the token in one of the following formats:
   - Cookie named `apimlAuthenticationToken`.
   - Bearer authentication
