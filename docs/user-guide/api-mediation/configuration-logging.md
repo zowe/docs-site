@@ -8,7 +8,7 @@ Zowe API Mediation Layer uses logback for its logging.
 
 ## Configuring logging level
 
-You can manage the volume of API ML logs written to various destinations, such as the **standard output streams** (`stdout`, typically viewed in the JES spool on a mainframe), versus **dedicated log files** on the local file system. You can configure this routing and verbosity for both a **single-service deployment** or a distributed **microservice deployment**. Adjust the logging level property by configuring the attribute corresponding to your deployment mode within your `zowe.yaml` file.
+You can manage the volume of API ML logs written to various destinations, such as the **standard output streams** (`stdout`, typically viewed in the JES spool on a mainframe), versus **dedicated log files** on the local file system. You can configure the logging level for both a **single-service deployment** and a distributed **microservice deployment**. The options for routing logs to a file, feature-level debugging, and per-logger levels described in [Granular Troubleshooting Options](#granular-troubleshooting-options) are available only in the single-service deployment. Adjust the logging level property by configuring the attribute corresponding to your deployment mode within your `zowe.yaml` file.
 
 
 ### Configuration Examples
@@ -124,6 +124,10 @@ If an operational issue occurs while using the quiet level, the system dynamical
 
 ## Granular Troubleshooting Options
 
+:::note
+The options in this section apply to the **single-service deployment** (`components.apiml`). The start scripts of the microservice deployment support only `logging.level` and `debug`.
+:::
+
 If a full debug level generates an unmanageable number of log messages, you can utilize the following granular options to restrict output. These options allow you to isolate debug data to a specific file or a specific feature without overwhelming your standard output stream.
 
 ### Routing Logs to a File
@@ -152,7 +156,7 @@ components:
 ```
 
 :::caution Important:
-If `debugOnly` is set to `true`, but enabled is `false`, the `debugOnly` setting is actively ignored.
+If `debugOnly` is set to `true`, but `enabled` is `false`, the `debugOnly` setting is ignored and the start script logs a message. Logging to a file is turned on automatically when `components.apiml.debug` is `true` or any feature-level debug option is enabled, so `debugOnly` takes effect in those cases even when `enabled` is `false`.
 :::
 
 ### Feature-Level Debugging
@@ -176,6 +180,7 @@ components:
 Supported debug features are categorized as follows:
 * **Core routing and registry:** `gateway`, `discovery`, `catalog`, and `caching`
 * **Security operations:** `authentication`
+* **HTTP traffic tracing:** `wiretap` (environment variable `ZWE_configs_logging_debug_wiretap`)
 
 Enabling any of these feature-specific options automatically includes foundational debug logging for shared API ML features. This configuration ensures that essential system context (such as core framework and infrastructure logs) is captured alongside your targeted feature logs.
 
@@ -209,11 +214,23 @@ components:
          debugOnly: true
 ```
 
+### Setting log levels for individual loggers
+
+To set the log level of individual classes or packages without enabling full debug, use the `loggerLevels` property in the single-service deployment. The start script reads the environment variable `ZWE_configs_logging_loggerLevels`, a comma-separated list of `<logger>=<level>` entries. Each valid entry is passed to the service as the Java system property `-Dlogging.level.<logger>=<level>`. The script ignores entries that do not match the `<logger>=<level>` format and prints a message.
+
+**Example:**
+
+```bash
+ZWE_configs_logging_loggerLevels="org.zowe.apiml=DEBUG,org.apache.http=TRACE"
+```
+
+In `zowe.yaml`, this value is configured as `components.apiml.logging.loggerLevels`.
+
 ### Configuring granular logging with environment variables
 
 If you are running API Mediation Layer in a containerized environment (such as Docker or Kubernetes) or executing scripts directly, you can pass these granular configurations as environment variables rather than modifying the `zowe.yaml` file.
 
-This example replicates the exact granular file routing, feature debugging, and class-level loggers presented in the previous YAML examples.
+This example replicates the file routing and feature debugging presented in the previous YAML examples. The example also sets class-level log levels by using the `loggerLevels` property, which the previous YAML examples do not show.
 
 **Example with environment variable configuration:**
 
@@ -247,10 +264,10 @@ components:
 
 ## Default logging configuration file
 
-The following `logback.xml` is an example of logging configuration file which is used by default in all API Mediation Layer components.
+The following `logback-spring.xml` is the logging configuration file that API Mediation Layer components use by default. The example is taken from the `v3.x.x` branch of the api-layer repository. Compare it with your installed version before you rely on specific details.
 
 <details>
-<summary>Click here for the full logback.xml example.</summary>
+<summary>Click here for the full logback-spring.xml.</summary>
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -260,52 +277,123 @@ The following `logback.xml` is an example of logging configuration file which is
     <property name="MIN_INDEX" value="${rollingPolicy.minIndex:-1}"/>
     <property name="MAX_FILE_SIZE" value="${rollingPolicy.file.maxSize:-50MB}"/>
     <property name="STORAGE_LOCATION" value="${apiml.logs.location}"/>
-    <property name="apimlLogPattern" value="%d{yyyy-MM-dd HH:mm:ss.SSS,UTC} %clr&lt;${logbackService:-${logbackServiceName}}:%thread:${PID:- }&gt; %magenta(%X{userid:-}) %cyan(%-5level) %clr\(\(%logger{15}\)\) %msg%n"/>
-  
-    <turboFilter class="org.zowe.apiml.product.logging.UseridFilter"/>
-  
-    <springProfile name="!debug &amp; !diag &amp; !dev">
-      <turboFilter class="org.zowe.apiml.product.logging.ApimlDependencyLogHider"/>
-      <turboFilter class="org.zowe.apiml.product.logging.LogLevelInfoFilter"/>
-      <turboFilter class="org.zowe.apiml.product.logging.ApimlDuplicateMessagesFilter">
-        <AllowedRepetitions>0</AllowedRepetitions>
-      </turboFilter>
-    </springProfile>
-  
-    <conversionRule conversionWord="clr" class="org.springframework.boot.logging.logback.ColorConverter"/>
-    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
-      <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
-        <charset>${CONSOLE_LOG_CHARSET:-${logging.charset.console:-${file.encoding:-UTF-8}}}</charset>
-        <layout class="org.zowe.apiml.product.logging.MaskingLogPatternLayout">
-          <pattern>${apimlLogPattern}</pattern>
-        </layout>
-      </encoder>
-    </appender>
 
-    <appender name="FILE" class="org.zowe.apiml.product.logging.ApimlRollingFileAppender">
-      <file>${STORAGE_LOCATION}/${logbackService:-${logbackServiceName}}.log</file>
-  
-      <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
-        <fileNamePattern>${STORAGE_LOCATION}/${logbackService:-${logbackServiceName}}.%i.log</fileNamePattern>
-        <minIndex>${MIN_INDEX}</minIndex>
-        <maxIndex>${MAX_INDEX}</maxIndex>
-      </rollingPolicy>
-  
-      <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
-        <maxFileSize>${MAX_FILE_SIZE}</maxFileSize>
-      </triggeringPolicy>
-  
-      <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
-        <layout class="org.zowe.apiml.product.logging.MaskingLogPatternLayout">
-          <pattern>${apimlLogPattern}</pattern>
-        </layout>
-      </encoder>
-    </appender>
-  
-    <root level="INFO">
-      <appender-ref ref="STDOUT"/>
-      <appender-ref ref="FILE"/>
-    </root>
+    <springProperty scope="context"
+                    name="LOG_TO_FILE"
+                    source="apiml.logging.toFile.enabled"
+                    defaultValue="false"/>
+
+    <springProperty scope="context"
+                    name="DEBUG_ONLY_TO_FILE"
+                    source="apiml.logging.toFile.debugOnly"
+                    defaultValue="false"/>
+
+    <springProperty scope="context"
+                    name="APIML_LOG_PATTERN"
+                    source="logging.pattern"
+                    defaultValue="%d{yyyy-MM-dd HH:mm:ss.SSS,UTC} &lt;${logbackService:-${logbackServiceName}}:%thread:${PID:- }&gt; %X{userid:-} %-5level \(%logger{15}\) %msg%n"/>
+
+    <turboFilter class="org.zowe.apiml.product.logging.InfinispanLogsFilter"/>
+    <turboFilter class="org.zowe.apiml.product.logging.UseridFilter"/>
+
+    <!-- This filter needs to run before log hiders, otherwise OTEL won't get any logs. -->
+    <turboFilter class="org.zowe.apiml.product.logging.OpenTelemetryLogsFilter"/>
+
+    <springProfile name="!debug &amp; !diag &amp; !dev">
+        <turboFilter class="org.zowe.apiml.product.logging.ApimlDebugGateFilter"/>
+        <turboFilter class="org.zowe.apiml.product.logging.ApimlDependencyLogHider"/>
+        <turboFilter class="org.zowe.apiml.product.logging.LogLevelInfoFilter"/>
+        <turboFilter class="org.zowe.apiml.product.logging.ApimlDuplicateMessagesFilter">
+            <AllowedRepetitions>0</AllowedRepetitions>
+            <cacheSize>3000</cacheSize>
+        </turboFilter>
+    </springProfile>
+
+    <conversionRule conversionWord="clr" class="org.springframework.boot.logging.logback.ColorConverter"/>
+
+    <condition class="ch.qos.logback.core.boolex.PropertyEqualityCondition">
+        <key>DEBUG_ONLY_TO_FILE</key>
+        <value>true</value>
+    </condition>
+    <if>
+        <then>
+            <!-- Debug (and lower) level messages are written to the log file only, stdout is limited to INFO and above -->
+            <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+                <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+                    <level>INFO</level>
+                </filter>
+                <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+                    <charset>${CONSOLE_LOG_CHARSET:-${logging.charset.console:-${file.encoding:-UTF-8}}}</charset>
+                    <layout class="org.zowe.apiml.product.logging.MaskingLogPatternLayout">
+                        <pattern>${APIML_LOG_PATTERN}</pattern>
+                    </layout>
+                </encoder>
+            </appender>
+        </then>
+        <else>
+            <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+                <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+                    <charset>${CONSOLE_LOG_CHARSET:-${logging.charset.console:-${file.encoding:-UTF-8}}}</charset>
+                    <layout class="org.zowe.apiml.product.logging.MaskingLogPatternLayout">
+                        <pattern>${APIML_LOG_PATTERN}</pattern>
+                    </layout>
+                </encoder>
+            </appender>
+        </else>
+    </if>
+
+    <appender name="OpenTelemetry" class="io.opentelemetry.instrumentation.logback.appender.v1_0.OpenTelemetryAppender"/>
+
+    <condition class="ch.qos.logback.core.boolex.PropertyEqualityCondition">
+        <key>LOG_TO_FILE</key>
+        <value>true</value>
+    </condition>
+    <if>
+        <then>
+            <appender name="FILE" class="org.zowe.apiml.product.logging.ApimlRollingFileAppender">
+                <file>${STORAGE_LOCATION}/${logbackService:-${logbackServiceName}}.log</file>
+
+                <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+                    <fileNamePattern>${STORAGE_LOCATION}/${logbackService:-${logbackServiceName}}.%i.log</fileNamePattern>
+                    <minIndex>${MIN_INDEX}</minIndex>
+                    <maxIndex>${MAX_INDEX}</maxIndex>
+                </rollingPolicy>
+
+                <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+                    <maxFileSize>${MAX_FILE_SIZE}</maxFileSize>
+                </triggeringPolicy>
+
+                <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+                    <layout class="org.zowe.apiml.product.logging.MaskingLogPatternLayout">
+                        <pattern>${APIML_LOG_PATTERN}</pattern>
+                    </layout>
+                </encoder>
+            </appender>
+        </then>
+    </if>
+
+    <condition class="ch.qos.logback.core.boolex.PropertyEqualityCondition">
+        <key>LOG_TO_FILE</key>
+        <value>true</value>
+    </condition>
+    <if>
+        <then>
+            <root level="ERROR">
+                <appender-ref ref="STDOUT"/>
+                <appender-ref ref="FILE"/>
+            </root>
+        </then>
+        <else>
+            <root level="ERROR">
+                <appender-ref ref="STDOUT"/>
+            </root>
+        </else>
+    </if>
+
+    <logger name="org.zowe.apiml.opentelemetry" level="INFO" additivity="false">
+        <appender-ref ref="OpenTelemetry" />
+    </logger>
+    <logger name="org.infinispan.persistence.sifs.FileProvider" level="DEBUG" />
 </configuration>
 ```
 
@@ -313,24 +401,41 @@ The following `logback.xml` is an example of logging configuration file which is
 <br />
 
 :::note
-For more information about the current default logging configuration, see the [logback-spring.xml](https://github.com/zowe/api-layer/blob/v3.x.x/apiml-utility/src/main/resources/logback-spring.xml) file in the api-layer repository.
+For the current default logging configuration, see the [logback-spring.xml](https://github.com/zowe/api-layer/blob/v3.x.x/apiml-utility/src/main/resources/logback-spring.xml) file in the api-layer repository.
+:::
+
+The default configuration behaves as follows:
+
+* **Log pattern:** The pattern is read from the Spring property `logging.pattern` and is available in the file as `APIML_LOG_PATTERN`. For details, see [Customizing the log pattern](#customizing-the-log-pattern).
+* **File output:** The `FILE` appender is created only when `apiml.logging.toFile.enabled` is `true`. Otherwise, logs are written only to `STDOUT`.
+* **Debug logs to file only:** When `apiml.logging.toFile.debugOnly` is `true`, `STDOUT` is limited to `INFO` and higher messages.
+* **Profile-dependent filters:** The turbo filters `ApimlDebugGateFilter`, `ApimlDependencyLogHider`, `LogLevelInfoFilter`, and `ApimlDuplicateMessagesFilter` apply only when none of the Spring profiles `debug`, `diag`, and `dev` is active. The filters `InfinispanLogsFilter`, `UseridFilter`, and `OpenTelemetryLogsFilter` apply in all profiles.
+* **Root level:** The root logger level is `ERROR`. The logging levels of the API ML packages are set by the Spring profile that corresponds to `logging.level` (`quiet`, `info`, or `debug`) in the `application.yml` of each service.
+
+:::caution
+If you replace the default file by setting `components.<component>.logging.config`, your file replaces all of the preceding behavior, including the profile-dependent filters, the `toFile` options, and the `logging.pattern` handling, unless you include them in your file.
 :::
 
 ## Understanding appenders
 
-The default `logback.xml` configuration defines two appenders:
+The default `logback-spring.xml` configuration defines the following appenders:
 
 - **STDOUT**  
-A console appender that prints log messages to standard output. This appender is useful for real-time monitoring and containerized deployments. 
+A console appender that prints log messages to standard output. This appender is always active. It is useful for real-time monitoring and containerized deployments. When `apiml.logging.toFile.debugOnly` is `true`, this appender is limited to `INFO` and higher messages.
 
 - **FILE**  
-A rolling file appender that writes log messages to files in the location specified by `STORAGE_LOCATION`.
+A rolling file appender that writes log messages to files. This appender is created only when `apiml.logging.toFile.enabled` is `true`. In the single-service deployment, the start script also enables it automatically when `components.apiml.debug` or a feature-level debug option is enabled.
 
-    The **FILE** appender uses the value of the `STORAGE_LOCATION` property, which is resolved from the `apiml.logs.location` setting in the service's `application.yml`. By default, this points to `<ZOWE_INSTANCE_DIR>/logs/<service>/`. You can override this by setting `apiml.logs.location` in your configuration.
+    The **FILE** appender writes to `<service>.log` in the directory specified by the `STORAGE_LOCATION` property, which is resolved from the `apiml.logs.location` system property. The start scripts set this property to the value of `zowe.logDirectory` in `zowe.yaml`. Files roll over by size (`50MB` by default) into `<service>.1.log` through `<service>.12.log` by default. You can change the limits with the `rollingPolicy.file.maxSize`, `rollingPolicy.minIndex`, and `rollingPolicy.maxIndex` properties.
+
+- **OpenTelemetry**  
+An appender that forwards messages from the `org.zowe.apiml.opentelemetry` logger to OpenTelemetry.
 
 ### Root logger level
 
-The `<root level="INFO">` element in the default configuration sets the base logging level to `INFO` for all packages. In this default configuration, only messages at `INFO`, `WARN`, and `ERROR` levels are logged. `DEBUG` and `TRACE` messages are suppressed. To change the root level, modify the `level` attribute:
+In the default configuration, the `<root level="ERROR">` element sets the base logging level to `ERROR`. The levels of the API ML packages are set separately by the Spring profile that corresponds to the `logging.level` property (`quiet`, `info`, or `debug`) in the `application.yml` file of each service. To adjust the level of individual packages, see [Setting log levels for individual loggers](#setting-log-levels-for-individual-loggers).
+
+If you replace the default file with your own `logback.xml`, the root level in that file applies. The following snippet is a custom configuration example. It is not a shipped default:
 
 ```xml
 <root level="DEBUG">
@@ -344,22 +449,30 @@ Setting the root level to `DEBUG` enables verbose logging for all packages, whic
 
 ## Customizing the log pattern
 
-One example of possible customization is changing the pattern for the logged messages. The pattern is defined in the `apimlLogPattern` property in `logback.xml`. By default, API ML prints log messages, as in the following example.
+The log pattern is read from the Spring property `logging.pattern`, which the default `logback-spring.xml` exposes as the variable `APIML_LOG_PATTERN`. If you do not set the property, the following default pattern is used:
+
+```
+%d{yyyy-MM-dd HH:mm:ss.SSS,UTC} <${logbackService:-${logbackServiceName}}:%thread:${PID:- }> %X{userid:-} %-5level \(%logger{15}\) %msg%n
+```
+
+You can set `logging.pattern` through the Spring environment, for example with the `LOGGING_PATTERN` environment variable, which Spring maps to `logging.pattern`. If you provide your own `logback.xml` through `components.<component>.logging.config`, define the pattern in that file instead.
+
+By default, API ML prints log messages, as in the following example.
 
 **Example:**
 ```log
-2024-08-01 12:52:27.922 <ZWEAGW1:DiscoveryClient-InstanceInfoReplicator-0:33948829> ZWESVUSR INFO (o.z.a.g.h.GatewayHealthIndicator) ZWEAM001 API Mediation Layer started
+2026-07-01 07:20:27.337 <ZWEAGW1:main:33885081> ZWESVUSR INFO  (o.z.a.GatewayHealthIndicator) ZWEAM001I API Mediation Layer started
 ```
-In the following table you can see each part of the `apimlLogPattern` in the example of the message above:
+In the following table you can see each part of the default pattern in the example of the message above:
 
-| Pattern part                                                                      | Message part                                                  |
-|-----------------------------------------------------------------------------------|---------------------------------------------------------------|
-| `%d{yyyy-MM-dd HH:mm:ss.SSS,UTC}`                                                 | `2024-08-01 12:52:27.922`                                     |
-| `%clr&lt;${logbackService:-${logbackServiceName}}:%thread:${PID:- }&gt; %magenta` | `<ZWEAGW1:DiscoveryClient-InstanceInfoReplicator-0:33948829>` |
-| `(%X{userid:-})`                                                                  | `ZWESVUSR`                                                    |
-| `%cyan(%-5level)`                                                                 | `INFO`                                                        |
-| `%clr\(\(%logger{15}\)\)`                                                         | `(o.z.a.g.h.GatewayHealthIndicator)`                          |
-| `%msg`                                                                            | `ZWEAM001 API Mediation Layer started`                        |
+| Pattern part                                                          | Message part                         |
+|-----------------------------------------------------------------------|--------------------------------------|
+| `%d{yyyy-MM-dd HH:mm:ss.SSS,UTC}`                                     | `2026-07-01 07:20:27.337`            |
+| `<${logbackService:-${logbackServiceName}}:%thread:${PID:- }>`        | `<ZWEAGW1:main:33885081>`            |
+| `%X{userid:-}`                                                        | `ZWESVUSR`                           |
+| `%-5level`                                                            | `INFO ` (padded to five characters)  |
+| `\(%logger{15}\)`                                                    | `(o.z.a.GatewayHealthIndicator)`     |
+| `%msg%n`                                                              | `ZWEAM001I API Mediation Layer started` |
 
 You can edit, move, remove, or add some parts in the pattern based on your requirements.
 
@@ -369,9 +482,9 @@ The full documentation of Logback pattern is available on the [Logback site](htt
 
 ### Setting log levels using XML
 
-While the `loggerLevels` property in `zowe.yaml` is the recommended approach, you can also override the root log level for specific Java packages by mounting a custom `logback.xml` and adding `<logger>` elements before the `<root>` element.
+In the single-service deployment, the `loggerLevels` property in `zowe.yaml` is the recommended approach. In the microservice deployment, or if you need more control, you can also override the root log level for specific Java packages by mounting a custom `logback.xml` and adding `<logger>` elements before the `<root>` element.
 
-**Example of enabling DEBUG logging for specific packages using XML:**
+**Custom configuration example (not a shipped default) of enabling DEBUG logging for specific packages using XML:**
 
 ```xml
 <configuration>

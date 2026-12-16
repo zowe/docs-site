@@ -46,7 +46,7 @@ its performance and create large log files that consume a large volume of disk s
        debug: true
      discovery:
        debug: true
-     catalog:
+     api-catalog:
        debug: true
    ```
 
@@ -62,15 +62,20 @@ its performance and create large log files that consume a large volume of disk s
 
 You can change the log level of a particular code component of the API ML internal service at run time.
 
-**Follow these steps:**
+1. Activate the `/application/loggers` endpoint by enabling debug mode as described in the section [Enable API ML debug mode](#enable-api-ml-debug-mode). To activate the endpoint for a service, consider the following conditions:
 
-1. Enable `debug-control` as described in the section [Enable API ML debug mode](#enable-api-ml-debug-mode).  
-**Note:**
-To enable `debug-control`, consider the following activation conditions per service:  
-   * For the API Gateway write path, set or append the property `components.gateway.spring.profiles.active` to `"debug-control"`.
-    * For the API Gateway read-only path and the Discovery/API Catalog paths, set the debug profile property `components.<component>.debug` to `true`.  
-Enablement activates the `/application/loggers` endpoint for the API ML Gateway.
-1. List the available loggers of a service by issuing the **GET** request for the given service URL. Use the direct service URL when accessing a specific API ML component, or the Gateway-routed URL when accessing through the API Gateway:
+   * **To list loggers (read-only access):** set `components.<component>.debug` to `true` (or `components.apiml.debug` to `true` for single-service deployment). The `debug` profile exposes the `/application/loggers` endpoint. For the API Gateway and the single-service deployment, the endpoint is read-only in this mode.
+   * **To change log levels at run time on the API Gateway (or in the single-service deployment):** set or append the property `components.gateway.spring.profiles.active` (`components.apiml.spring.profiles.active` for single-service deployment) to `"debug-control"`. The `debug-control` profile activates `debug` and makes the `loggers` endpoint unrestricted.
+
+   :::note Authentication and authorization
+   The `/application/loggers` endpoint requires an authenticated user. Changing a log level with a **POST** request additionally requires `CONTROL` access to the `APIML.DEBUG` resource in the `ZOWE` SAF class.
+   :::
+
+   :::note Known limitation
+   The `debug-control` Spring profile exists in the application. However, the `zowe.yaml` schema patterns for the profile value currently reject the hyphen. Setting `components.gateway.spring.profiles.active` to `"debug-control"` can therefore fail schema validation.
+   :::
+
+2. List the available loggers of a service by issuing the **GET** request for the given service URL. Use the direct service URL when accessing a specific API ML component, or the Gateway-routed URL when accessing through the API Gateway:
 
     ```
     GET scheme://hostname:port/application/loggers
@@ -84,7 +89,7 @@ Enablement activates the `/application/loggers` endpoint for the API ML Gateway.
 
     * **port**  
     Specifies the TCP port where API ML service listens on. The port is defined by the configuration parameter `components.gateway.port` for the Gateway,
-    `components.discovery.port` for the Discovery Service (by default, set to gateway port + 1), and `components.catalog.port` for the Catalog
+    `components.discovery.port` for the Discovery Service (by default, set to gateway port + 1), and `components.api-catalog.port` for the Catalog
     (by default, set to gateway port + 2).
 
     :::note Deprecated
@@ -95,30 +100,41 @@ Enablement activates the `/application/loggers` endpoint for the API ML Gateway.
     | :--- | :--- |
     | `MFS_GW_PORT` | `components.gateway.port` |
     | `MFS_DS_PORT` | `components.discovery.port` |
-    | `MFS_AC_PORT` | `components.catalog.port` |
+    | `MFS_AC_PORT` | `components.api-catalog.port` |
 
     :::
 
-    **List loggers for API Catalog**
+    **Actuator base paths**
 
-    To list the available loggers, issue a **GET** request for the given service URL in the following format:
+    The actuator base path differs per service. Replace `/application` in the previous request with the base path for the service:
+
+    | Service | Base path |
+    | :--- | :--- |
+    | API Gateway, Discovery Service, ZAAS, and single-service deployment | `/application` |
+    | API Catalog (microservice deployment) | `/apicatalog/application` |
+    | API Catalog (single-service deployment, through the Gateway port) | `/apicatalog/api/v1/application` |
+    | Caching Service | `/cachingservice/application` |
+
+    For example, to list the available loggers of the API Catalog in the microservice deployment, issue a **GET** request in the following format:
 
     ```
-    GET [gateway-scheme]://[gateway-hostname]:[gateway-port]/apicatalog/api/v1/application/loggers
+    GET [catalog-scheme]://[catalog-hostname]:[catalog-port]/apicatalog/application/loggers
     ```
 
-   :::tip
+    :::tip
 
     One way to issue REST calls is to use the http command in the free HTTPie tool: `https://httpie.org/`.
 
     **Example:**
 
+    The endpoint requires authentication. The following examples use Basic authentication. The tool prompts for the password.
+
     ```bash
     # HTTPie (requires: pip install httpie)
-    http GET https://<gateway-hostname>:7554/application/loggers
+    http -a <user> GET https://<gateway-hostname>:<gateway-port>/application/loggers
 
-    # curl
-    curl -k https://<gateway-hostname>:7554/application/loggers | jq .
+    # curl (use --cacert <ca-file> to verify the server certificate; -k disables verification and is suitable for testing only)
+    curl --cacert <ca-file> -u <user> https://<gateway-hostname>:<gateway-port>/application/loggers | jq .
     ```
 
     **Output:**
@@ -126,7 +142,7 @@ Enablement activates the `/application/loggers` endpoint for the API ML Gateway.
     ```json
     {"levels":["OFF","ERROR","WARN","INFO","DEBUG","TRACE"],
      "loggers":{
-     "ROOT":{"configuredLevel":"INFO""effectiveLevel":"INFO"},
+       "ROOT":{"configuredLevel":"INFO","effectiveLevel":"INFO"},
        "com":{"configuredLevel":null,"effectiveLevel":"INFO"},
        "com.ca":{"configuredLevel":null,"effectiveLevel":"INFO"},
        ...
@@ -137,12 +153,12 @@ Enablement activates the `/application/loggers` endpoint for the API ML Gateway.
     Filter logger output with `grep` to narrow down specific packages, for example:
 
     ```bash
-    http GET https://<gateway-hostname>:7554/application/loggers | grep -i "zowe"
+    http -a <user> GET https://<gateway-hostname>:<gateway-port>/application/loggers | grep -i "zowe"
     ```
 
-      :::
+    :::
 
-1. Alternatively, extract the configuration of a specific logger using the extended **GET** request:
+3. Alternatively, extract the configuration of a specific logger using the extended **GET** request:
 
     ```
     GET scheme://hostname:port/application/loggers/{name}
@@ -152,7 +168,7 @@ Enablement activates the `/application/loggers` endpoint for the API ML Gateway.
 
          Specifies the logger name
 
-1. Change the log level of the given component of the API ML internal service. Use the **POST** request for the given service URL:
+4. Change the log level of the given component of the API ML internal service. Use the **POST** request for the given service URL:
 
     ```
     POST scheme://hostname:port/application/loggers/{name}
@@ -176,10 +192,10 @@ Enablement activates the `/application/loggers` endpoint for the API ML Gateway.
 
     ```bash
     # HTTPie (requires: pip install httpie)
-    http POST https://hostname:port/application/loggers/org.zowe.apiml.enable.model configuredLevel=WARN
+    http -a <user> POST https://hostname:port/application/loggers/org.zowe.apiml.enable.model configuredLevel=WARN
 
-    # curl
-    curl -k -X POST https://hostname:port/application/loggers/org.zowe.apiml.enable.model \
+    # curl (use --cacert <ca-file> to verify the server certificate; -k disables verification and is suitable for testing only)
+    curl --cacert <ca-file> -u <user> -X POST https://hostname:port/application/loggers/org.zowe.apiml.enable.model \
       -H "Content-Type: application/json" \
       -d '{"configuredLevel": "WARN"}'
     ```
@@ -211,7 +227,7 @@ Enablement activates the `/application/loggers` endpoint for the API ML Gateway.
     Log level changes made via the `/application/loggers` endpoint apply only for the current session. They are **not** persisted across restarts. To make permanent changes, use the configuration method that matches your deployment mode:
 
     **For Single-Service Deployments:**  
-    Define exact package levels in your `zowe.yaml` using the `components.apiml.logging.loggerLevels` array.
+    Define exact package levels in your `zowe.yaml` using the `components.apiml.logging.loggerLevels` property. The service receives the value as the environment variable `ZWE_configs_logging_loggerLevels`, a comma-separated list of `<logger>=<level>` entries, for example `org.zowe.apiml=DEBUG,org.apache.http=TRACE`. For more information, see [Customizing Zowe API Mediation Layer logging](../user-guide/api-mediation/configuration-logging.md).
 
     **For Microservice Deployments:**
 
