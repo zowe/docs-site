@@ -36,9 +36,25 @@ its performance and create large log files that consume a large volume of disk s
 
 1. Open the file `zowe.yaml`.
 
-2. Each API ML component has its own `components.<component>.debug` parameter. Set the value to `true` for **each** component you want to debug. Note that there is no single setting that enables debug mode for all components at once.
+2. Set the debug parameter that matches your deployment mode.
 
-   **Example yaml to enable debug for all three core services:**
+   :::note Preferred deployment method
+   The single-service deployment is the preferred deployment method for API ML. The microservice deployment remains available. The configuration differs between the two modes as described in this procedure.
+   :::
+
+   **Single-service deployment (preferred):** Set `components.apiml.debug` to `true`. This single setting enables debug mode for all API ML core services that run in the single-service process.
+
+   **Example yaml to enable debug in the single-service deployment:**
+
+   ```yaml
+   components:
+     apiml:
+       debug: true
+   ```
+
+   **Microservice deployment:** Each API ML component has its own `components.<component>.debug` parameter. Set the value to `true` for **each** component you want to debug. Note that there is no single setting that enables debug mode for all components at once.
+
+   **Example yaml to enable debug for all three core services in the microservice deployment:**
 
    ```yaml
    components:
@@ -54,7 +70,7 @@ its performance and create large log files that consume a large volume of disk s
 
 3. Restart Zowe&trade;.
 
-   You enabled debug mode for API ML core services (API Catalog, API Gateway and Discovery Service).
+   You enabled debug mode for API ML core services (API Catalog, API Gateway and Discovery Service) in the selected deployment mode.
 
 4. (Optional) Reproduce a bug that causes issues and review debug messages. If you are unable to resolve the issue, create an issue [here](https://github.com/zowe/api-layer/issues/).
 
@@ -64,15 +80,23 @@ You can change the log level of a particular code component of the API ML intern
 
 1. Activate the `/application/loggers` endpoint by enabling debug mode as described in the section [Enable API ML debug mode](#enable-api-ml-debug-mode). To activate the endpoint for a service, consider the following conditions:
 
-   * **To list loggers (read-only access):** set `components.<component>.debug` to `true` (or `components.apiml.debug` to `true` for single-service deployment). The `debug` profile exposes the `/application/loggers` endpoint. For the API Gateway and the single-service deployment, the endpoint is read-only in this mode.
-   * **To change log levels at run time on the API Gateway (or in the single-service deployment):** set or append the property `components.gateway.spring.profiles.active` (`components.apiml.spring.profiles.active` for single-service deployment) to `"debug-control"`. The `debug-control` profile activates `debug` and makes the `loggers` endpoint unrestricted.
+   :::note Known limitation
+   The `debug-control` Spring profile exists in the application. However, the `zowe.yaml` schema patterns for the profile value currently reject the hyphen. Setting the `spring.profiles.active` property of a component to `"debug-control"` can therefore fail schema validation. Treat the `debug-control` configuration in the following list as not yet verified as working through `zowe.yaml` until the schema is fixed.
+   :::
+
+   The single-service deployment is the preferred deployment method. The activation differs between the deployment modes:
+
+   * **To list loggers (read-only access):**
+     * **Single-service deployment (preferred):** set `components.apiml.debug` to `true`. The `debug` profile exposes the `/application/loggers` endpoint as read-only.
+     * **Microservice deployment:** set `components.<component>.debug` to `true` for each component. For the API Gateway, the endpoint is read-only in this mode.
+   * **To change log levels at run time on the API Gateway:**
+     * **Single-service deployment (preferred):** set or append the property `components.apiml.spring.profiles.active` to `"debug-control"`.
+     * **Microservice deployment:** set or append the property `components.gateway.spring.profiles.active` to `"debug-control"`.
+
+     The `debug-control` profile activates `debug` and makes the `loggers` endpoint unrestricted. See the preceding known limitation.
 
    :::note Authentication and authorization
    The `/application/loggers` endpoint requires an authenticated user. Changing a log level with a **POST** request additionally requires `CONTROL` access to the `APIML.DEBUG` resource in the `ZOWE` SAF class.
-   :::
-
-   :::note Known limitation
-   The `debug-control` Spring profile exists in the application. However, the `zowe.yaml` schema patterns for the profile value currently reject the hyphen. Setting `components.gateway.spring.profiles.active` to `"debug-control"` can therefore fail schema validation.
    :::
 
 2. List the available loggers of a service by issuing the **GET** request for the given service URL. Use the direct service URL when accessing a specific API ML component, or the Gateway-routed URL when accessing through the API Gateway:

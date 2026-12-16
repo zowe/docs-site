@@ -66,16 +66,20 @@ UP
 
 Replace `<user>` and `<password>` with a valid z/OS user ID and password. Alternatively, send an API ML JWT or a Personal Access Token as a Bearer token by replacing `--user '<user>:<password>'` with `-H 'Authorization: Bearer <token>'`. For more information, see [Authenticating with a Personal Access Token](./api-mediation/authenticating-with-personal-access-token.md).
 
-To confirm that protection is active, send the same request without credentials and check the HTTP status code:
+To confirm that protection is active, send a request without credentials to an endpoint that the `apiml.health.protected` property governs, and check the HTTP status code. The following example uses the API Gateway health endpoint:
 
 ```
-$ curl -k --silent --output /dev/null --write-out '%{http_code}\n' https://myhost:httpsPort/apicatalog/api/v1/application/health
+$ curl -k --silent --output /dev/null --write-out '%{http_code}\n' https://myhost:httpsPort/application/health
 401
 ```
 
+:::note
+The API Catalog health endpoint that is reached through the API Gateway in the single-service deployment (`/apicatalog/api/v1/application/health`) always requires authentication, regardless of the `apiml.health.protected` property. A `401` response from that URL does not confirm the property value. Use the API Gateway endpoint for this check.
+:::
+
 Reading the health endpoints requires authentication only. Reading these endpoints does not require access to the `APIML.DEBUG` profile in the `ZOWE` class. In Zowe v3.6 and later, that profile is required only for the actuator endpoints that change the running configuration.
 
-In a single-service deployment, the `components.gateway.apiml.health.protected` property in `zowe.yaml` controls this behavior. The default value is `true`. Setting the value to `false` allows unauthenticated access to the health, info, and version endpoints that the API Gateway governs. In a microservices deployment, the Discovery Service, API Catalog, and ZAAS have their own `apiml.health.protected` properties. For details, see [Configuring health check, information, and version endpoint protection](./api-mediation/configuration-health-endpoint-protection.md).
+The single-service deployment is the preferred deployment method. In the single-service deployment, the `components.gateway.apiml.health.protected` property in `zowe.yaml` controls this behavior. The default value is `true`. Setting the value to `false` allows unauthenticated access to the health, info, and version endpoints that the API Gateway governs. In the microservice deployment, the Discovery Service, API Catalog, ZAAS, and Caching Service have their own `apiml.health.protected` properties. For details, see [Configuring health check, information, and version endpoint protection](./api-mediation/configuration-health-endpoint-protection.md).
 
 -  **`-v`**  
 The `-v` option stands for "verbose." When you include this option, curl provides more detailed information during the request and response process. The `-v` option displays additional information such as the request headers, response headers, and other debugging details.

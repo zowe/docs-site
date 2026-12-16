@@ -8,7 +8,7 @@ Zowe API Mediation Layer uses logback for its logging.
 
 ## Configuring logging level
 
-You can manage the volume of API ML logs written to various destinations, such as the **standard output streams** (`stdout`, typically viewed in the JES spool on a mainframe), versus **dedicated log files** on the local file system. You can configure the logging level for both a **single-service deployment** and a distributed **microservice deployment**. The options for routing logs to a file, feature-level debugging, and per-logger levels described in [Granular Troubleshooting Options](#granular-troubleshooting-options) are available only in the single-service deployment. Adjust the logging level property by configuring the attribute corresponding to your deployment mode within your `zowe.yaml` file.
+You can manage the volume of API ML logs written to various destinations, such as the **standard output streams** (`stdout`, typically viewed in the JES spool on a mainframe), versus **dedicated log files** on the local file system. You can configure the logging level for both a **single-service deployment** (the preferred deployment method) and a distributed **microservice deployment**. The options for routing logs to a file, feature-level debugging, and per-logger levels described in [Granular Troubleshooting Options](#granular-troubleshooting-options) are available only in the single-service deployment. Adjust the logging level property by configuring the attribute corresponding to your deployment mode within your `zowe.yaml` file.
 
 
 ### Configuration Examples
@@ -429,7 +429,7 @@ A rolling file appender that writes log messages to files. This appender is crea
     The **FILE** appender writes to `<service>.log` in the directory specified by the `STORAGE_LOCATION` property, which is resolved from the `apiml.logs.location` system property. The start scripts set this property to the value of `zowe.logDirectory` in `zowe.yaml`. Files roll over by size (`50MB` by default) into `<service>.1.log` through `<service>.12.log` by default. You can change the limits with the `rollingPolicy.file.maxSize`, `rollingPolicy.minIndex`, and `rollingPolicy.maxIndex` properties.
 
 - **OpenTelemetry**  
-An appender that forwards messages from the `org.zowe.apiml.opentelemetry` logger to OpenTelemetry.
+An appender that forwards messages from the `org.zowe.apiml.opentelemetry` logger to OpenTelemetry. For more information, see [Configuring API ML observability](./observability/configuring-apiml-observability.md).
 
 ### Root logger level
 
