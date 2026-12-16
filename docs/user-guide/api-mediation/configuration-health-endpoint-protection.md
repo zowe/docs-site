@@ -3,7 +3,7 @@
 :::info Role: system programmer
 ::: 
 
-As a system programmer, you can configure the security settings for the API Gateway's operational endpoints. By default, the API ML endpoints require authentication to prevent unauthorized access to sensitive operational metadata. This behavior applies to both single-service and microservices deployment modes. The single-service deployment is the preferred deployment method, and this topic focuses on it. In the single-service deployment, the API Gateway property is the primary setting. The topic identifies where the microservice deployment differs.
+As a system programmer, you can configure the security settings for the API Gateway's operational endpoints. By default, the API ML endpoints require authentication to prevent unauthorized access to sensitive operational metadata. This behavior applies to both single-service and microservices deployment modes. In the recommended single-service deployment, the API Gateway property is the primary setting. The topic identifies where the microservice deployment differs.
 
 Review this topic to identify which endpoints are protected, determine default authentication settings, update your monitoring requests with supported credentials, and optionally opt into unauthenticated access if your environment requires it.
 
