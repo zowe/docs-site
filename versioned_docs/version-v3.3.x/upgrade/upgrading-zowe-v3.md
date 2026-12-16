@@ -56,7 +56,7 @@ To upgrade from Zowe v3.5 or an earlier v3.x version, complete the following req
 1. **Verify runtime levels.**  
 Confirm that the Java version (17 or 21) and the Node.js version (18, 20, 22, or 24) meet the [prerequisites](#prerequisites-for-zowe-v36). Update `java.home` and `node.home` in `zowe.yaml` if needed.
 
-1. **Decide how to handle strict URL validation.**  
+2. **Decide how to handle strict URL validation.**  
 In Zowe v3.6, the API Gateway rejects requests whose URL path contains `%2F`, `%2F%2F`, `%5C`, `%25`, `%2E`, or `;`. Check whether any onboarded service or client depends on these characters. For routing options, see [Strict URL validation replaces allowEncodedSlashes](https://docs.zowe.org/stable/whats-new/api-ml-v3.6-upgrade-and-security-enhancements/#strict-url-validation-replaces-allowencodedslashes) in the article _API ML V3.6 upgrade and security enhancements_.
 
    Zowe v3.6 removes the property `components.gateway.apiml.service.allowEncodedSlashes`. If your services require encoded characters, add the new property `components.gateway.apiml.security.enableStrictUrlValidation` to your copy of `zowe.yaml` and set it to `false`. This restores the earlier behavior.
@@ -71,10 +71,10 @@ In Zowe v3.6, the API Gateway rejects requests whose URL path contains `%2F`, `%
 
    The Gateway-internal endpoints (`/gateway`, `/application`, `/images`, and `/v3/api-docs`) always enforce strict validation, regardless of this setting.
 
-1. **Add the hosts from which services register to `zowe.network.allowedDomains`.**  
+3. **Add the hosts from which services register to `zowe.network.allowedDomains`.**  
 In Zowe v3.6, the Discovery Service validates service registration against `zowe.network.allowedDomains`. Add any domain, IP address, or CIDR range outside your `zowe.externalDomains` and `haInstances` hostnames from which services register. Otherwise, registrations from those hosts can be rejected or produce warnings. For more information, see [Configuring allowed domains and IP addresses for service registration](https://docs.zowe.org/stable/user-guide/api-mediation/config-allowed-domains-for-service-reg/) and the [Zowe YAML configuration file reference](../appendix/zowe-yaml-configuration.md).
 
-1. **Update monitoring probes for actuator endpoint authentication.**
+4. **Update monitoring probes for actuator endpoint authentication.**
 Update any monitoring probe or automation script that calls the API Gateway `/application/info` or `/application/version` endpoint without credentials, because these requests now return HTTP 401. Authenticated requests work on both v3.5 and v3.6, so you can update your probes before you upgrade. The following curl command is an example of an authenticated request:
 
    `curl -k -u <user>:<pass> https://<gateway>:7554/application/info`
@@ -85,7 +85,7 @@ Update any monitoring probe or automation script that calls the API Gateway `/ap
    Setting `components.gateway.apiml.health.protected: false` exposes health, information, and version metadata without authentication. Use an authenticated client whenever possible. If unauthenticated access is required, restrict access through another trusted control, such as network-level controls.
    :::
 
-1. **If you use the recommended single-service deployment, set the Caching Service storage mode to Infinispan.**  
+5. **If you use the recommended single-service deployment, set the Caching Service storage mode to Infinispan.**  
 If your `zowe.yaml` explicitly sets `components.caching-service.storage.mode` to a value other than `infinispan`, such as `VSAM`, and you run or plan to run API ML in single-service deployment mode (recommended from Zowe v3.4.0), change the mode to `infinispan`. Infinispan is the default storage mode. Other storage modes are not supported in single-service deployment mode. Infinispan also requires additional ports. For more information, see the following articles:
 
    * [Enabling single-service deployment of API Mediation Layer](../user-guide/api-mediation/api-mediation-modulith.md)
@@ -128,10 +128,10 @@ Set `components.gateway.apiml.security.auth.provider` explicitly to `zosmf` or `
               provider: zosmf # or saf
     ```
 
-1. **Verify runtime levels.**  
+2. **Verify runtime levels.**  
 Confirm that the Java version (17 or 21) and the Node.js version (18, 20, 22, or 24) meet the [prerequisites](#prerequisites-for-zowe-v36). Update `java.home` and `node.home` in `zowe.yaml` if the versions have changed from those in your 2.18.x installation. 
 
-1. **Verify z/OSMF JWT support.**  
+3. **Verify z/OSMF JWT support.**  
 Confirm that z/OSMF JWT support is available, as described in the [prerequisites](#prerequisites-for-zowe-v36). If z/OSMF JWT support is not available, choose one of the following actions:
     - Apply or enable JWT support. For more information, see [Enabling JSON Web Token support](https://www.ibm.com/docs/en/zos/3.1.0?topic=configurations-enabling-json-web-token-support) in the IBM documentation.
     - Set `jwtAutoconfiguration` to `ltpa` (not usable with hardware-accelerated ICSF keyrings).
@@ -150,7 +150,7 @@ Confirm that z/OSMF JWT support is available, as described in the [prerequisites
     If z/OSMF is not used for login, no JWT setup is needed.
     :::
 
-1. **Identify consumers of unauthenticated operational endpoints.**  
+4. **Identify consumers of unauthenticated operational endpoints.**  
 Identify any monitoring probes, readiness checks, and automation that call the following endpoints without credentials:
     * `/application/info`
     * `/application/version`
@@ -160,7 +160,7 @@ Identify any monitoring probes, readiness checks, and automation that call the f
 
     Update the identified clients to send credentials (Basic authentication or a Bearer JWT). Alternatively, if you choose to accept the exposure, set `components.gateway.apiml.health.protected` to `false`.
 
-1. **Add registration metadata hosts to the allowlist.**  
+5. **Add registration metadata hosts to the allowlist.**  
 Zowe v3.6 validates the hosts in service registration metadata against `zowe.network.allowedDomains`. The defaults cover `externalDomains` and high availability (HA) hostnames only. Add services that register URL metadata (such as `instanceBaseUrls`, API documentation or Swagger URLs, or `corsAllowedOrigins`) from other hosts to `zowe.network.allowedDomains` before you upgrade.
 
   :::note
@@ -216,9 +216,9 @@ Ensure the following `zowe.network` section is added to your `zowe.yaml` file:
           tls:
             attls: false
     ```
-1. **Update PROCLIB entries.**  
+2. **Update PROCLIB entries.**  
 Enhancements and default parameters have changed throughout Zowe v2. This can be performed with the UNIX command `zwe init stc`, by running the job `ZWEISTC`, or by copying the `SZWESAMP` members `ZWESLSTC`, `ZWESISTC`, and `ZWESASTC` into your desired PROCLIB.
-1. **Verify keyring slashes.**  
+3. **Verify keyring slashes.**  
 If you use keyrings, verify that Zowe YAML references to `safkeyring`. Use two forward slashes (`safkeyring://`). Do not use four forward slashes (`safkeyring:////`).
 
 You can now proceed to [upgrading to Zowe v3.6](#upgrading-from-zowe-v218x-to-v36).
@@ -367,127 +367,159 @@ After you prepare your current Zowe instance, upgrade the Zowe runtime to v3.6. 
 Stop your running Zowe instance before you replace the runtime files, data sets, or PROCLIB members. For more information about stopping Zowe, see [Starting and Stopping Zowe](../user-guide/start-zowe-zos.md).
 :::
 
-1. **Install the Zowe v3.6 build.**  
-   For information about the available installation methods, see [Installing Overview](../user-guide/installing.md). The installation places the `SZWESAMP` and `SZWEAUTH` data sets under the data set prefix that `zowe.setup.dataset.prefix` defines in your `zowe.yaml`. The next step creates or updates your custom data sets.
+1. **Upgrade the Zowe runtime to v3.6.**  
+   Use the same installation method that you used for your existing Zowe instance. If you installed with SMP/E, apply the v3.6 PTF to upgrade the existing installation. If you installed from the convenience build (PAX file), install the v3.6 build over your existing runtime and then update your custom data sets. For information about the available installation methods, see [Installing Overview](../user-guide/installing.md).
 
-   :::info
-   <details>
-   <summary>Click here for an example of how to install with SMP/E. </summary>
+  <details>
+  <summary>Click here for an example of how to upgrade with SMP/E. </summary>
 
-   If you install with SMP/E, the sample JCL jobs create the runtime directory for you. You do not run `pax` or `zwe install`. Instead, you edit the sample jobs and submit them in order.
+When you upgrade Zowe with a PTF through SMP/E, the sample JCL jobs create the runtime directory for you. You do not need to reconfigure Zowe manually. Applying the PTF updates the runtime.
 
-   1. Edit and submit the sample jobs that Zowe supplies in the `ZOWE.AZWE003.F1` data set, in the following order: 
-      * `ZWE2RCVE` (RECEIVE)
-      * `ZWE3ALOC` (allocate target libraries)
-      * `ZWE4ZFS` (optional, create the file system)
-      * `ZWE5MKD` (create the directories)
-      * `ZWE6DDEF` (DDDEFs)
-      * `ZWE7APLY` (APPLY)
-      * `ZWE8ACPT` (ACCEPT)  
-   2. In `ZWE4ZFS` and `ZWE5MKD`, replace the `-PathPrefix-` string with the high-level directory where you want Zowe installed. The value must be an absolute path that begins and ends with a slash (`/`), and it is case sensitive. In `ZWE4ZFS`, also replace `${fsdsn}` with the data set name of the zFS file system.  
-   **Example:**  
-   If you set `-PathPrefix-` to `/service/`, the jobs create the runtime directory `/service/usr/lpp/zowe`.
-   3. Submit `ZWE4ZFS` from a user ID with UID 0 or with access to the `BPX.SUPERUSER` profile. The job allocates and formats the zFS file system, creates the mount point `/service/usr/lpp/zowe`, and mounts the file system there. Each job must end with return code 0.
-   4. Set `zowe.runtimeDirectory` in your `zowe.yaml` file to the new directory, for example `/service/usr/lpp/zowe`.
+For the full JCL and detailed instructions, see the readme that ships with the PTF package, `ZOWE.AZWE003.UO06684.readme.htm`, which is included in your SMP/E download package.
 
-   If you do not run `ZWE4ZFS`, the `ZWE5MKD` job still creates the directory, but in the file system that already contains the path prefix.
+1. **Allocate host data sets.**  
+    Allocate a sequential data set on z/OS for each PTF file, then upload both files from your workstation in binary mode.
 
-   **Note:** The mount that `ZWE4ZFS` creates does not survive an IPL. To mount the file system automatically, add a `MOUNT` statement to the `BPXPRMxx` member of `PARMLIB`. The `ZWE4ZFS` job lists the statement to use.
+    :::note
+    The examples in this procedure use `/usr/lpp/zowe`, the default Zowe runtime directory. If your runtime directory is different, substitute your own path.
+    :::
 
-   For more information, see [Installing the z/OS build via SMP/E](../user-guide/install-zowe-smpe.md).
+2. **Complete the HOLD(ACTION) instructions.**  
+    The PTF carries mandatory HOLD(ACTION) actions. Complete each action at the stated timing. Before you APPLY the PTF, complete the following pre-APPLY actions:
 
-   </details>
+     1. Stop the Zowe servers (`ZWESLSTC` and `ZWESISTC`).
+     2. Verify that the `ZWEPAX.*.manifest.txt` file exists in your Zowe runtime home directory.
 
-   :::
+    ```
+    ls /usr/lpp/zowe/ZWEPAX.*.manifest.txt
+    ```
 
-   :::info
-   <details>
-   <summary>Click here for an example of how to install from the convenience build (PAX file). </summary>
+     - If the file exists, continue to the next step.
+     - If the file does not exist, the SMP/E cleanup script cannot determine which files belong to the previous version. Before you APPLY the PTF, delete the shared library directory manually:
 
-   If you install from the convenience build (PAX file).  
+    ```
+    rm -rf /usr/lpp/zowe/components/apiml-common-lib/bin/BOOT-INF/lib
+    ```
 
-   1. Download the Zowe v3.6 PAX file and upload it to USS in binary mode.  
-   2. Back up your existing runtime directory, and then expand the PAX file into the same runtime directory with `pax -ppx -rf <zowe-V.v.p>.pax`. The backup preserves the previous runtime so that you can restore it if you need to downgrade.  
-   3. Run `zwe install` with the `zowe.yaml` file that you prepared in the previous section and the `--allow-overwrite` option.  
+    :::caution
+    Do not skip this deletion. If old and new JAR versions co-exist, API ML fails to start after the PTF is applied, even though the SMP/E APPLY job ends with RC=00.
+    :::
+    
+
+3. **ACCEPT the prerequisite PTFs.**  
+    ACCEPT the prerequisite PTFs that you previously applied. This ensures that you can cleanly RESTORE the new PTF if necessary.
+
+4. **RECEIVE the PTFs.**  
+    RECEIVE both `UO06684` and `UO06685` into the global zone.
+
+5. **APPLY the PTFs.**  
+    Submit the APPLY job with the `CHECK` operand to validate the request. When the job ends with RC=00, remove `CHECK` and resubmit the job to perform the APPLY. Each job must end with RC=00. If any job fails, resolve the failure before you continue.
+
+6. **Start Zowe, verify the upgrade, and then ACCEPT the PTFs.**  
+    Start Zowe and confirm that all components are running at the new version. Then ACCEPT the PTFs.
+
+    :::caution
+    ACCEPT is permanent. After you ACCEPT a PTF, you cannot back it out with SMP/E. Do not ACCEPT until you have verified the upgrade.
+    :::
+  
+
+**Rolling back a PTF**
+
+If Zowe does not start correctly after you APPLY the PTF, back out the PTF:
+
+1. Stop Zowe.
+2. Submit the `ZWES5RST` (RESTORE) job to back out the PTF.
+3. Start Zowe and confirm that it returns to the previous version.
+
+:::note
+RESTORE is available only before ACCEPT.
+:::
+  
+
+For more information, see [Installing the z/OS build via SMP/E](../user-guide/install-zowe-smpe.md).
+
+  </details>
+
+  <details>
+  <summary>Click here for an example of how to install from the convenience build (PAX file). </summary>
+
+If you installed Zowe from the convenience build (PAX file), install the v3.6 build and then update your custom data sets and PROCLIB members.  
+
+1. **Download the Zowe v3.6 PAX file.**  
+   Upload the PAX file to USS in binary mode.  
+2. **Back up your runtime directory and expand the PAX file.**  
+   Back up your existing runtime directory, and then expand the PAX file into the same runtime directory with `pax -ppx -rf <zowe-V.v.p>.pax`. The backup preserves the previous runtime so that you can restore it if you need to downgrade.  
+3. **Run `zwe install`.**  
+   Run `zwe install` with the `zowe.yaml` file that you prepared in the previous section and the `--allow-overwrite` option. The installation places the `SZWESAMP` and `SZWEAUTH` data sets under the data set prefix that `zowe.setup.dataset.prefix` defines in your `zowe.yaml`. The next step creates or updates your custom data sets.  
+   
    **Example:**  
    `<runtime-directory>/bin/zwe install -c /path/to/zowe.yaml --allow-overwrite`.  
    Without `--allow-overwrite`, existing data sets are not updated, and the command issues message `ZWEL0301W`.
 
    For more information, see [Installing the z/OS build via Convenience Build (PAX file)](../user-guide/install-zowe-zos-convenience-build.md). 
 
-   </details>
-
-   :::
-
-2. **Initialize your Zowe instance with `zwe init`.**  
-   You do not need to repeat your initial Zowe setup. In a USS shell, run only the `zwe init` substeps that apply to your upgrade. Point these commands at your `zowe.yaml` file with the `-c` option.  
-
-   **Example:**  
-
-   ```
-   <runtime-directory>/bin/zwe init mvs -c /path/to/zowe.yaml --allow-overwrite
-   ```
-
-   * `zwe init mvs` copies the new Zowe load modules and sample members from the `SZWEAUTH` and `SZWESAMP` data sets into your custom data sets, such as the authorized load library and the PARMLIB. Zowe runs from your custom data sets, so without this step, Zowe continues to run the previous load modules. When the custom data sets already exist under your data set prefix, such as in an in-place upgrade, you must specify `--allow-overwrite`. Without the `--allow-overwrite` option, the `zwe init mvs` command does not update the existing data sets and issues message `ZWEL0301W`. When you create the custom data sets under a new data set prefix, the `--allow-overwrite` option is not required.
-
-     :::warning
-     The `--allow-overwrite` option replaces existing members in your custom data sets, including the `ZWESIP00` member in your PARMLIB. Before you run `zwe init mvs`, back up any members that you customized.
-     :::
-
-   * `zwe init apfauth` APF authorizes the Zowe load libraries. Run this command only if you changed the data set prefix or the names of the Zowe load libraries. Data sets that are already APF authorized remain authorized after the upgrade. Running `zwe init apfauth` requires elevated authority. If you do not have the required authority, ask your system programmer to run the command.
-
-     ```
-     <runtime-directory>/bin/zwe init apfauth -c /path/to/zowe.yaml
-     ```
-
-   You can skip `zwe init security` and `zwe init certificate`. Existing SAF permissions and keyrings or keystores carry over to the new version, unless an SMP/E HOLD statement states otherwise.  
-
-   If you do re-run `zwe init certificate` with a keystore, note that in Zowe v3.6 it generates a random password when `zowe.setup.certificate.pkcs12.password` or `zowe.setup.certificate.pkcs12.caPassword` is left at the default value. Keyring scenarios are unaffected. Update any automation that relies on the literal default password. See [zwe init certificate](../appendix/zwe_server_command_reference/zwe/init/zwe-init-certificate.md).  
-
-   * For the full list of steps that an upgrade requires, see [Installation and configuration tasks](./upgrading-zowe.md#installation-and-configuration-tasks).  
-   * For more information about the `zwe init` options, see [Configuring Zowe with zwe init](../user-guide/initialize-zos-system.md) and [zwe init mvs](../appendix/zwe_server_command_reference/zwe/init/zwe-init-mvs.md).
+4. **Initialize your Zowe instance with `zwe init`.**  
+   You do not need to repeat your initial Zowe setup. In a USS shell, run only the `zwe init` substeps that apply to your upgrade. Point each command at your `zowe.yaml` file with the `-c` option. For the structure of this file, see the [Zowe YAML server configuration file reference](../appendix/zowe-yaml-configuration.md).
 
    :::warning
-   Back up any customized members in your custom data sets, such as `<prefix>.CUST.PARMLIB` and `<prefix>.CUST.JCLLIB`, before you run `zwe init mvs --allow-overwrite`. The command can overwrite existing members, as message `ZWEL0300W` states.
+   The `--allow-overwrite` option replaces existing members in your custom data sets, such as `ZWESIP00` in `<prefix>.CUST.PARMLIB` and the members in `<prefix>.CUST.JCLLIB`. Before you run `zwe init mvs --allow-overwrite`, back up any members that you customized. The command reports each overwrite with message `ZWEL0300W`.
    :::
 
-   :::note
-   The `zowe.yaml` file is the required configuration file for the installation and initialization of Zowe. Review the `zowe.yaml` structure in the [Zowe YAML server configuration file reference](../appendix/zowe-yaml-configuration.md) and customize it according to your requirements.
-   :::
+   1. **Run `zwe init mvs`.**  
+      This command copies the new Zowe load modules and sample members from the `SZWEAUTH` and `SZWESAMP` data sets into your custom data sets, such as the authorized load library and the PARMLIB. Zowe runs from your custom data sets, so if you skip this command, Zowe continues to run the previous load modules.
 
-   The following example shows the output that `zwe init mvs --allow-overwrite` displays in your USS shell during an upgrade, when the custom data sets from your previous installation already exist. In the example, `<prefix>` is the value of `zowe.setup.dataset.prefix` in your `zowe.yaml`, for example `MY.ZOWE.V3`. The `ZWEL0300W` warnings are expected during an upgrade: they state that the existing data sets are overwritten with the contents of the new build. The final line confirms that initialization succeeded.
+      * If the custom data sets already exist under your data set prefix, as in an in-place upgrade, specify `--allow-overwrite`. Without this option, the command does not update the existing data sets and issues message `ZWEL0301W`.
+      * If you create the custom data sets under a new data set prefix, `--allow-overwrite` is not required.
 
-   **Example:**
+      ```
+      <runtime-directory>/bin/zwe init mvs -c /path/to/zowe.yaml --allow-overwrite
+      ```
 
-   ```
-   >> Initialize Zowe custom data sets
+      The following output is an example of what the command displays during an upgrade when the custom data sets already exist. `<prefix>` is the value of `zowe.setup.dataset.prefix` in your `zowe.yaml`, for example `MY.ZOWE.V3`. The `ZWEL0300W` warnings are expected: they state that the existing data sets are overwritten with the contents of the new build. The final line confirms that initialization succeeded.
 
-   Create data sets if they do not exist
-   Warning ZWEL0300W: <prefix>.CUST.PARMLIB already exists. This dataset will be overwritten.
-   Warning ZWEL0300W: <prefix>.CUST.JCLLIB already exists. This dataset will be overwritten.
-   Warning ZWEL0300W: <prefix>.SZWEAUTH already exists. This dataset will be overwritten.
-   Warning ZWEL0300W: <prefix>.CUST.ZWESAPL already exists. This dataset will be overwritten.
+      ```
+      >> Initialize Zowe custom data sets
 
-   Copy <prefix>.SZWESAMP(ZWESIP00) to <prefix>.CUST.PARMLIB(ZWESIP00)
-   Copy components/zss/LOADLIB/ZWESIS01 to <prefix>.SZWEAUTH(ZWESIS01)
-   Copy components/zss/LOADLIB/ZWESAUX to <prefix>.SZWEAUTH(ZWESAUX)
-   Copy components/zss/LOADLIB/ZWESISDL to <prefix>.SZWEAUTH(ZWESISDL)
-   Copy components/launcher/bin/zowe_launcher to <prefix>.SZWEAUTH(ZWELNCH)
+      Create data sets if they do not exist
+      Warning ZWEL0300W: <prefix>.CUST.PARMLIB already exists. This dataset will be overwritten.
+      Warning ZWEL0300W: <prefix>.CUST.JCLLIB already exists. This dataset will be overwritten.
+      Warning ZWEL0300W: <prefix>.SZWEAUTH already exists. This dataset will be overwritten.
+      Warning ZWEL0300W: <prefix>.CUST.ZWESAPL already exists. This dataset will be overwritten.
 
-   >> Zowe custom data sets are initialized successfully.
-   ```
+      Copy <prefix>.SZWESAMP(ZWESIP00) to <prefix>.CUST.PARMLIB(ZWESIP00)
+      Copy components/zss/LOADLIB/ZWESIS01 to <prefix>.SZWEAUTH(ZWESIS01)
+      Copy components/zss/LOADLIB/ZWESAUX to <prefix>.SZWEAUTH(ZWESAUX)
+      Copy components/zss/LOADLIB/ZWESISDL to <prefix>.SZWEAUTH(ZWESISDL)
+      Copy components/launcher/bin/zowe_launcher to <prefix>.SZWEAUTH(ZWELNCH)
 
-   Review the output of each `zwe init` substep to confirm that your data sets are properly initialized and that no `ZWEL0301W` message appears.
+      >> Zowe custom data sets are initialized successfully.
+      ```
 
-3. **Refresh the PROCLIB members if required.**  
+      Review the output to confirm that your data sets are initialized and that no `ZWEL0301W` message appears.
+
+   2. **Run `zwe init apfauth` if required.**  
+      This command APF authorizes the Zowe load libraries. Run it only if you changed the data set prefix or the names of the Zowe load libraries. Data sets that are already APF authorized remain authorized after the upgrade. This command requires elevated authority. If you do not have the required authority, ask your system programmer to run it.
+
+      ```
+      <runtime-directory>/bin/zwe init apfauth -c /path/to/zowe.yaml
+      ```
+
+   You can skip `zwe init security` and `zwe init certificate`. Existing SAF permissions and keyrings or keystores carry over to the new version, unless an SMP/E HOLD statement states otherwise.
+
+   If you re-run `zwe init certificate` with a keystore, in Zowe v3.6 the command generates a random password when `zowe.setup.certificate.pkcs12.password` or `zowe.setup.certificate.pkcs12.caPassword` is left at the default value. Keyring scenarios are unaffected. Update any automation that relies on the literal default password. See [zwe init certificate](../appendix/zwe_server_command_reference/zwe/init/zwe-init-certificate.md).
+
+   For the full list of upgrade steps, see [Installation and configuration tasks](./upgrading-zowe.md#installation-and-configuration-tasks). For more information about the `zwe init` options, see [Configuring Zowe with zwe init](../user-guide/initialize-zos-system.md) and [zwe init mvs](../appendix/zwe_server_command_reference/zwe/init/zwe-init-mvs.md).
+
+5. **Refresh the PROCLIB members if required.**  
    The members `ZWESLSTC`, `ZWESISTC`, and `ZWESASTC` in your PROCLIB are generated from your `zowe.yaml` settings and the Zowe JCL templates. Refresh these members if the new build changes the started task JCL, or if you changed a setting that the members contain, such as the data set prefix, `authLoadlib`, `authPluginLib`, the ZIS member suffix, or the cross-memory server name. Otherwise, your existing members continue to work.
 
    To refresh the members, run `zwe init stc` or submit the `ZWEISTC` job. Because the members already exist, you must specify `--allow-overwrite`. Without appending this option, the command writes nothing to your PROCLIB and issues message `ZWEL0301W` for each existing member. The option replaces the members, so first back up any members that you customized.
 
    For command details, see [zwe init stc](../appendix/zwe_server_command_reference/zwe/init/zwe-init-stc.md) in the reference section.
 
+  </details>
 
-4. **Review the automatic startup checks.**  
+2. **Review the automatic startup checks.**  
    Zowe v3.6 runs the following checks automatically each time it starts.  
    For more information, see [z/OS pre-flight checks](https://docs.zowe.org/stable/user-guide/zos-preflight/).
 
@@ -515,12 +547,12 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 
    If the Java or Node.js version changed from your previous installation, set `java.home` or `node.home` in `zowe.yaml` to a supported installation. At each startup, Zowe logs the effective action of every startup check and where the action comes from.
 
-5. **Start your Zowe instance.**  
+3. **Start your Zowe instance.**  
    Start Zowe using your usual method. For more information about starting Zowe, see [Starting and Stopping Zowe](../user-guide/start-zowe-zos.md).Check the startup log for messages at the `ERROR` level. To view the log, open the job output in SDSF, or in the **Jobs** view of Zowe Explorer.
 
    After you validate the upgrade, as described in [Verifying the upgrade](#verifying-the-upgrade), you can stop Zowe the same way that you started it. For example, stop the `ZWESLSTC` started task, or run `<runtime-directory>/bin/zwe stop -c /path/to/zowe.yaml`.
 
-6. **Resolve any startup failures.**  
+4. **Resolve any startup failures.**  
    Review the startup log for `ERROR` messages, identify the check or component that failed, correct the cause (often a property in your `zowe.yaml`), and start Zowe again.
 
    :::tip
@@ -567,7 +599,7 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
 
    </details>
 
-7. **If the Caching Service fails to start, clear the Infinispan persistence data.**  
+5. **If the Caching Service fails to start, clear the Infinispan persistence data.**  
    If the Caching Service uses Infinispan storage, persistence data written by the earlier Infinispan version can prevent the service from starting after the upgrade. If this occurs, use the following procedure:
 
    a. Stop Zowe.  
@@ -600,7 +632,75 @@ After Zowe v3.6 starts, use the following checklist to confirm that the upgrade 
 - Confirm z/OSMF is reachable through the API Gateway by the `/ibmzosmf` route, not `/zosmf`. Note that the `/ibmzosmf` route was introduced with the release of v3 and is not specific to the v3.6 upgrade.
 - (HA installations only) Confirm that on startup, Zowe creates `.zowe-<haInstance>-merged.yaml` in the workspace `.env` directory, and that `ZWE_HA_INSTANCE_CONFIG` points to that file. For more information about HA upgrades, see [Upgrading Zowe in HA for zero downtime](./upgrade-zowe-no-downtime.md).
 
+## Configuration changes in Zowe v3
+
+Review the following Zowe v3 configuration changes. These changes apply to all upgrades to Zowe v3.6, regardless of your current version.
+
+### Keyrings
+
+Zowe v2 accepts an empty value for `zowe.certificate.keystore.password` and `zowe.certificate.truststore.password` when using keyring-based certificates. Zowe v3.6 requires both of these parameters to be set to the literal value `password`.
+
+**Example:**
+
+```yaml
+zowe:
+  certificate:
+    keystore:
+      type: JCERACFKS
+      file: safkeyring://ZWESVUSR/ZoweKeyring
+      password: password
+      alias: localhost
+    truststore:
+      type: JCERACFKS
+      file: safkeyring://ZWESVUSR/ZoweKeyring
+      password: password
+```
+
+### Caching Service
+
+The Caching Service now defaults to **Infinispan** mode instead of **VSAM**. A new parameter for the key exchange port has been added to the default configuration.
+
+```yaml
+components:
+  caching-service:
+    storage:
+      mode: infinispan
+      infinispan:
+        jgroups:
+          port: 7600
+          keyExchange:
+            port: 7601
+```
+
+:::note
+If you enable single-service deployment mode, **Infinispan is the required storage option** for the Caching Service. Other storage modes are not supported in single-service deployment mode.
+:::
+
+### Single-service deployment mode 
+
+Starting from Zowe v3.4.0, we recommend using the single-service deployment of API Mediation Layer. API ML single-service deployment mode runs the API Gateway, Discovery Service, API Catalog, and Caching Service in a single JVM process, which improves performance and simplifies configuration. For more information about enabling this mode and requirements for single-service deployment, see [Enabling single-service deployment of API Mediation Layer](../user-guide/api-mediation/api-mediation-modulith.md).
+
+### Deprecated Settings in Zowe v3
+
+The following configuration parameters have been deprecated in Zowe v3. Ensure that these parameters are removed from your configuration.
+
+**zowe.useConfigmgr**  
+The parameter `zowe.useConfigmgr=false` is no longer supported.
+
+**components.gateway.server.internal**  
+The internal gateway server has been removed due to limited usage.
+
+```yaml
+components:
+  gateway:
+    server:
+      internal:
+```
+
 ## System and Security Changes from Zowe v2 and v1
+
+<details>
+<summary>Click here for details about system and security changes from Zowe v2 and v1.</summary>
 
 :::note
 These changes apply to upgrades from Zowe v2 and v1. If you are upgrading from Zowe v3.5 or an earlier v3.x version, you can skip this section.
@@ -622,7 +722,12 @@ The following network changes are needed for added or removed servers:
 | files-api | Removed | 7559 | ZWE1EF | This component was deprecated in Zowe v2 and is now removed. Ensure that you switch to using equivalent z/OSMF endpoints. |
 | cloud-gateway | Removed | 7563 | ZWE1CG | The cloud-gateway has been removed as a standalone component and merged into the gateway. |
 
+</details>
+
 ## Configuration changes from Zowe v2 and v1
+
+<details>
+<summary>Click here for details about configuration changes from Zowe v2 and v1.</summary>
 
 :::note
 These changes apply to upgrades from Zowe v2 and v1. If you are upgrading from Zowe v3.5 or an earlier v3.x version, you can skip this section. For Zowe v3.5 configuration changes, see **Upgrading from Zowe v3.x to v3.6** in [Preparing Your Current Zowe Instance](#preparing-your-current-zowe-instance).
@@ -649,24 +754,6 @@ components:
 
 If you use keyrings, verify that Zowe YAML references to `safkeyring`. Use two forward slashes (`safkeyring://`). Do not use four forward slashes (`safkeyring:////`).
 
-Zowe v2 accepts an empty value for `zowe.certificate.keystore.password` and `zowe.certificate.truststore.password` when using keyring-based certificates. Zowe v3.6 requires both of these parameters to be set to the literal value `password`.
-
-**Example:**
-
-```yaml
-zowe:
-  certificate:
-    keystore:
-      type: JCERACFKS
-      file: safkeyring://ZWESVUSR/ZoweKeyring
-      password: password
-      alias: localhost
-    truststore:
-      type: JCERACFKS
-      file: safkeyring://ZWESVUSR/ZoweKeyring
-      password: password
-```
-
 #### Gateway z/OSMF service configuration
 
 The service ID for `gateway.apiml.security.auth.zosmf` has changed to **ibmzosmf**. <br />
@@ -684,31 +771,6 @@ components:
             serviceId: ibmzosmf
 ```
 
-#### Caching Service
-
-The Caching service now defaults to **Infinispan** mode instead of **VSAM**.
-A new parameter for the key exchange port has been added to the default configuration.
-
-```yaml
-components:
-  caching-service:
-    storage:
-      mode: infinispan
-      infinispan:
-        jgroups:
-          port: 7600
-          keyExchange:
-            port: 7601
-```
-
-:::note
-If you enable single-service deployment mode, **Infinispan is the required storage option** for the Caching Service. Other storage modes are not supported in single-service deployment mode.
-:::
-
-#### Single-service deployment mode
-
-Starting from Zowe v3.4.0, we recommend using the single-service deployment of API Mediation Layer. API ML single-service deployment mode runs the API Gateway, Discovery Service, API Catalog, and Caching Service in a single JVM process, which improves performance and simplifies configuration. For more information about enabling this mode and requirements for single-service deployment, see [Enabling single-service deployment of API Mediation Layer](../user-guide/api-mediation/api-mediation-modulith.md).
-
 #### ZSS Server
 
 The ZSS server now runs in **64-bit** mode by default.
@@ -720,20 +782,4 @@ components:
       64bit: true
 ```
 
-### Deprecated Settings in Zowe v3
-
-The following configuration parameters have been deprecated in Zowe v3. Ensure that these parameters are removed from your configuration.
-
-**zowe.useConfigmgr**  
-The parameter `zowe.useConfigmgr=false` is no longer supported.
-
-**components.gateway.server.internal**  
-The internal gateway server has been removed due to limited usage.
-
-```yaml
-components:
-  gateway:
-    server:
-      internal:
-```
-
+</details>
