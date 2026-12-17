@@ -96,19 +96,19 @@ The hostname that is displayed in the details of the exception is a valid hostna
 
 You can fix it by setting up the security environment as described in the [Zowe documentation](../user-guide/configure-zos-system.md#configure-security-environment-switching).
 
-## SEC0002 error when logging in to API Catalog
-
-:::note Version applicability
-This section applies to Zowe v2.x and earlier. The SEC0002 error code, the log sample, and the port values (such as 7552) in this section are from those versions. In Zowe v3.x, identify the message code in the API response or log, and then see [Error Message Codes](./troubleshoot-apiml-error-codes.md).
-:::
+## z/OSMF authentication failures when logging in to API Catalog
 
 **Reason:**
 
-SEC0002 error typically appears when users fail to log in to API Catalog. The following image shows the API Catalog login page with the SEC0002 error.
+Users can fail to log in to API Catalog when z/OSMF authentication fails. In Zowe v2.x and earlier, the API Catalog login page shows the SEC0002 error, as in the following image.
 
 <img src={require("../images/common/Error.png").default} alt="SEC0002 Error" title="SEC0002 Error" width="450" height="350"/>
 
-The error is caused by failed z/OSMF authentication. To determine the reason authentication failed, open the ZWESLSTC joblog and look for a message that contains `ZosmfAuthenticationProvider`. The following is an example of the message that contains `ZosmfAuthenticationProvider`:
+:::note Version applicability
+The SEC0002 error code, the image, the log sample, and the port values (such as 7552) in this section are from Zowe v2.x and earlier. In Zowe v3.x, identify the message code in the API response or log, and then see [Error Message Codes](./troubleshoot-apiml-error-codes.md). The causes and solutions in the following list apply to both versions.
+:::
+
+The error is caused by failed z/OSMF authentication. To determine the reason authentication failed, open the ZWESLSTC joblog and look for a message that contains `ZosmfAuthenticationProvider`. The following is an example of the message that contains `ZosmfAuthenticationProvider` in Zowe v2.x:
 
 ```
 2019-08-05 11:25:03.431 ERROR 5 --- .0.0-7552-exec-3. c.c.m.s.l.ZosmfAuthenticationProvider    : Can not access z/OSMF service. Uri 'https://ABC12.lpar.example.com:1443' returned: I/O error on GET request for "https://ABC12.lpar.example.com:1443/zosmf/info": ... 

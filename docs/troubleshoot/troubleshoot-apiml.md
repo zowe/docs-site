@@ -81,7 +81,7 @@ You can change the log level of a particular code component of the API ML intern
 1. Activate the `/application/loggers` endpoint by enabling debug mode as described in the section [Enable API ML debug mode](#enable-api-ml-debug-mode). To activate the endpoint for a service, consider the following conditions:
 
    :::note Known limitation
-   The `debug-control` Spring profile exists in the application. However, the `zowe.yaml` schema patterns for the profile value currently reject the hyphen. Setting the `spring.profiles.active` property of a component to `"debug-control"` can therefore fail schema validation. Treat the `debug-control` configuration in the following list as not yet verified as working through `zowe.yaml` until the schema is fixed.
+   The `debug-control` Spring profile exists in the application. However, the `zowe.yaml` schema patterns for the profile value currently reject the hyphen. Setting the `spring.profiles.active` property of a component to `"debug-control"` therefore fails schema validation. As a result, you cannot set `debug-control` through `zowe.yaml` today. Do not use the `debug-control` configuration in the following list until the schema is fixed. The schema fix is tracked in [api-layer issue #5136](https://github.com/zowe/api-layer/issues/5136).
    :::
 
    The single-service deployment is the preferred deployment method. The activation differs between the deployment modes:
@@ -93,10 +93,14 @@ You can change the log level of a particular code component of the API ML intern
      * **Single-service deployment (preferred):** set or append the property `components.apiml.spring.profiles.active` to `"debug-control"`.
      * **Microservice deployment:** set or append the property `components.gateway.spring.profiles.active` to `"debug-control"`.
 
-     The `debug-control` profile activates `debug` and makes the `loggers` endpoint unrestricted. See the preceding known limitation.
+     The `debug-control` profile includes the `debug` profile and allows write (**POST**) requests on the `loggers` endpoint. These requests still require authentication and `CONTROL` access to `APIML.DEBUG`. See the preceding known limitation.
 
    :::note Authentication and authorization
-   The `/application/loggers` endpoint requires an authenticated user. Changing a log level with a **POST** request additionally requires `CONTROL` access to the `APIML.DEBUG` resource in the `ZOWE` SAF class.
+   On the API Gateway, in both the single-service and microservice deployments, the `/application/loggers` endpoint requires an authenticated user. Changing a log level with a **POST** request additionally requires `CONTROL` access to the `APIML.DEBUG` resource in the `ZOWE` SAF class.
+   :::
+
+   :::caution Warning
+   In the microservice deployment, the Discovery Service, API Catalog, ZAAS, and Caching Service do not perform the `APIML.DEBUG` check. When debug mode is enabled on these components, any authenticated user can change log levels with a **POST** request to `/application/loggers`. We recommend that you enable debug mode on these components only for the time needed for troubleshooting.
    :::
 
 2. List the available loggers of a service by issuing the **GET** request for the given service URL. Use the direct service URL when accessing a specific API ML component, or the Gateway-routed URL when accessing through the API Gateway:
@@ -113,8 +117,8 @@ You can change the log level of a particular code component of the API ML intern
 
     * **port**  
     Specifies the TCP port where API ML service listens on. The port is defined by the configuration parameter `components.gateway.port` for the Gateway,
-    `components.discovery.port` for the Discovery Service (by default, set to gateway port + 1), and `components.api-catalog.port` for the Catalog
-    (by default, set to gateway port + 2).
+    `components.discovery.port` for the Discovery Service (by default, set to gateway port − 1), and `components.api-catalog.port` for the Catalog
+    (by default, set to gateway port − 2).
 
     :::note Deprecated
 
@@ -137,7 +141,7 @@ You can change the log level of a particular code component of the API ML intern
     | API Gateway, Discovery Service, ZAAS, and single-service deployment | `/application` |
     | API Catalog (microservice deployment) | `/apicatalog/application` |
     | API Catalog (single-service deployment, through the Gateway port) | `/apicatalog/api/v1/application` |
-    | Caching Service | `/cachingservice/application` |
+    | Caching Service (microservice deployment) | `/cachingservice/application` |
 
     For example, to list the available loggers of the API Catalog in the microservice deployment, issue a **GET** request in the following format:
 
@@ -251,7 +255,18 @@ You can change the log level of a particular code component of the API ML intern
     Log level changes made via the `/application/loggers` endpoint apply only for the current session. They are **not** persisted across restarts. To make permanent changes, use the configuration method that matches your deployment mode:
 
     **For Single-Service Deployments:**  
-    Define exact package levels in your `zowe.yaml` using the `components.apiml.logging.loggerLevels` property. The service receives the value as the environment variable `ZWE_configs_logging_loggerLevels`, a comma-separated list of `<logger>=<level>` entries, for example `org.zowe.apiml=DEBUG,org.apache.http=TRACE`. For more information, see [Customizing Zowe API Mediation Layer logging](../user-guide/api-mediation/configuration-logging.md).
+    Define exact package levels in your `zowe.yaml` using the `components.apiml.logging.loggerLevels` property. The property is an array of `<logger>=<level>` entries:
+
+    ```yaml
+    components:
+      apiml:
+        logging:
+          loggerLevels:
+            - org.zowe.apiml=DEBUG
+            - org.apache.http=TRACE
+    ```
+
+    The `zwe` command converts the array into the comma-separated environment variable `ZWE_configs_logging_loggerLevels`, which the start script reads. Do not write the comma-separated string in `zowe.yaml`, because it fails schema validation. For more information, see [Customizing Zowe API Mediation Layer logging](../user-guide/api-mediation/configuration-logging.md).
 
     **For Microservice Deployments:**
 

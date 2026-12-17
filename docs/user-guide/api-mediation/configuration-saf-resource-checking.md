@@ -75,11 +75,13 @@ The following table lists the SAF resources that API ML itself uses:
 API ML can return an access error in three different situations. Identify which situation applies before you troubleshoot.
 
 - **Authorization check:**  
-  A client calls `POST /gateway/auth/check` to ask whether the authenticated user has access to a SAF resource. The response reports the result of that check. It does not indicate that the endpoint itself is denied.
+  A client calls `POST /gateway/auth/check` to ask whether the authenticated user has access to a SAF resource. The response reports the result of that check. The response does not indicate that the `/gateway/auth/check` endpoint itself is denied.
+  - `204 No Content`: the user has the requested access.
+  - `401 Unauthorized` with message `ZWEAG711E` ("The principal '…' is missing queried authorization"): the user is authenticated but does not have the requested access. This response is the result of the check. The `401` response does not mean that the credentials are invalid, even though the status code is the same as for an authentication failure.
 - **Protected endpoint denial:**  
-  A client calls an API ML endpoint that requires a SAF resource, such as an actuator endpoint that requires `CONTROL` access to `APIML.DEBUG`. API ML denies the request when the user does not have the required access level to that resource.
+  A client calls an API ML endpoint that requires a SAF resource, such as an actuator endpoint that requires `CONTROL` access to `APIML.DEBUG`. API ML denies the request when the user does not have the required access level to that resource. The response is `403 Forbidden`. For example, a `POST` request to `/application/loggers` returns `403` when the user does not have `CONTROL` access to `APIML.DEBUG`.
 - **Authentication failure:**  
-  A client sends a request without valid credentials. API ML rejects the request before it performs any SAF check. Endpoints that require authentication only, such as the health, info, and version endpoints, return this failure. For more information, see [Configuring health check, information, and version endpoint protection](./configuration-health-endpoint-protection.md).
+  A client sends a request without valid credentials. API ML rejects the request with `401 Unauthorized` before API ML performs any SAF check. Endpoints that require authentication only, such as the health, info, and version endpoints, return this failure. For more information, see [Configuring health check, information, and version endpoint protection](./configuration-health-endpoint-protection.md).
 :::
 
 ### Configuring APIML.DEBUG
@@ -133,7 +135,7 @@ To use the endpoint provider it is necessary to enable the endpoint property and
 3. Restart Zowe.
 
 :::note Endpoint provider limitations
-The endpoint provider accepts only the resource class `ZOWE`. For each check, the provider calls `<configured-url>/{entity}/{level}` and passes the authentication of the user in a cookie. The endpoint provider does not check resources of other classes, such as `MQQUEUE` or `FACILITY`.
+The endpoint provider accepts only the resource class `ZOWE`. For each check, the provider calls `<configured-url>/{entity}/{level}` and, for token-authenticated requests, passes the JWT of the user in the API ML authentication cookie. For other authentication types, such as Basic authentication, the endpoint provider does not forward user credentials to the endpoint. The endpoint provider does not check resources of other classes, such as `MQQUEUE` or `FACILITY`.
 :::
 
 :::tip Provider recommendations
@@ -151,13 +153,12 @@ Use the Dummy provider for testing purpose outside of the mainframe.
   components.gateway.apiml.security.authorization.provider: dummy
   ```
 
-3. Create the file `saf.yml` in the working directory of the Gateway. The path is relative to the component working directory (`./saf.yml`):
- * `<zowe_installation_dir>/components/gateway/bin`  
-  The working directory for the Gateway. In a single-service deployment, the Gateway process includes the ZAAS functionality, so this is the only location required.
-
-    In a multi-service deployment, also create the file in the working directory of the ZAAS application:
- * `<zowe_installation_dir>/components/zaas/bin`  
-  The working directory for the ZAAS application 
+3. Create the file `saf.yml` in the component directory, which is the working directory of the component. The path is relative to the component working directory (`./saf.yml`):
+ * Single-service deployment: `<zowe_installation_dir>/components/apiml/saf.yml`  
+  ZAAS runs in the same process, so this is the only file required.
+ * Microservice deployment: create the file in the component directory of both the Gateway and ZAAS:
+   * `<zowe_installation_dir>/components/gateway/saf.yml`
+   * `<zowe_installation_dir>/components/zaas/saf.yml`
   
     Alternatively, you can create the file `mock-saf.yml` in the test module (root folder). 
 

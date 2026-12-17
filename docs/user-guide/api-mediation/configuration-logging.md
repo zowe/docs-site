@@ -8,7 +8,7 @@ Zowe API Mediation Layer uses logback for its logging.
 
 ## Configuring logging level
 
-You can manage the volume of API ML logs written to various destinations, such as the **standard output streams** (`stdout`, typically viewed in the JES spool on a mainframe), versus **dedicated log files** on the local file system. You can configure the logging level for both a **single-service deployment** (the preferred deployment method) and a distributed **microservice deployment**. The options for routing logs to a file, feature-level debugging, and per-logger levels described in [Granular Troubleshooting Options](#granular-troubleshooting-options) are available only in the single-service deployment. Adjust the logging level property by configuring the attribute corresponding to your deployment mode within your `zowe.yaml` file.
+You can manage the volume of API ML logs written to various destinations, such as the **standard output streams** (`stdout`, typically viewed in the JES spool on a mainframe), versus **dedicated log files** on the local file system. You can configure the logging level for both a **single-service deployment** (the preferred deployment method) and a distributed **microservice deployment**. In the microservice deployment, setting `debug: true` on a component also writes that component's log to a file. The independent `toFile` options, feature-level debugging, and per-logger levels described in [Granular Troubleshooting Options](#granular-troubleshooting-options) are available only in the single-service deployment. Adjust the logging level property by configuring the attribute corresponding to your deployment mode within your `zowe.yaml` file.
 
 
 ### Configuration Examples
@@ -125,7 +125,7 @@ If an operational issue occurs while using the quiet level, the system dynamical
 ## Granular Troubleshooting Options
 
 :::note
-The options in this section apply to the **single-service deployment** (`components.apiml`). The start scripts of the microservice deployment support only `logging.level` and `debug`.
+The options in this section apply to the **single-service deployment** (`components.apiml`). In the microservice deployment, setting `debug: true` on a component also writes that component's log to a file. The start scripts of the microservice deployment do not support the independent `toFile`, `debugOnly`, feature-level debug, and `loggerLevels` options; they support only `logging.level` and `debug`.
 :::
 
 If a full debug level generates an unmanageable number of log messages, you can utilize the following granular options to restrict output. These options allow you to isolate debug data to a specific file or a specific feature without overwhelming your standard output stream.
@@ -224,7 +224,18 @@ To set the log level of individual classes or packages without enabling full deb
 ZWE_configs_logging_loggerLevels="org.zowe.apiml=DEBUG,org.apache.http=TRACE"
 ```
 
-In `zowe.yaml`, this value is configured as `components.apiml.logging.loggerLevels`.
+In `zowe.yaml`, configure this value as the array `components.apiml.logging.loggerLevels`:
+
+```yaml
+components:
+  apiml:
+    logging:
+      loggerLevels:
+        - org.zowe.apiml=DEBUG
+        - org.apache.http=TRACE
+```
+
+The `zwe` command converts the array into the comma-separated environment variable. Do not write the comma-separated string in `zowe.yaml`, as the string fails schema validation.
 
 ### Configuring granular logging with environment variables
 
@@ -424,7 +435,7 @@ The default `logback-spring.xml` configuration defines the following appenders:
 A console appender that prints log messages to standard output. This appender is always active. It is useful for real-time monitoring and containerized deployments. When `apiml.logging.toFile.debugOnly` is `true`, this appender is limited to `INFO` and higher messages.
 
 - **FILE**  
-A rolling file appender that writes log messages to files. This appender is created only when `apiml.logging.toFile.enabled` is `true`. In the single-service deployment, the start script also enables it automatically when `components.apiml.debug` or a feature-level debug option is enabled.
+A rolling file appender that writes log messages to files. This appender is created only when `apiml.logging.toFile.enabled` is `true`. In the single-service deployment, the start script also enables it automatically when `components.apiml.debug` or a feature-level debug option is enabled. In the microservice deployment, setting `debug: true` on a component enables it for that component.
 
     The **FILE** appender writes to `<service>.log` in the directory specified by the `STORAGE_LOCATION` property, which is resolved from the `apiml.logs.location` system property. The start scripts set this property to the value of `zowe.logDirectory` in `zowe.yaml`. Files roll over by size (`50MB` by default) into `<service>.1.log` through `<service>.12.log` by default. You can change the limits with the `rollingPolicy.file.maxSize`, `rollingPolicy.minIndex`, and `rollingPolicy.maxIndex` properties.
 
@@ -455,7 +466,21 @@ The log pattern is read from the Spring property `logging.pattern`, which the de
 %d{yyyy-MM-dd HH:mm:ss.SSS,UTC} <${logbackService:-${logbackServiceName}}:%thread:${PID:- }> %X{userid:-} %-5level \(%logger{15}\) %msg%n
 ```
 
-You can set `logging.pattern` through the Spring environment, for example with the `LOGGING_PATTERN` environment variable, which Spring maps to `logging.pattern`. If you provide your own `logback.xml` through `components.<component>.logging.config`, define the pattern in that file instead.
+`zowe.yaml` properties do not map directly to `logging.pattern`. You can set `logging.pattern` through the Spring environment with the `LOGGING_PATTERN` environment variable, which Spring maps to `logging.pattern`. To set the variable in `zowe.yaml`, add the variable to the `zowe.environments` section:
+
+```yaml
+zowe:
+  environments:
+    LOGGING_PATTERN: '%d{yyyy-MM-dd HH:mm:ss.SSS,UTC} %-5level %logger{15} %msg%n'
+```
+
+Enclose the pattern in single quotes, because a YAML value cannot start with `%` unless the value is quoted.
+
+:::note
+Values in `zowe.environments` are Spring Boot environment overrides that apply to every Java service of the Zowe server, not only to API ML. For another example, see [Establishing a fixed thread pool](../address-storage-requirements.md#establishing-a-fixed-thread-pool).
+:::
+
+If you provide your own `logback.xml` through `components.<component>.logging.config`, define the pattern in that file instead.
 
 By default, API ML prints log messages, as in the following example.
 

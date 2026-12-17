@@ -1312,6 +1312,10 @@ Contact your administrator.
 
   The ZAAS could not find the z/OSMF instance from the Discovery Service or it could not communicate with the provided z/OSMF instance. The message is logged one minute after the ZAAS starts if the z/OSMF instance is still unavailable. The ZAAS continues to run.
 
+  :::note
+  Despite the message text, the ZAAS does not shut down. The message is informational about z/OSMF availability. The message text is tracked for correction in [api-layer issue #5134](https://github.com/zowe/api-layer/issues/5134).
+  :::
+
   **Action:**
 
   1. Verify that z/OSMF is running and responds to a request to `/zosmf/info`. For an example request, see [z/OSMF troubleshooting](./cli/zosmf-cli.md#alternate-methods).
