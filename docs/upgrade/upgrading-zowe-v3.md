@@ -373,7 +373,7 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
   <details>
   <summary>Click here for an example of how to upgrade with SMP/E. </summary>
 
-When you upgrade Zowe with a PTF through SMP/E, the sample JCL jobs create the runtime directory for you. You do not need to reconfigure Zowe manually. Applying the PTF updates the runtime.
+When you upgrade Zowe with a PTF through SMP/E, the PTF updates SMP/E-managed libraries and the Zowe runtime libraries. After the PTF is applied, compare your existing `zowe.yaml` with `example-zowe.yaml` for v3.6, and add any new or changed properties to your `zowe.yaml`.
 
 For the full JCL and detailed instructions, see the readme that ships with the PTF package, `ZOWE.AZWE003.UO06684.readme.htm`, which is included in your SMP/E download package.
 

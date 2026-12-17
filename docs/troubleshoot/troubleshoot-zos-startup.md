@@ -98,16 +98,17 @@ The Spring Boot file name change exposed a latent defect in `ZWESHPAX` that has 
 **Solution**
 
 1. Stop Zowe.
-2. Delete the `BOOT-INF/lib` directory of each affected API ML component in the Zowe runtime directory. To locate the directories, search the runtime directory for `BOOT-INF/lib`. For example, delete the shared library directory:
+2. Delete the `BOOT-INF/lib` directory of each affected API ML component in the Zowe runtime directory. To locate the directories, search the runtime directory for `BOOT-INF/lib`.
+
+  **Example:**
 
    ```
    rm -rf <runtime-directory>/components/apiml-common-lib/bin/BOOT-INF/lib
    ```
 
-3. Re-apply the v3.6 PTFs so that `ZWESHPAX` extracts a complete set of v3.6 files.
+3. Restore and re-apply the v3.6 PTFs so that `ZWESHPAX` extracts a complete set of v3.6 files.
 4. Start Zowe and confirm that the API Mediation Layer starts without errors.
-
-To confirm that the problem is resolved, check that `BOOT-INF/lib` contains only one version of each library, for example `spring-boot-4.1.1.jar` and not also `spring-boot-3.5.14.jar`.
+To confirm that the problem is resolved, check that `BOOT-INF/lib` contains only one version of each library, for example `spring-boot-4.1.1.jar` and not the previous version.
 
 :::tip
 Before you apply the PTFs, check whether the `ZWEPAX.*.manifest.txt` files exist in the runtime directory. If the manifest files are missing, delete `BOOT-INF/lib` before you apply the v3.6 PTFs. For more information, see [Upgrading from Zowe Vx to Zowe V3.6](../upgrade/upgrading-zowe-v3.md).
