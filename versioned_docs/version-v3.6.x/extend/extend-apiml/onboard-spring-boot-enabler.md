@@ -40,10 +40,14 @@ The following steps outline the overall process to onboard a REST service with t
 
 ## Configuring your project
 
+:::note
+Spring Enabler 3.x requires Spring Boot 4, Spring Framework 7 and Java 17. See [Important updates in Zowe V3](../../whats-new/breaking-changes-v3.md). Earlier Spring Boot versions require an earlier enabler.
+:::
+
 Use either _Gradle_ or _Maven_ as your build automation system to manage your project builds.
 
 :::note
-You can download the selected enabler artifact from the [Zowe Artifactory](https://zowe.jfrog.io/zowe/libs-release/org/zowe/apiml/sdk/onboarding-enabler-java/) for latest stable versions.. Alternatively, if you decide to build the API ML from source, it is necessary to publish the enabler artifact to your Artifactory. Publish the enabler artifact by using the _Gradle_ tasks provided in the source code.
+You can download the selected enabler artifact from the [Zowe Artifactory](https://zowe.jfrog.io/zowe/libs-release/org/zowe/apiml/sdk/onboarding-enabler-java/) for latest stable versions. Alternatively, if you decide to build the API ML from source, it is necessary to publish the enabler artifact to your Artifactory. Publish the enabler artifact by using the _Gradle_ tasks provided in the source code.
 :::
 
 ### Gradle build automation system
@@ -384,9 +388,10 @@ logging:
 ### SAF Keyring configuration
 
 You can choose to use a SAF keyring instead of keystore and truststore for storing certificates.
-For information about required certificates, see [Zowe API ML TLS requirements](./zowe-api-mediation-layer-security-overview.md#zowe-api-ml-tls-requirements). For information about running Java on z/OS with a keyring, see [SAF Keyring](./certificate-management-in-zowe-apiml.md). Make sure that the enabler can access and read the keyring. Please refer to documentation of your security system for details.
+For information about required certificates, see [Zowe API ML TLS requirements](./api-ml-tls-requirements.md#zowe-api-ml-tls-requirements). For information about running Java on z/OS with a keyring, see [SAF Keyring](./certificate-management-in-zowe-apiml.md). Make sure that the enabler can access and read the keyring. Refer to documentation of your security system for details.
 
 The following example shows enabler configuration with keyrings: 
+
 ```
 ssl:
     keyAlias: localhost
@@ -423,13 +428,17 @@ Use the following procedure to add Swagger API documentation to your project.
 
 **Follow these steps:**
 
-1. Add a SpringFox Swagger dependency.
+1. Add the springdoc dependency.
 
     * For _Gradle_, add the following dependency in `build.gradle`:
 
         ```groovy
-        implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.6'
+        implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1'
         ```
+
+        :::note
+        springdoc 3.x is the Spring Boot 4 line. springdoc 2.x fails at startup on Spring Boot 4.
+        :::
 
       * For _Maven_, add the following dependency in `pom.xml`:
     
@@ -437,7 +446,7 @@ Use the following procedure to add Swagger API documentation to your project.
           <dependency>
              <groupId>org.springdoc</groupId>
              <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-             <version>2.8.6</version>
+             <version>3.1.1</version>
           </dependency>
           ```
 

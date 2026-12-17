@@ -48,7 +48,7 @@ The full URL follows the format: `https://<gateway-hostname>:<gateway-port>/gate
 **Example:**
 
 ```bash
-curl -v -c - -X POST "https://<gateway-hostname>:<gateway-port>/gateway/api/v1/auth/login" -d "{ \"username\": \"zowe\", \"password\": \"password\"}"
+curl -X POST https://<gateway_hostname>:<gateway_port>/gateway/api/v1/auth/refresh -v --cert user.cer --key user.key -H "Cookie: apimlAuthenticationToken=eyJra...."
 ```
 
 :::note
@@ -186,6 +186,8 @@ The new token overwrites the old cookie with a Set-Cookie header. As part of the
 :::note Notes:
 - The endpoint is disabled by default. For more information, see [Enable JWT endpoint](./api-mediation/configuration-jwt.md#enabling-a-jwt-refresh-endpoint).
 - The endpoint is protected by a client certificate.
+- Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). The response contains no ZWE message, and the error does not indicate an SAF authorization failure.
+- Verify that the client presents a certificate issued by a CA in the Gateway truststore. This is the current behavior and a dedicated error message is tracked in [zowe/api-layer#5063](https://github.com/zowe/api-layer/issues/5063). The `auth/ticket` endpoint has the same requirement. For more information, see [Requesting a PassTicket](#requesting-a-passticket).
 - The refresh request requires the token in one of the following formats:
   - Cookie named `apimlAuthenticationToken`.
   - Bearer authentication
@@ -217,7 +219,7 @@ HTTP/1.1 204
 Set-Cookie: apimlAuthenticationToken=eyJhbGciOiJSUzI1NiJ9...; Path=/; Secure; HttpOnly
 ```
 
-The outpu explains the status of the JWTs involved:
+The output explains the status of the JWTs involved:
 
 * **Status Code HTTP/1.1 204**  
 Just like the login flow, the `204` No Content status means the server successfully authorized the request and performed the action without needing to return a JSON response body.
@@ -227,6 +229,35 @@ The Set-Cookie header contains a brand new `apimlAuthenticationToken`. Because t
 
 * **Invalidation of the Old JWT**  
 While not explicitly visible in the string text of the cookie itself, the context of a successful `204` response at this endpoint indicates that the previous JWT is now invalidated and can no longer be used for authentication.
+
+## Requesting a PassTicket
+
+API clients can request a PassTicket for the user associated with a valid JWT.
+
+Use the `auth/ticket` endpoint to generate a PassTicket. The full path of the `auth/ticket` endpoint appears as the following URL:
+
+```
+https://<gateway-hostname>:<gateway-port>/gateway/api/v1/auth/ticket
+```
+
+Send a `POST` request with a JSON body that contains the `applicationName` parameter, which is the name of the application (APPLID) for which the PassTicket is generated. If the parameter is missing, the request returns HTTP `400`. The response is a JSON object that contains the generated `ticket`, together with the `userId`, `applicationName`, and `token` that the ticket was generated for.
+
+```bash
+curl -X POST "https://<gateway-hostname>:<gateway-port>/gateway/api/v1/auth/ticket" \
+  --cert <client-cert.pem> --key <client-key.pem> \
+  -H "Authorization: Bearer <jwt>" \
+  -H "Content-Type: application/json" \
+  -d '{"applicationName": "<APPLID>"}'
+```
+
+:::note Notes:
+- The endpoint is protected by a client certificate.
+- Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). The response contains no ZWE message, and the error does not indicate an SAF authorization failure.
+- Verify that the client presents a certificate issued by a CA in the Gateway truststore. This is the current behavior and a dedicated error message is tracked in [zowe/api-layer#5063](https://github.com/zowe/api-layer/issues/5063). The `auth/refresh` endpoint has the same requirement. For more information, see [Refreshing the JWT](#refreshing-the-jwt).
+- The ticket request requires the token in one of the following formats:
+    - Cookie named `apimlAuthenticationToken`.
+    - Bearer authentication
+:::
 
 ## Token format
 
@@ -251,3 +282,23 @@ The JWT must use the RS256 signature algorithm. The secret used to sign the JWT 
 ```
 
 
+## Verifying the JWT signature
+
+API ML signs the authentication JWT with an asymmetric private key that is generated during Zowe keystore configuration, using the RS256 signature algorithm.
+
+* **Private key location**  
+The private key is stored under the alias `localhost` in the PKCS12 keystore at `${KEYSTORE_DIRECTORY}/localhost/localhost.keystore.p12`. The Gateway reads the public key that is required to validate the JWT signature from the keystore.
+
+* **Public key verification**  
+Third-party applications can validate the JWT signature programmatically by retrieving the public key from one of the following Gateway endpoints:
+    * `/gateway/api/v1/auth/keys/public` returns the public key in PEM format.
+    * `/gateway/api/v1/auth/keys/public/all` and `/gateway/api/v1/auth/keys/public/current` return a JSON Web Key Set in [JWK format](https://datatracker.ietf.org/doc/html/rfc7517).
+
+## z/OSMF JSON Web Token support
+
+You can enable your z/OSMF instance to support JWTs. For more information, see [Enabling JSON Web Token support](https://www.ibm.com/docs/en/zos/3.1.0?topic=configurations-enabling-json-web-token-support) in the IBM documentation. In this case, API ML adopts and passes through the JWT that z/OSMF generates, instead of generating a unique Zowe JWT.
+
+With this setup:
+
+* The core authentication endpoints `/gateway/api/v1/auth/login` and `/gateway/auth/check` remain fully functional and work in the same way with or without z/OSMF JWT.
+* The Gateway endpoints `/gateway/api/v1/auth/keys/public/all` and `/gateway/api/v1/auth/keys/public/current` serve the z/OSMF JSON Web Key (JWK) dynamically, so that clients can verify token signatures natively.

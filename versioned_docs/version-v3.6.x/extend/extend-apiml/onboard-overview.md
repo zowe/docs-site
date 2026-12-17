@@ -20,13 +20,15 @@ This Onboarding Overview article addresses the following topics:
 
 Ensure that you meet the following prerequisites before you onboard your service:
 
-- **A running instance of Zowe**  
-**Note**: For [static onboarding](onboard-static-definition.md), access to Zowe runtime is required to create the static service definition.
+- **A running instance of Zowe**   
+    * For [static onboarding](onboard-static-definition.md), access to Zowe runtime is required to create the static service definition.
+
+    * If you do not have a running instance, you can install Zowe or run API ML locally. For more information about setting up a development environment, see [Quick Start for Development](./quick-start-for-development.md).
   
 - **A certificate configuration compatible with Zowe**  
     Zowe uses secured communication over TLSv1.2. As such, you must provide a certificate that is trusted by Zowe, as well as the certificate(s) required to trust Zowe services. Ensure that the certificate Subject contains a valid **Common Name (CN)** representing your server's hostname.
 
-   For more information, see [Certificate management in API Mediation Layer](../extend-apiml/certificate-management-in-zowe-apiml.md) and [Zowe API ML TLS requirements](./zowe-api-mediation-layer-security-overview.md#zowe-api-ml-tls-requirements)
+   For more information, see [Certificate management in API Mediation Layer](../extend-apiml/certificate-management-in-zowe-apiml.md) and [Zowe API ML TLS requirements](./api-ml-tls-requirements.md#zowe-api-ml-tls-requirements)
   
 - **A REST API-enabled service to onboard**  
     If you do not have a specific REST API service, you can use the [sample service](#sample-rest-api-service). 

@@ -56,11 +56,11 @@ In single-service deployment mode, jobname filters require updating, and rules a
 
 Single-service deployment mode runs all API ML components in a single JVM process. For backward compatibility reasons, this single JVM process handles connections to both the Gateway Service and the Discovery Service ports.
 
-The single-service API ML address space uses ports defined in `components.gateway.port` and `components.discovery.port` (defaults 7554 and 7553).
+The single-service API ML address space uses ports defined in `components.gateway.port` and `components.discovery.port` (defaults `7554` and `7553`). The Discovery port is served by a separate listener whose bind address is configurable. The default binding of `0.0.0.0` does not make this port reachable only internally.
 
 Update the network permissions to reflect this change. Ensure that both ports are under z/OS address space `ZWE1AG`.
 
-The remaining ports described under the `API Mediation Layer` category in the multi-service deployment section of article [Address Network Requirements](../address-network-requirements.md#component-ports) (defaults 7552, 7555, and 7558) are no longer used in single-service deployment mode. 
+The remaining ports described under the `API Mediation Layer` category in the multi-service deployment section of article [Address Network Requirements](../address-network-requirements.md#component-ports) (defaults 7552, 7555, and 7558) are no longer used in single-service deployment mode. ZAAS (default port 7558 and jobname suffix `AZ` in multi-service mode) is not a separate service in single-service mode. Its authentication functionality is embedded in the single-service address space.
 
 :::note
 In single-service deployment mode, the Caching Service is enabled by default, and **`infinispan` is the required storage option**. Startup validation rejects the `inMemory`, `redis`, and `VSAM` storage modes. The `inMemory`, `redis`, and `VSAM` storage modes apply only to supported multi-service deployments. Note that the `infinispan` storage solution requires additional ports. For more information, see [Caching Service Infinispan ports](../address-network-requirements.md#caching-service-infinispan-ports).
@@ -84,6 +84,10 @@ In single-service deployment mode, the message is printed under `ZWE1AG`:
 ```
 
 Note that the message code `ZWEAM000I` remains unchanged.
+
+### Stopping and starting components
+
+In single-service deployment mode, the Gateway, Discovery Service, API Catalog, Caching Service, and embedded authentication run in one JVM process under the jobname suffix `AG`. Embedded services cannot be stopped or started independently. To restart any of them, stop and start the entire single-service address space.
 
 :::note
 This change affects only logs printed to spool or USS files. WTOs remain unchanged.
