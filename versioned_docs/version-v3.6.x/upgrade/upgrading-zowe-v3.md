@@ -373,7 +373,7 @@ Stop your running Zowe instance before you replace the runtime files, data sets,
   <details>
   <summary>Click here for an example of how to upgrade with SMP/E. </summary>
 
-When you upgrade Zowe with a PTF through SMP/E, the sample JCL jobs create the runtime directory for you. You do not need to reconfigure Zowe manually. Applying the PTF updates the runtime.
+When you upgrade Zowe with a PTF through SMP/E, the PTF updates SMP/E-managed libraries and the Zowe runtime libraries. After the PTF is applied, compare your existing `zowe.yaml` with `example-zowe.yaml` for v3.6, and add any new or changed properties to your `zowe.yaml`.
 
 For the full JCL and detailed instructions, see the readme that ships with the PTF package, `ZOWE.AZWE003.UO06684.readme.htm`, which is included in your SMP/E download package.
 
@@ -395,14 +395,14 @@ For the full JCL and detailed instructions, see the readme that ships with the P
     ```
 
      - If the file exists, continue to the next step.
-     - If the file does not exist, the SMP/E cleanup script cannot determine which files belong to the previous version. Before you APPLY the PTF, delete the shared library directory manually:
+     - If the file does not exist, the SMP/E cleanup script (`ZWESHPAX`) cannot determine which files belong to the previous version. `ZWESHPAX` treats the system as a clean GA installation, logs `No cleanup actions required`, and extracts the new JAR files on top of the old ones. Before you APPLY the PTF, delete the shared library directory manually:
 
     ```
     rm -rf /usr/lpp/zowe/components/apiml-common-lib/bin/BOOT-INF/lib
     ```
 
     :::caution
-    Do not skip this deletion. If old and new JAR versions co-exist, API ML fails to start after the PTF is applied, even though the SMP/E APPLY job ends with RC=00.
+    Do not skip this deletion. If old and new JAR versions co-exist, API ML fails to start after the PTF is applied, even though the SMP/E APPLY job ends with RC=00. For symptoms and recovery, see [API Mediation Layer fails to start with NoSuchMethodError after applying v3.6 SMP/E PTFs](../troubleshoot/troubleshoot-zos-startup.md#api-mediation-layer-fails-to-start-with-nosuchmethoderror-after-applying-v36-smpe-ptfs).
     :::
     
 
@@ -615,6 +615,9 @@ If you installed Zowe from the convenience build (PAX file), install the v3.6 bu
    Infinispan virtual threads are turned off by default. On z/OS, leave the `components.caching-service.storage.infinispan.useVirtualThreads` property set to `false`. If you set the property to `true` on z/OS, the Caching Service issues a warning at startup, and virtual threads can stall Caching Service clustering in HA mode.
    :::
 
+6. **If API ML fails to start after an SMP/E upgrade, remove duplicate JAR files.**  
+   See [API Mediation Layer fails to start with NoSuchMethodError after applying v3.6 SMP/E PTFs](../troubleshoot/troubleshoot-zos-startup.md#api-mediation-layer-fails-to-start-with-nosuchmethoderror-after-applying-v36-smpe-ptfs).
+
 ## Verifying the upgrade
 
 After Zowe v3.6 starts, use the following checklist to confirm that the upgrade is successful.
@@ -631,6 +634,7 @@ After Zowe v3.6 starts, use the following checklist to confirm that the upgrade 
 - If your services use URLs with encoded characters (`%2F`, `%5C`, `%25`, `%2E`, or semicolons), confirm that requests to them still succeed, or that `components.gateway.apiml.security.enableStrictUrlValidation` is set to `false`.
 - Confirm z/OSMF is reachable through the API Gateway by the `/ibmzosmf` route, not `/zosmf`. Note that the `/ibmzosmf` route was introduced with the release of v3 and is not specific to the v3.6 upgrade.
 - (HA installations only) Confirm that on startup, Zowe creates `.zowe-<haInstance>-merged.yaml` in the workspace `.env` directory, and that `ZWE_HA_INSTANCE_CONFIG` points to that file. For more information about HA upgrades, see [Upgrading Zowe in HA for zero downtime](./upgrade-zowe-no-downtime.md).
+- (SMP/E installations only) Confirm that `<runtime-directory>/components/apiml-common-lib/bin/BOOT-INF/lib` contains only one version of each library, with no duplicate JAR files such as both `spring-boot-3.5.x.jar` and `spring-boot-4.x.x.jar`. SMP/E RC=00 and a launcher status of `0` do not indicate this problem. See [API Mediation Layer fails to start with NoSuchMethodError after applying v3.6 SMP/E PTFs](../troubleshoot/troubleshoot-zos-startup.md#api-mediation-layer-fails-to-start-with-nosuchmethoderror-after-applying-v36-smpe-ptfs).
 
 ## Configuration changes in Zowe v3
 
