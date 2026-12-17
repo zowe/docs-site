@@ -9,6 +9,7 @@ module.exports = {
       link: { type: "doc", id: "whats-new/release-notes/release-notes-overview" },
       collapsed: false,
       items: [
+        "whats-new/release-notes/v3_7_1", 
         {
           type: "category", // doc(default), 'link'(external links), 'ref'(page without without sidebar)
           label: "Version 3.7.0",
@@ -1057,7 +1058,7 @@ module.exports = {
     {
       type: "link",
       label: "Third Party Software Requirements",
-      href: "https://github.com/zowe/docs-site/tree/master/tpsr/tpsr-v3.7.x.md",
+      href: "https://github.com/zowe/docs-site/tree/master/tpsr/tpsr-v3.7.1.md",
     },
   ],
 }
