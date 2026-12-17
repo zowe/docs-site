@@ -3,8 +3,11 @@ import Head from "@docusaurus/Head";
 import MDXComponents from "../MDXComponents";
 import { MDXProvider } from "@mdx-js/react";
 import {
+  useActivePlugin,
   useDoc,
+  useDocVersionSuggestions,
   useDocsVersion,
+  useVersions,
 } from "@docusaurus/plugin-content-docs/client";
 import { useTitleFormatter } from "@docusaurus/theme-common/internal";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
@@ -14,10 +17,7 @@ import DocVersionBanner from "@theme/DocVersionBanner";
 import TOC from "@theme/TOC";
 import clsx from "clsx";
 import styles from "./styles.module.css";
-import {
-  useActivePlugin,
-  useVersions,
-} from "@docusaurus/plugin-content-docs/client";
+import { getCanonicalUrl } from "./canonical";
 import DocsInfo from "./DocsInfo";
 import DocsRating from "./DocsRating";
 
@@ -48,6 +48,19 @@ export const DocContent = ({ Content, contentRef, readingTimeInWords }) => {
   } = metadata;
 
   const versions = useVersions(pluginId);
+  const { latestDocSuggestion, latestVersionSuggestion } =
+    useDocVersionSuggestions(pluginId);
+  const latestVersionMainDoc = latestVersionSuggestion?.docs?.find(
+    (doc) => doc.id === latestVersionSuggestion.mainDocId
+  );
+  const canonicalUrl = getCanonicalUrl({
+    siteUrl,
+    permalink,
+    isCurrentVersion: versionMetadata.isLast,
+    latestDocPath: latestDocSuggestion?.path,
+    latestVersionMainDocPath: latestVersionMainDoc?.path,
+    latestVersionPath: latestVersionSuggestion?.path,
+  });
 
   const showVersionBadge = versions.length > 1;
   const metaTitle = useTitleFormatter().format(title);
@@ -72,8 +85,9 @@ export const DocContent = ({ Content, contentRef, readingTimeInWords }) => {
         {metaImage && (
           <meta name="twitter:image:alt" content={`Image for ${title}`} />
         )}
-        {permalink && <meta property="og:url" content={siteUrl + permalink} />}
-        {permalink && <link rel="canonical" href={siteUrl + permalink} />}
+        {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+        {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+        {versionMetadata.noIndex && <meta name="robots" content="noindex" />}
       </Head>
 
       <div className="row">
