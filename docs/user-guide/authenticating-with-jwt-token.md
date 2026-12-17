@@ -186,7 +186,8 @@ The new token overwrites the old cookie with a Set-Cookie header. As part of the
 :::note Notes:
 - The endpoint is disabled by default. For more information, see [Enable JWT endpoint](./api-mediation/configuration-jwt.md#enabling-a-jwt-refresh-endpoint).
 - The endpoint is protected by a client certificate.
-- Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). The response contains no ZWE message, and the error does not indicate an SAF authorization failure. Verify that the client presents a certificate issued by a CA in the Gateway truststore. This is the current behavior and a dedicated error message is tracked in [zowe/api-layer#5063](https://github.com/zowe/api-layer/issues/5063). The `auth/ticket` endpoint has the same requirement. For more information, see [Requesting a PassTicket](#requesting-a-passticket).
+- Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). The response contains no ZWE message, and the error does not indicate an SAF authorization failure.
+- Verify that the client presents a certificate issued by a CA in the Gateway truststore. This is the current behavior and a dedicated error message is tracked in [zowe/api-layer#5063](https://github.com/zowe/api-layer/issues/5063). The `auth/ticket` endpoint has the same requirement. For more information, see [Requesting a PassTicket](#requesting-a-passticket).
 - The refresh request requires the token in one of the following formats:
   - Cookie named `apimlAuthenticationToken`.
   - Bearer authentication
@@ -251,7 +252,8 @@ curl -X POST "https://<gateway-hostname>:<gateway-port>/gateway/api/v1/auth/tick
 
 :::note Notes:
 - The endpoint is protected by a client certificate.
-- Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). The response contains no ZWE message, and the error does not indicate an SAF authorization failure. Verify that the client presents a certificate issued by a CA in the Gateway truststore. This is the current behavior and a dedicated error message is tracked in [zowe/api-layer#5063](https://github.com/zowe/api-layer/issues/5063). The `auth/refresh` endpoint has the same requirement. For more information, see [Refreshing the JWT](#refreshing-the-jwt).
+- Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). The response contains no ZWE message, and the error does not indicate an SAF authorization failure.
+- Verify that the client presents a certificate issued by a CA in the Gateway truststore. This is the current behavior and a dedicated error message is tracked in [zowe/api-layer#5063](https://github.com/zowe/api-layer/issues/5063). The `auth/refresh` endpoint has the same requirement. For more information, see [Refreshing the JWT](#refreshing-the-jwt).
 - The ticket request requires the token in one of the following formats:
     - Cookie named `apimlAuthenticationToken`.
     - Bearer authentication

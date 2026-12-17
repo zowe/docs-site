@@ -72,7 +72,8 @@ The `auth/ticket` endpoint generates a PassTicket for the user associated with a
    :::note Notes:
   
    - The endpoint is protected by a client certificate. 
-   - Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). The response contains no ZWE message, and the error does not indicate an SAF authorization failure. Verify that the client presents a certificate issued by a CA in the Gateway truststore. The `auth/refresh` endpoint has the same requirement.
+   - Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). The response contains no ZWE message, and the error does not indicate an SAF authorization failure. 
+   - Verify that the client presents a certificate issued by a CA in the Gateway truststore. The `auth/refresh` endpoint has the same requirement.
    :::
   
   The ticket request requires the token in one of the following formats:  
@@ -88,8 +89,9 @@ The `auth/ticket` endpoint generates a PassTicket for the user associated with a
 
   :::note Notes:
   
-   - The endpoint is disabled by default. For more information, see [Enable JWT token endpoint](../../user-guide/api-mediation/configuration-jwt.md#enabling-a-jwt-token-refresh-endpoint).
-   - The endpoint is protected by a client certificate. Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). The response contains no ZWE message, and the error does not indicate an SAF authorization failure. Verify that the client presents a certificate issued by a CA in the Gateway truststore. The `auth/ticket` endpoint has the same requirement.
+   - The endpoint is disabled by default. For more information, see [Enable JWT token endpoint](../../user-guide/api-mediation/configuration-jwt.md#enabling-a-jwt-refresh-endpoint).
+   - The endpoint is protected by a client certificate. Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). The response contains no ZWE message, and the error does not indicate an SAF authorization failure. 
+   - Verify that the client presents a certificate issued by a CA in the Gateway truststore. The `auth/ticket` endpoint has the same requirement.
    :::
 
   The refresh request requires the token in one of the following formats:
