@@ -69,11 +69,15 @@ The full path of the `auth/query` endpoint appear as `https://{gatewayUrl}:   {g
 - **`auth/ticket`**  
 The `auth/ticket` endpoint generates a PassTicket for the user associated with a token. The full path of the `auth/ticket` endpoint appears as `https://{gatewayUrl}:{gatewayPort}/gateway/api/v1/auth/ticket`.
 
-  This endpoint is protected by a client certificate.
-  The ticket request requires the token in one of the following formats:
+   :::note Notes:
   
-  - Cookie named `apimlAuthenticationToken`.
-  - Bearer authentication
+   - The endpoint is protected by a client certificate. 
+   - Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). The response contains no ZWE message, and the error does not indicate an SAF authorization failure. Verify that the client presents a certificate issued by a CA in the Gateway truststore. The `auth/refresh` endpoint has the same requirement.
+   :::
+  
+  The ticket request requires the token in one of the following formats:  
+    - Cookie named `apimlAuthenticationToken`.
+    - Bearer authentication
   
   The request takes the `applicationName` parameter, which is the name of the application for which the PassTicket should be generated. Supply this parameter.
 
@@ -82,10 +86,11 @@ The `auth/ticket` endpoint generates a PassTicket for the user associated with a
 - **`auth/refresh`**  
  The `auth/refresh` endpoint generates a new token for the user based on valid jwt token. The full path of the `auth/refresh` endpoint appears as `https://{gatewayUrl}:{gatewayPort}/gateway/api/v1/auth/refresh`. The new token overwrites the old cookie with a `Set-Cookie` header. As part of the process, the old token gets invalidated and is no longer usable.
 
-  **Notes:** 
+  :::note Notes:
   
    - The endpoint is disabled by default. For more information, see [Enable JWT token endpoint](../../user-guide/api-mediation/configuration-jwt.md#enabling-a-jwt-token-refresh-endpoint).
-   - The endpoint is protected by a client certificate. Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). This is not an authorization failure. The request carries no ZWE message. Verify that the client presents a certificate issued by a CA in the Gateway truststore.
+   - The endpoint is protected by a client certificate. Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). The response contains no ZWE message, and the error does not indicate an SAF authorization failure. Verify that the client presents a certificate issued by a CA in the Gateway truststore. The `auth/ticket` endpoint has the same requirement.
+   :::
 
   The refresh request requires the token in one of the following formats:
   

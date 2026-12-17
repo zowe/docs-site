@@ -186,7 +186,7 @@ The new token overwrites the old cookie with a Set-Cookie header. As part of the
 :::note Notes:
 - The endpoint is disabled by default. For more information, see [Enable JWT endpoint](./api-mediation/configuration-jwt.md#enabling-a-jwt-refresh-endpoint).
 - The endpoint is protected by a client certificate.
-- Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). This is not an authorization failure. The request carries no ZWE message. Verify that the client presents a certificate issued by a CA in the Gateway truststore. For the equivalent PassTicket endpoint, see [Requesting a PassTicket](#requesting-a-passticket).
+- Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). The response contains no ZWE message, and the error does not indicate an SAF authorization failure. Verify that the client presents a certificate issued by a CA in the Gateway truststore. This is the current behavior and a dedicated error message is tracked in [zowe/api-layer#5063](https://github.com/zowe/api-layer/issues/5063). The `auth/ticket` endpoint has the same requirement. For more information, see [Requesting a PassTicket](#requesting-a-passticket).
 - The refresh request requires the token in one of the following formats:
   - Cookie named `apimlAuthenticationToken`.
   - Bearer authentication
@@ -239,11 +239,19 @@ Use the `auth/ticket` endpoint to generate a PassTicket. The full path of the `a
 https://<gateway-hostname>:<gateway-port>/gateway/api/v1/auth/ticket
 ```
 
-The request takes the `applicationName` parameter, which is the name of the application for which the PassTicket is generated. The response is a JSON object that contains information associated with the ticket.
+Send a `POST` request with a JSON body that contains the `applicationName` parameter, which is the name of the application (APPLID) for which the PassTicket is generated. If the parameter is missing, the request returns HTTP `400`. The response is a JSON object that contains the generated `ticket`, together with the `userId`, `applicationName`, and `token` that the ticket was generated for.
 
-:::note
+```bash
+curl -X POST "https://<gateway-hostname>:<gateway-port>/gateway/api/v1/auth/ticket" \
+  --cert <client-cert.pem> --key <client-key.pem> \
+  -H "Authorization: Bearer <jwt>" \
+  -H "Content-Type: application/json" \
+  -d '{"applicationName": "<APPLID>"}'
+```
+
+:::note Notes:
 - The endpoint is protected by a client certificate.
-- Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). This is not an authorization failure — the request carries no ZWE message. Verify that the client presents a certificate issued by a CA in the Gateway truststore.
+- Without a valid, trusted client certificate, the request returns HTTP `403` with an empty body (shown as `null` by many HTTP clients). The response contains no ZWE message, and the error does not indicate an SAF authorization failure. Verify that the client presents a certificate issued by a CA in the Gateway truststore. This is the current behavior and a dedicated error message is tracked in [zowe/api-layer#5063](https://github.com/zowe/api-layer/issues/5063). The `auth/refresh` endpoint has the same requirement. For more information, see [Refreshing the JWT](#refreshing-the-jwt).
 - The ticket request requires the token in one of the following formats:
     - Cookie named `apimlAuthenticationToken`.
     - Bearer authentication
