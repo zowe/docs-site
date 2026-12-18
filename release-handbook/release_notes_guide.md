@@ -61,6 +61,8 @@ Zowe Version 2.3.0 contains the enhancements that are described in the following
 
 #### Zowe Remote SSH (ZRS)
 
+- See the [Zowe Remote SSH](https://github.com/zowe/zowe-explorer-vscode/blob/release/3.7/packages/zowex-for-zowe-explorer/CHANGELOG.md) changelog for updates included in this release.
+
 ### Zowe Explorer plug-in for IntelliJ IDEA
 
 - See the [Zowe Explorer plug-in for IntelliJ IDEA](https://github.com/zowe/zowe-explorer-intellij/blob/release/v2.4.0/CHANGELOG.md) changelog for updates included in this release.
