@@ -12,7 +12,7 @@ Items marked **Required** are required for an application to be conformant. Item
 | 2b | v3 | x | | | b. Static Definition |
 | 3 | v3 | x | | | The service must provide a default service ID that is prefixed by the organization/provider name.<br />Examples of compliant service IDs: zowemonitoring, bcmjclcheck, ibmims, rocketterasam<br />Examples of non-compliant service IDs: jclcheck, myims, mydb2<br />Note: The service ID is part of the URL |
 | 4 | v3 | x | | | The service ID must be configurable externally after deployment |
-| 5 | v3 | x | | | The service ID must be written in lower case, contain no symbols other than hyphen, and is limited to 63 characters |
+| 5 | v3 | x | | | The service ID must be written in lower case, contain only letters, digits and hyphens, start and end with a letter or digit, and be limited to 63 characters |
 | 6 | v3 | x | | | Services must provide API ID to provide grouping of APIs provided by multiple services. The API ID is for example used for Automated CLI Client Configuration. The API ID must be prefixed by the organization/provider name. Example of the API ID: zowe.apiml.apicatalog<br />Note: API ID isn't part of the URL |
 | 7 | v3 | x | | | The published service URL must follow the gateway URL conventions |
 | 8 | | | | | **Versioned:** For versioned APIs, service URLs must contain a service ID in the first place in the path, before the service version (all formats). Example formats (mark only one section - Versioned or Non-Versioned): |
@@ -63,7 +63,7 @@ Items marked **Required** are required for an application to be conformant. Item
 
 | Item | Version | Required | Best Practice | Conformant | Criteria |
 |------|---------|----------|---------------|------------|----------|
-| 24 | v3 | x | | | Resources are protected by SAF authorization. All Single-Sign-On methods under item 23 are based on SAF authentication. |
+| 24 | v3 | x | | | Resources are protected by SAF authorization. All Single-Sign-On methods under item 25 are based on SAF authentication. |
 | 25 | | | | | Services support Single-Sign-On using at least one of the following methods (mark which apply, (a), (b) or (c)): |
 | 25a | v3 | x | | | (a) Services accept PassTickets in the Authorization header of the HTTP requests using the basic authentication scheme (httpBasicPassTicket). |
 | 25b | v3 | x | | | (b) Services accept Zowe JWT token in the cookie (zoweJwt) |
@@ -105,7 +105,7 @@ Items marked **Required** are required for an application to be conformant. Item
 | 38 | v3 | | x | | It's recommended to define "title" and "description" in the extension manifest. |
 | 39 | v3 | | x | | It's recommended to define "build" in the extension manifest to describe the source code information from version control systems. |
 | 40 | v3 | | x | | The extension is suggested to define "commands.install", "commands.configure", and/or "commands.start" to instruct Zowe how to install, configure or start in Zowe context. |
-| 41 | v3 | | x | | If the extension contains services that will be registered under API-ML, those services MUST be defined as entries of "apimlServices" in the extension manifest. |
+| 41 | v3 | x | | | If the extension contains services that will be registered under API-ML, those services MUST be defined as entries of "apimlServices" in the extension manifest. |
 
 ## Support
 
