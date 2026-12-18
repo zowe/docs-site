@@ -249,7 +249,7 @@ Validation fails if a service does not provide intermediate CA certificates to t
 
 #### Procedure if the service is not trusted
 
-If your service is not trusted, you may receive a response with the HTTP status code [502 Bad Gateway](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/502) and a JSON response in the standardized format for error messages. The following request is an example of when this error response may occur.
+If your service is not trusted, you may receive a response with the HTTP status code [500 Internal Server Error](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500) and a JSON response in the standardized format for error messages. The following request is an example of when this error response may occur.
 
 **Example:**
 
@@ -260,22 +260,22 @@ http --verify=$KEYSTORE_DIRECTORY/local_ca/localca.cer GET https://<gatewayHost>
 In this example, you receive a similar response:
 
 ```
-    HTTP/1.1 502
+    HTTP/1.1 500
     Content-Type: application/json;charset=UTF-8
 
     {
         "messages": [
             {
-                "messageContent": "The certificate of the service accessed by HTTPS using URI '/<untrustedService>/api/v1/greeting' is not trusted by the API Gateway: sun.security.validator.ValidatorException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target",
-                "messageKey": "apiml.common.tlsError",
-                "messageNumber": "AML0105",
+                "messageContent": "There was a TLS request error accessing the URL 'https://<gatewayHost>:<port>/<untrustedService>/api/v1/greeting': 'PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target'",
+                "messageKey": "org.zowe.apiml.common.tlsError",
+                "messageNumber": "ZWEAM511E",
                 "messageType": "ERROR"
             }
         ]
     }
 ```
 
-The message has the key `apiml.common.tlsError`, and message number `AML0105`. The content explains details about the message.
+The message has the key `org.zowe.apiml.common.tlsError`, and message number `ZWEAM511E`. The content explains details about the message. For the possible reasons and actions, see [ZWEAM511E](../../troubleshoot/troubleshoot-apiml-error-codes.md#zweam511e) in the API ML error message catalog.
 
 If you receive this message, import the certificate of your service or the CA that signed it to the truststore of the API Mediation Layer as described previously.
 
