@@ -537,3 +537,12 @@ You can optionally set the level to `TRACE`, `WARN`, `ERROR`, or `OFF` depending
 Using per-package log levels is the recommended approach for troubleshooting specific issues in production, as these log levels prevent the large log volumes which may result from setting the root level to `DEBUG`.
 :::
 
+## Related topics
+
+For related information about API ML log messages, observability, and securing the endpoints that you use for troubleshooting, see the following articles:
+
+* [Error Message Codes](../../troubleshoot/troubleshoot-apiml-error-codes.md): Reasons and actions for the message IDs (such as `ZWEAM511E`) that appear in API ML logs.
+* [Configuring API ML observability](./observability/configuring-apiml-observability.md): Send API ML telemetry, including log signals, to an OpenTelemetry collector.
+* [Customizing and interpreting API ML OpenTelemetry log signals](./observability/using-observability/customizing-and-interpreting-apiml-otel-log-signals.md): Control and read the log signals that API ML emits.
+* [Configuring SAF resource checking](./configuration-saf-resource-checking.md): Authorization for protected endpoints such as `/application/loggers`, which requires `CONTROL` access to `APIML.DEBUG` on the API Gateway.
+* [Configuring health check, information, and version endpoint protection](./configuration-health-endpoint-protection.md): Authentication requirements for the health, info, and version endpoints.
