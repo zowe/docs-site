@@ -31,7 +31,7 @@ Items marked **Required** are required for an application to be conformant. Item
 | 9c | v3 | x | | | c. Adding the static API definition YAML file path to zowe.yaml |
 
 ## REST API Documentation
-
+ 
 | Item | Version | Required | Best Practice | Conformant | Criteria |
 |------|---------|----------|---------------|------------|----------|
 | 10 | v3 | x | | | Documentation is Swagger/Open API 2.0/Open API 3.0 compliant in case of GraphQL API please provide Swagger with one endpoint e.g. the GraphQL. This will be improved in V4. |
