@@ -71,7 +71,7 @@ The maximum number of threads
 **Default:** Up to 200 threads
 
 :::note
-These are Spring Boot environment overrides passed to every Java service, not dedicated zowe.yaml properties. Updating these environment values impacts all Java-based services running as part of the Zowe Server.
+These are not dedicated `zowe.yaml` properties. Variables in `zowe.environments` are set as plain environment variables for every Zowe component. Spring Boot reads these values through its standard environment variable mapping, so updating these values affects all Spring Boot services running as part of the Zowe Server.
 :::
 
 The following example shows the configuration of all applicable parameters:
