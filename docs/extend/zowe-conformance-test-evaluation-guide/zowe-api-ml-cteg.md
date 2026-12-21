@@ -8,8 +8,8 @@ Items marked **Required** are required for an application to be conformant. Item
 |------|---------|----------|---------------|------------|----------|
 | 1 | v3 | x | | | The product or applications that extends Zowe API ML must provide at least one API service registered with the Zowe API ML Discovery Service |
 | 2 | | | | | A service must be registered using one of the following methods (mark which one applies, (a) or (b)): |
-| 2a | v3 | | x | | a. Dynamic Registration |
-| 2b | v3 | x | | | b. Static Definition |
+| 2a | v3 | | x | | a. Dynamic Registration (best practice) |
+| 2b | v3 | x | | | b. Static Definition (minimum requirement) |
 | 3 | v3 | x | | | The service must provide a default service ID that is prefixed by the organization/provider name.<br />Examples of compliant service IDs: zowemonitoring, bcmjclcheck, ibmims, rocketterasam<br />Examples of non-compliant service IDs: jclcheck, myims, mydb2<br />Note: The service ID is part of the URL |
 | 4 | v3 | x | | | The service ID must be configurable externally after deployment |
 | 5 | v3 | x | | | The service ID must be written in lower case, contain only letters, digits and hyphens, start and end with a letter or digit, and be limited to 63 characters |
@@ -105,7 +105,7 @@ Items marked **Required** are required for an application to be conformant. Item
 | 38 | v3 | | x | | It's recommended to define "title" and "description" in the extension manifest. |
 | 39 | v3 | | x | | It's recommended to define "build" in the extension manifest to describe the source code information from version control systems. |
 | 40 | v3 | | x | | The extension is suggested to define "commands.install", "commands.configure", and/or "commands.start" to instruct Zowe how to install, configure or start in Zowe context. |
-| 41 | v3 | x | | | If the extension contains services that will be registered under API-ML, those services MUST be defined as entries of "apimlServices" in the extension manifest. |
+| 41 | v3 | x | | | A general Zowe packaging requirement that applies to all components. If the extension provides API ML services (i.e. services that will be registered under API ML), those services MUST be defined as entries of "apimlServices" in the extension manifest. |
 
 ## Support
 
