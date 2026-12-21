@@ -477,7 +477,7 @@ zowe:
 Enclose the pattern in single quotes, because a YAML value cannot start with `%` unless the value is quoted.
 
 :::note
-Values in `zowe.environments` are Spring Boot environment overrides that apply to every Java service of the Zowe server, not only to API ML. For another example, see [Establishing a fixed thread pool](../address-storage-requirements.md#establishing-a-fixed-thread-pool).
+Variables in `zowe.environments` are set as plain environment variables for every Zowe component, not only API ML. Spring Boot reads `LOGGING_PATTERN` through its standard environment variable mapping, so the setting takes effect in each Spring Boot component. For another example, see [Establishing a fixed thread pool](../address-storage-requirements.md#establishing-a-fixed-thread-pool).
 :::
 
 If you provide your own `logback.xml` through `components.<component>.logging.config`, define the pattern in that file instead.
