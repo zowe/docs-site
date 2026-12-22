@@ -9,6 +9,7 @@ module.exports = {
       link: { type: "doc", id: "whats-new/release-notes/release-notes-overview" },
       collapsed: false,
       items: [
+        "whats-new/release-notes/v3_7_1", 
         {
           type: "category", // doc(default), 'link'(external links), 'ref'(page without without sidebar)
           label: "Version 3.7.0",
@@ -784,11 +785,11 @@ module.exports = {
             "extend/extend-apiml/onboard-overview",
             {
               type: "category",
-              label: "API Mediation Layer Quick start for development",
+              label: "API Mediation Layer quick start for development",
               link: { type: "doc", id: "extend/extend-apiml/quick-start-for-development" },
               items: [
                 "extend/extend-apiml/api-mediation-layer-development-setup",
-                "extend/extend-apiml/certificate-management-in-zowe-apiml",
+                "extend/extend-apiml/certificate-management-in-zowe-apiml", 
                 "extend/extend-apiml/api-ml-tls-requirements",
               ]
             },
@@ -1059,7 +1060,7 @@ module.exports = {
     {
       type: "link",
       label: "Third Party Software Requirements",
-      href: "https://github.com/zowe/docs-site/tree/master/tpsr/tpsr-v3.7.x.md",
+      href: "https://github.com/zowe/docs-site/tree/master/tpsr/tpsr-v3.7.1.md",
     },
   ],
 }
