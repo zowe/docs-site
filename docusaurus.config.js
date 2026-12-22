@@ -208,6 +208,7 @@ module.exports = {
       additionalLanguages: ["ini", "java", "properties", "groovy", "markup"],
     },
   },
+  clientModules: [require.resolve("./src/clientModules/openDetailsOnHash.js")],
   customFields: {
     latestVersion: LATEST_VERSION,
   },
