@@ -418,15 +418,15 @@ Do not skip this deletion. If old and new JAR versions co-exist, API ML fails to
 :::
 
 
-### Step 3: ACCEPT the prerequisite PTFs
+### Step 3: ACCEPT the prerequisite PTFs {#smpe-accept-prerequisites}
 
 ACCEPT the prerequisite PTFs that you previously applied. This ensures that you can cleanly RESTORE the new PTF if necessary.
 
-### Step 4: RECEIVE the PTFs {#smpe-receive-apply}
+### Step 4: RECEIVE the PTFs {#smpe-receive}
 
 RECEIVE both `UO06684` and `UO06685` into the global zone.
 
-### Step 5: APPLY the PTFs
+### Step 5: APPLY the PTFs {#smpe-apply}
 
 Submit the APPLY job with the `CHECK` operand to validate the request. When the job ends with RC=00, remove `CHECK` and resubmit the job to perform the APPLY. Each job must end with RC=00. If any job fails, resolve the failure before you continue.
 
