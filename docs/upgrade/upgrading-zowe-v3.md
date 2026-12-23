@@ -18,7 +18,7 @@ Follow the steps described in this article to ensure a smooth upgrade to Zowe v3
 
 1. [**Preparing your current Zowe instance**](#preparing-your-current-zowe-instance).
 2. [**Upgrading the runtime**](#upgrading-the-runtime) to Zowe v3.6.
-3. [**Verify the upgrade**](#verifying-the-upgrade) with the post-upgrade checklist.
+3. [**Verifying the upgrade**](#verifying-the-upgrade) with the post-upgrade checklist.
 
 :::note
 The workspace directory should be re-created only if you are using the app-server component. 
@@ -57,11 +57,11 @@ While upgrading within Zowe v3 is a minor-version upgrade, Zowe v3.6 includes se
 
 To upgrade from Zowe v3.5 or an earlier v3.x version, complete the following required tasks before you install Zowe v3.6. Make configuration changes in a copy of your `zowe.yaml` file, because v3.5 and earlier versions might ignore or reject properties that v3.6 introduces. You can complete all of the tasks while your current Zowe instance is still running. After the required tasks, review the optional properties that v3.6 introduces.
 
-### Step 1: Verify runtime levels {#verify-runtime-levels}
+### 1. Verify runtime levels
 
 Confirm that the Java version (17 or 21) and the Node.js version (18, 20, 22, or 24) meet the [prerequisites](#prerequisites-for-zowe-v36). Update `java.home` and `node.home` in `zowe.yaml` if needed.
 
-### Step 2: Decide how to handle strict URL validation {#strict-url-validation}
+### 2. Decide how to handle strict URL validation
 
 In Zowe v3.6, the API Gateway rejects requests whose URL path contains `%2F`, `%2F%2F`, `%5C`, `%25`, `%2E`, or `;`. Check whether any onboarded service or client depends on these characters. For routing options, see [Strict URL validation replaces allowEncodedSlashes](../whats-new/api-ml-v3.6-upgrade-and-security-enhancements.md#strict-url-validation-replaces-allowencodedslashes) in the article _API ML V3.6 upgrade and security enhancements_.
 
@@ -77,11 +77,11 @@ components:
 
 The Gateway-internal endpoints (`/gateway`, `/application`, `/images`, and `/v3/api-docs`) always enforce strict validation, regardless of this setting.
 
-### Step 3: Add the hosts from which services register to `zowe.network.allowedDomains` {#add-allowed-domains}
+### 3. Add the hosts from which services register to `zowe.network.allowedDomains`
 
 In Zowe v3.6, the Discovery Service validates service registration against `zowe.network.allowedDomains`. Add any domain, IP address, or CIDR range outside your `zowe.externalDomains` and `haInstances` hostnames from which services register. Otherwise, registrations from those hosts can be rejected or produce warnings. For more information, see [Configuring allowed domains and IP addresses for service registration](../user-guide/api-mediation/config-allowed-domains-for-service-reg.md) and the [Zowe YAML configuration file reference](../appendix/zowe-yaml-configuration.md).
 
-### Step 4: Update monitoring probes for actuator endpoint authentication {#actuator-authentication}
+### 4. Update monitoring probes for actuator endpoint authentication
 
 Update any monitoring probe or automation script that calls the API Gateway `/application/info` or `/application/version` endpoint without credentials, because these requests now return HTTP 401. Authenticated requests work on both v3.5 and v3.6, so you can update your probes before you upgrade. The following curl command is an example of an authenticated request:
 
@@ -93,7 +93,7 @@ For the full endpoint list, credential options, and the `components.gateway.apim
 Setting `components.gateway.apiml.health.protected: false` exposes health, information, and version metadata without authentication. Use an authenticated client whenever possible. If unauthenticated access is required, restrict access through another trusted control, such as network-level controls.
 :::
 
-### Step 5: If you use the recommended single-service deployment, set the Caching Service storage mode to Infinispan {#caching-service-infinispan-mode}
+### 5. If you use the recommended single-service deployment, set the Caching Service storage mode to Infinispan
 
 If your `zowe.yaml` explicitly sets `components.caching-service.storage.mode` to a value other than `infinispan`, such as `VSAM`, and you run or plan to run API ML in single-service deployment mode (recommended from Zowe v3.4.0), change the mode to `infinispan`. Infinispan is the default storage mode. Other storage modes are not supported in single-service deployment mode. Infinispan also requires additional ports. For more information, see the following articles:
 
@@ -376,7 +376,7 @@ After you prepare your current Zowe instance, upgrade the Zowe runtime to v3.6. 
 Stop your running Zowe instance before you replace the runtime files, data sets, or PROCLIB members. For more information about stopping Zowe, see [Starting and Stopping Zowe](../user-guide/start-zowe-zos.md).
 :::
 
-### Step 1: Upgrade the Zowe runtime to v3.6 {#install-zowe}
+### 1. Upgrade the Zowe runtime to v3.6 {#install-zowe}
 
 Use the same installation method that you used for your existing Zowe instance. If you installed with SMP/E, apply the v3.6 PTF to upgrade the existing installation. If you installed from the convenience build (PAX file), install the v3.6 build over your existing runtime and then update your custom data sets. For information about the available installation methods, see [Installing Overview](../user-guide/installing.md).
 
@@ -387,7 +387,7 @@ When you upgrade Zowe with a PTF through SMP/E, the PTF updates SMP/E-managed li
 
 For the full JCL and detailed instructions, see the readme that ships with the PTF package, `ZOWE.AZWE003.UO06684.readme.htm`, which is included in your SMP/E download package.
 
-### Step 1: Allocate host data sets {#smpe-allocate-data-sets}
+### SMP/E Step 1: Allocate host data sets
 
 Allocate a sequential data set on z/OS for each PTF file, then upload both files from your workstation in binary mode.
 
@@ -395,7 +395,7 @@ Allocate a sequential data set on z/OS for each PTF file, then upload both files
 The examples in this procedure use `/usr/lpp/zowe`, the default Zowe runtime directory. If your runtime directory is different, substitute your own path.
 :::
 
-### Step 2: Complete the HOLD(ACTION) instructions {#smpe-hold-action}
+### SMP/E Step 2: Complete the HOLD(ACTION) instructions
 
 The PTF carries mandatory HOLD(ACTION) actions. Complete each action at the stated timing. Before you APPLY the PTF, complete the following pre-APPLY actions:
 
@@ -418,19 +418,19 @@ Do not skip this deletion. If old and new JAR versions co-exist, API ML fails to
 :::
 
 
-### Step 3: ACCEPT the prerequisite PTFs {#smpe-accept-prerequisites}
+### SMP/E Step 3: ACCEPT the prerequisite PTFs
 
 ACCEPT the prerequisite PTFs that you previously applied. This ensures that you can cleanly RESTORE the new PTF if necessary.
 
-### Step 4: RECEIVE the PTFs {#smpe-receive}
+### SMP/E Step 4: RECEIVE the PTFs
 
 RECEIVE both `UO06684` and `UO06685` into the global zone.
 
-### Step 5: APPLY the PTFs {#smpe-apply}
+### SMP/E Step 5: APPLY the PTFs
 
 Submit the APPLY job with the `CHECK` operand to validate the request. When the job ends with RC=00, remove `CHECK` and resubmit the job to perform the APPLY. Each job must end with RC=00. If any job fails, resolve the failure before you continue.
 
-### Step 6: Start Zowe, verify the upgrade, and then ACCEPT the PTFs {#smpe-accept}
+### SMP/E Step 6: Start Zowe, verify the upgrade, and then ACCEPT the PTFs {#smpe-accept}
 
 Start Zowe and confirm that all components are running at the new version. Then ACCEPT the PTFs.
 
@@ -439,7 +439,7 @@ ACCEPT is permanent. After you ACCEPT a PTF, you cannot back it out with SMP/E. 
 :::
 
 
-### Rolling back a PTF {#smpe-rollback}
+### Rolling back a PTF
 
 
 If Zowe does not start correctly after you APPLY the PTF, back out the PTF:
@@ -455,7 +455,7 @@ RESTORE is available only before ACCEPT.
 
 For more information, see [Installing the z/OS build via SMP/E](../user-guide/install-zowe-smpe.md).
 
-Proceed to [Step 2: Review the automatic startup checks](#review-startup-checks).
+Proceed to [2. Review the automatic startup checks](#review-startup-checks).
 
 </details>
 
@@ -464,15 +464,15 @@ Proceed to [Step 2: Review the automatic startup checks](#review-startup-checks)
 
 If you installed Zowe from the convenience build (PAX file), install the v3.6 build and then update your custom data sets and PROCLIB members.  
 
-### Step 1: Download the Zowe v3.6 PAX file {#pax-download}
+### PAX Step 1: Download the Zowe v3.6 PAX file
 
 Upload the PAX file to USS in binary mode.  
 
-### Step 2: Back up your runtime directory and expand the PAX file {#pax-expand}
+### PAX Step 2: Back up your runtime directory and expand the PAX file
 
 Back up your existing runtime directory, and then expand the PAX file into the same runtime directory with `pax -ppx -rf <zowe-V.v.p>.pax`. The backup preserves the previous runtime so that you can restore it if you need to downgrade.  
 
-### Step 3: Run `zwe install` {#pax-zwe-install}
+### PAX Step 3: Run `zwe install`
 
 Run `zwe install` with the `zowe.yaml` file that you prepared in the previous section and the `--allow-overwrite` option. The installation places the `SZWESAMP` and `SZWEAUTH` data sets under the data set prefix that `zowe.setup.dataset.prefix` defines in your `zowe.yaml`. The next step creates or updates your custom data sets.  
 
@@ -482,7 +482,7 @@ Without `--allow-overwrite`, existing data sets are not updated, and the command
 
 For more information, see [Installing the z/OS build via Convenience Build (PAX file)](../user-guide/install-zowe-zos-convenience-build.md). 
 
-### Step 4: Initialize your Zowe instance with `zwe init` {#initialize-zowe}
+### PAX Step 4: Initialize your Zowe instance with `zwe init`
 
 You do not need to repeat your initial Zowe setup. In a USS shell, run only the `zwe init` substeps that apply to your upgrade. Point each command at your `zowe.yaml` file with the `-c` option. For the structure of this file, see the [Zowe YAML server configuration file reference](../appendix/zowe-yaml-configuration.md).
 
@@ -535,7 +535,7 @@ If you re-run `zwe init certificate` with a keystore, in Zowe v3.6 the command g
 
 For the full list of upgrade steps, see [Installation and configuration tasks](./upgrading-zowe.md#installation-and-configuration-tasks). For more information about the `zwe init` options, see [Configuring Zowe with zwe init](../user-guide/initialize-zos-system.md) and [zwe init mvs](../appendix/zwe_server_command_reference/zwe/init/zwe-init-mvs.md).
 
-### Step 5: Refresh the PROCLIB members if required {#refresh-proclib}
+### PAX Step 5: Refresh the PROCLIB members if required
 
 The members `ZWESLSTC`, `ZWESISTC`, and `ZWESASTC` in your PROCLIB are generated from your `zowe.yaml` settings and the Zowe JCL templates. Refresh these members if the new build changes the started task JCL, or if you changed a setting that the members contain, such as the data set prefix, `authLoadlib`, `authPluginLib`, the ZIS member suffix, or the cross-memory server name. Otherwise, your existing members continue to work.
 
@@ -543,11 +543,11 @@ To refresh the members, run `zwe init stc` or submit the `ZWEISTC` job. Because 
 
 For command details, see [zwe init stc](../appendix/zwe_server_command_reference/zwe/init/zwe-init-stc.md) in the reference section.
 
-Proceed to [Step 2: Review the automatic startup checks](#review-startup-checks).
+Proceed to [2. Review the automatic startup checks](#review-startup-checks).
 
 </details>
 
-### Step 2: Review the automatic startup checks {#review-startup-checks}
+### 2. Review the automatic startup checks {#review-startup-checks}
 
 Zowe v3.6 runs the following checks automatically each time it starts.  
 For more information, see [z/OS pre-flight checks](../user-guide/zos-preflight.md).
@@ -576,13 +576,13 @@ To change the behavior of all startup checks at once, set `zowe.launchScript.sta
 
 If the Java or Node.js version changed from your previous installation, set `java.home` or `node.home` in `zowe.yaml` to a supported installation. At each startup, Zowe logs the effective action of every startup check and where the action comes from.
 
-### Step 3: Start your Zowe instance {#start-zowe}
+### 3. Start your Zowe instance {#start-zowe}
 
 Start Zowe using your usual method. For more information about starting Zowe, see [Starting and Stopping Zowe](../user-guide/start-zowe-zos.md). Check the startup log for messages at the `ERROR` level. To view the log, open the job output in SDSF, or in the **Jobs** view of Zowe Explorer.
 
 After you validate the upgrade, as described in [Verifying the upgrade](#verifying-the-upgrade), you can stop Zowe the same way that you started it. For example, stop the `ZWESLSTC` started task, or run `<runtime-directory>/bin/zwe stop -c /path/to/zowe.yaml`.
 
-### Step 4: Resolve any startup failures {#resolve-startup-failures}
+### 4. Resolve any startup failures {#resolve-startup-failures}
 
 Review the startup log for `ERROR` messages, identify the check or component that failed, correct the cause (often a property in your `zowe.yaml`), and start Zowe again.
 
@@ -630,7 +630,7 @@ Correct the property that the component reports, and then start Zowe again.
 
 </details>
 
-### Step 5: If the Caching Service fails to start, clear the Infinispan persistence data {#clear-infinispan-data}
+### 5. If the Caching Service fails to start, clear the Infinispan persistence data {#clear-infinispan-data}
 
 If the Caching Service uses Infinispan storage, persistence data written by the earlier Infinispan version can prevent the service from starting after the upgrade. If this occurs, use the following procedure:
 
@@ -647,7 +647,7 @@ Removing the persistence directory clears all stored Caching Service data, inclu
 Infinispan virtual threads are turned off by default. On z/OS, leave the `components.caching-service.storage.infinispan.useVirtualThreads` property set to `false`. If you set the property to `true` on z/OS, the Caching Service issues a warning at startup, and virtual threads can stall Caching Service clustering in HA mode.
 :::
 
-### Step 6: If API ML fails to start after an SMP/E upgrade, remove duplicate JAR files {#remove-duplicate-jars}
+### 6. If API ML fails to start after an SMP/E upgrade, remove duplicate JAR files {#remove-duplicate-jars}
 
 For more information, see [API Mediation Layer fails to start with NoSuchMethodError after applying v3.6 SMP/E PTFs](../troubleshoot/troubleshoot-zos-startup.md#api-mediation-layer-fails-to-start-with-nosuchmethoderror-after-applying-v36-smpe-ptfs).
 
