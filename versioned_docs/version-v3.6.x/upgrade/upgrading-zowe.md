@@ -1,13 +1,11 @@
 # Upgrading Zowe
 
-Performing an upgrade of Zowe involves following a subset of the first-time installation steps documented within the [Zowe z/OS components installation checklist](../user-guide/zos-components-installation-checklist.md) and updating your active Zowe YAML configuration file. 
+Performing an upgrade of Zowe involves following a subset of the first-time installation steps documented within the [Zowe z/OS components installation checklist](../user-guide/zos-components-installation-checklist.md) and updating your active Zowe YAML configuration file. For a summary of the upgrade tasks, see the [Zowe server-side upgrade checklist](./zowe-server-side-upgrading-checklist.md).
 
 :::info Required roles: system administrator, system programmer
 :::
 
 :::tip Tips
-* To plan and track an upgrade from an earlier v3.x version to Zowe v3.6, see the [Zowe server-side upgrade checklist](./zowe-server-side-upgrading-checklist.md).
-
 * If you are running Zowe in high availability (HA) mode, it is possible to perform a zero-downtime upgrade by routing traffic to a newly upgraded instance before shutting down the old instance. For more information, see [Upgrading Zowe in HA for zero downtime](./upgrade-zowe-no-downtime.md).
 
 * If you need to revert an upgrade later, follow the recovery procedure in [Downgrading to a previous Zowe version](./downgrade-to-a-previous-zowe-version.md).
@@ -59,8 +57,8 @@ If you have two versions of Zowe, you can compare the `zowe-install-packaging` r
 
 `https://github.com/zowe/zowe-install-packaging/compare/{from-version}...{to-version}`
 
-*Example (Comparing v3.3.0 to v3.4.0):*
-[https://github.com/zowe/zowe-install-packaging/compare/v3.3.0...v3.4.0](https://github.com/zowe/zowe-install-packaging/compare/v3.3.0...v3.4.0)
+*Example (Comparing v3.5.0 to v3.6.0):*
+[https://github.com/zowe/zowe-install-packaging/compare/v3.5.0...v3.6.0](https://github.com/zowe/zowe-install-packaging/compare/v3.5.0...v3.6.0)
 
 On that web page, you can search for `example-zowe.yaml` and `defaults.yaml` to see their changes.
 
@@ -78,12 +76,12 @@ Upgrading to Zowe v3.6 from any earlier v3.x version is a minor-version upgrade 
 
 The complete procedure for upgrading from Zowe v3.5 (or an earlier v3.x version) to v3.6 is in a single expandable section of the upgrade guide. It covers runtime levels, strict URL validation, new and changed YAML properties, actuator endpoint authentication, and certificate and HA notes. See [Upgrading from Zowe Vx to Zowe V3.6](./upgrading-zowe-v3.md#preparing-your-current-zowe-instance).
 
-To plan and track the upgrade, use the [Zowe server-side upgrade checklist](./zowe-server-side-upgrading-checklist.md). The checklist summarizes the required tasks in order, with time estimates and links to the detailed steps. It focuses on upgrading with SMP/E and includes the alternative procedure for the convenience build (PAX file).
+To plan and track the upgrade, use the [Zowe server-side upgrade checklist](./zowe-server-side-upgrading-checklist.md). The checklist summarizes the required tasks in order, with links to the detailed steps.
 
 ### Upgrading from Zowe v2 or v1
 
 * **[Upgrading from Zowe Vx to Zowe V3.6](./upgrading-zowe-v3.md)**  
-Follow this procedure to upgrade from Zowe v2 to Zowe v3.6. This is a major-version upgrade that covers prerequisites, configuration changes, and breaking changes.
+Follow this procedure to upgrade from Zowe v2.18.x to Zowe v3.6. If you run an earlier v2 version, first upgrade to Zowe v2.18.x. This is a major-version upgrade that covers prerequisites, configuration changes, and breaking changes.
 
    :::caution Important
    If you are currently running on an earlier v2 version of Zowe, before upgrading to Zowe v3.x, first upgrade to Zowe v2.18.x.
