@@ -533,7 +533,7 @@ You can skip `zwe init security` and `zwe init certificate`. Existing SAF permis
 
 If you re-run `zwe init certificate` with a keystore, in Zowe v3.6 the command generates a random password when `zowe.setup.certificate.pkcs12.password` or `zowe.setup.certificate.pkcs12.caPassword` is left at the default value. Keyring scenarios are unaffected. Update any automation that relies on the literal default password. See [zwe init certificate](../appendix/zwe_server_command_reference/zwe/init/zwe-init-certificate.md).
 
-For the full list of upgrade steps, see [Installation and configuration tasks](./upgrading-zowe.md#installation-and-configuration-tasks). For more information about the `zwe init` options, see [Configuring Zowe with zwe init](../user-guide/initialize-zos-system.md) and [zwe init mvs](../appendix/zwe_server_command_reference/zwe/init/zwe-init-mvs.md).
+For a summary of the upgrade tasks in order, see the [Zowe server-side upgrade checklist](./zowe-server-side-upgrading-checklist.md). For more information about the `zwe init` options, see [Configuring Zowe with zwe init](../user-guide/initialize-zos-system.md) and [zwe init mvs](../appendix/zwe_server_command_reference/zwe/init/zwe-init-mvs.md).
 
 ### PAX Step 5: Refresh the PROCLIB members if required
 
