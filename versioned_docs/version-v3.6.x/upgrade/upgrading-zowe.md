@@ -6,6 +6,8 @@ Performing an upgrade of Zowe involves following a subset of the first-time inst
 :::
 
 :::tip Tips
+* To plan and track an upgrade from an earlier v3.x version to Zowe v3.6, see the [Zowe server-side upgrade checklist](./zowe-server-side-upgrading-checklist.md).
+
 * If you are running Zowe in high availability (HA) mode, it is possible to perform a zero-downtime upgrade by routing traffic to a newly upgraded instance before shutting down the old instance. For more information, see [Upgrading Zowe in HA for zero downtime](./upgrade-zowe-no-downtime.md).
 
 * If you need to revert an upgrade later, follow the recovery procedure in [Downgrading to a previous Zowe version](./downgrade-to-a-previous-zowe-version.md).
@@ -72,6 +74,8 @@ Any extensions or products built upon Zowe v1 are unlikely to work in v2 or v3 w
 Upgrading to Zowe v3.6 from any earlier v3.x version is a minor-version upgrade that follows the standard upgrade flow described in this article. Zowe v3.6 introduces breaking changes that you must address before you restart Zowe.
 
 The complete procedure for upgrading from Zowe v3.5 (or an earlier v3.x version) to v3.6 is in a single expandable section of the upgrade guide. It covers runtime levels, strict URL validation, new and changed YAML properties, actuator endpoint authentication, and certificate and HA notes. See [Upgrading from Zowe Vx to Zowe V3.6](./upgrading-zowe-v3.md#preparing-your-current-zowe-instance).
+
+To plan and track the upgrade, use the [Zowe server-side upgrade checklist](./zowe-server-side-upgrading-checklist.md). The checklist summarizes the required tasks in order, with time estimates and links to the detailed steps. It focuses on upgrading with SMP/E and includes the alternative procedure for the convenience build (PAX file).
 
 ### Upgrading from Zowe v2 or v1
 
