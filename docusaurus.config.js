@@ -1,4 +1,4 @@
-const LATEST_VERSION = "v3.7.x";
+const LATEST_VERSION = "v4.0.x";
 const versionsArray = require("./versions.json");
 
 module.exports = {
