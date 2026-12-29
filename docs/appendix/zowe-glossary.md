@@ -352,10 +352,6 @@ Enables interaction with Db2 for z/OS to perform tasks through Zowe CLI and inte
 
 ### API Mediation Layer
 
-#### Micronaut Enabler
-
-A guide which helps to simplify the process of onboarding a REST service with API ML, using [Micronaut](https://micronaut.io/) and [Gradle](https://gradle.org/).
-
 #### Node.js Enabler
 
 An NPM package which helps to simplify the process of onboarding a REST service written in Node.js with API ML.

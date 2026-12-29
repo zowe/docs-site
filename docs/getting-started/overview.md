@@ -104,7 +104,6 @@ to learn more about adding new APIs to the API Mediation Layer and using the API
 
 * [Onboarding Overview](../extend/extend-apiml/onboard-overview.md)
 * [Onboarding a Spring Boot based REST API service](../extend/extend-apiml/onboard-spring-boot-enabler.md)
-* [Onboarding a Micronaut based REST API service](../extend/extend-apiml/onboard-micronaut-enabler.md)
 * [Onboard an existing Node.js based REST API service](../extend/extend-apiml/onboard-nodejs-enabler.md)
 * [Onboard an existing Python based REST API service](../extend/extend-apiml/onboard-python-enabler.md)
 * [Onboarding a REST of GraphQL API without code changes required](../extend/extend-apiml/onboard-static-definition.md)
