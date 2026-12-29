@@ -59,7 +59,7 @@ Customize the `zowe.certificate` section in your `zowe.yaml` file with your key 
 1. Follow this template to add the required values for configuration:
 
 :::note NOTES
-    - If you are using AT-TLS with Zowe, consult the [Enabling AT-TLS for single-service deployment mode](./configuring-at-tls-for-zowe-server-single-service.md) article before proceeding. The key ring you define in your AT-TLS configuration should be the key ring you supply in the following template.
+    - If you are using AT-TLS with Zowe, consult the [Enabling AT-TLS](./configuring-at-tls-for-zowe-server.md) article before proceeding. The key ring you define in your AT-TLS configuration should be the key ring you supply in the following template.
     - If you want to use ICSF-backed private keys, consult the [Using ICSF hardware private keys](./using-icsf-hardware-private-keys.md) article before proceeding. As mentioned in that article, ensure you are using `JCEHYBRIDRACFKS` as you follow the template below.
     - If there is a `zowe.certificate.pem` section, remove it from your `zowe.yaml` file.
 :::

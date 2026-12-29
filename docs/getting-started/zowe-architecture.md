@@ -19,22 +19,7 @@ Zowe API Mediation Layer is comprised of the following components:
 * Zowe Authentication & Authorization Service (ZAAS)
 
 
-In the recommended single-service deployment mode, the API Gateway, Discovery Service, API Catalog, and Caching Service run in one address space with the jobname suffix `AG`, and ZAAS functionality is embedded rather than run as a separate service.
-
-<details>
-<summary>Click here for details about default ports and z/OS jobname suffixes of API ML components in multi-service deployment mode.</summary>
-
-The following table summarizes the default ports and z/OS jobname suffixes of the components in multi-service deployment mode.
-
-| Component | Default port | Jobname suffix |
-|---|---|---|
-| API Gateway | 7554 | `AG` |
-| Discovery Service | 7553 | `AD` |
-| API Catalog | 7552 | `AC` |
-| Caching Service | 7555 | `CS` |
-| ZAAS | 7558 | `AZ` |
-
-</details>
+API ML runs as a single service, the `apiml` component. The API Gateway, Discovery Service, ZAAS, API Catalog, and Caching Service run in one address space with the jobname suffix `AG`. For more information, see [API Mediation Layer single-service deployment](../user-guide/api-mediation/api-mediation-modulith.md).
 
 The following diagram illustrates the internal relationships between these core API ML components and how they interact with external services and clients.
 
@@ -51,7 +36,7 @@ The API Gateway is a proxy server, built on Spring Cloud Gateway, and centralize
 ![Zowe API Mediation Layer](../getting-started/diagrams/api-ml-homepage-single-instance.png)
 
 * When the API Gateway is running, this server is accessible at `https://<ZOWE_HOST_ADDRESS>:7554/`.
-* When running on z/OS in single-service as well as multi-service deployment modes, the server uses the jobname suffix of `AG`.
+* When running on z/OS, the server uses the jobname suffix of `AG`.
 
 **Key capabilities of the API Gateway:**
 
@@ -71,13 +56,11 @@ The Discovery Service is the service registry of active services within Zowe API
 <details>
 <summary>Click here for details about the Discovery Service. </summary>
 
-* When running in a single-service deployment, port `7553` is served by a separate listener whose bind address is configurable. External user requests are handled through the API Gateway on port `7554`. Restrict access to port `7553` by configuring the bind address, firewall, or AT-TLS rules as appropriate for your environment. Do not rely on the default binding to keep this port internal.
-* When running in multi-service deployment, the Discovery Service can be accessed through the default URL `https://<ZOWE_HOST_ADDRESS>:7553`, making it possible to view a list of registered API services on the API discovery homepage.
+* Port `7553` is served by a separate listener whose bind address is configurable. External user requests are handled through the API Gateway on port `7554`. Restrict access to port `7553` by configuring the bind address, firewall, or AT-TLS rules as appropriate for your environment. Do not rely on the default binding to keep this port internal.
 
 ![Zowe API Discovery](../getting-started/diagrams/api-discovery-single-service.png)
 
-* When running on z/OS in single-service deployment mode, the Discovery Service is part of the API Gateway, which uses the jobname suffix of `AG`.
-* When running in multi-service deployment, the Discovery Service uses the suffix `AD`.
+* When running on z/OS, the Discovery Service runs in the API ML address space, which uses the jobname suffix of `AG`.
 
 **Key capabilities of the Discovery Service:**
 
@@ -103,8 +86,7 @@ The API Catalog provides a list of the API services that have registered themsel
 
 * When the API Gateway is running, this server is accessible at `https://<ZOWE_HOST_ADDRESS>:7554/apicatalog/ui/v1`.
 * When the API Catalog is running, the API documentation of this server is accessible at `https://<ZOWE_HOST_ADDRESS>:7554/apicatalog/ui/v1/#/service/apicatalog`. The dashboard is available at `https://<ZOWE_HOST_ADDRESS>:7554/apicatalog/ui/v1/#/dashboard`.
-* When running on z/OS in single-service deployment mode, the API Catalog is part of the API Gateway, which uses the jobname suffix of `AG`.
-* When running in multi-service deployment, the API Catalog uses the suffix `AC`.
+* When running on z/OS, the API Catalog runs in the API ML address space, which uses the jobname suffix of `AG`.
 
 **Key capabilities of the API Catalog:**
 
@@ -130,9 +112,7 @@ For more information about the Caching service, see [Using the Caching Service](
 
 * When the API Gateway is running, this server is accessible at `https://<ZOWE_HOST_ADDRESS>:7554/cachingservice/api/v1`.
 * When the API Catalog is running, the API documentation of this server is accessible at `https://<ZOWE_HOST_ADDRESS>:7554/apicatalog/ui/v1/#/service/cachingservice`.
-* When running on z/OS in single-service deployment mode, the Caching Service is part of the API Gateway, which uses the jobname suffix of `AG`.
-* When configured in a multi-service deployment, the Caching Service runs on its own default port of `7555`.
-* When running on z/OS in multi-service deployment mode, the Caching Service uses the jobname suffix of `CS`.
+* When running on z/OS, the Caching Service runs in the API ML address space, which uses the jobname suffix of `AG`.
 
 **Key capabilities of the Caching Service:**
 
@@ -154,8 +134,7 @@ ZAAS is a core security service that validates user identity and manages access 
 
 The Zowe Authentication & Authorization Service (ZAAS) validates user identity and manages access control. It integrates directly with the API Gateway to ensure that incoming client requests are properly authenticated and authorized before they are routed to the appropriate downstream Zowe or z/OS services.
 
-* When running in single-service deployment, ZAAS is not a separate service. The authentication functionality of ZAAS is embedded in the API Gateway address space (jobname suffix `AG`) and is accessed via port `7554`. Port `7558` is not used.
-* When configured in a multi-service deployment mode, ZAAS runs as a separate service on its own default port of `7558`, with the jobname suffix `AZ`.
+* ZAAS is not a separate service. The authentication functionality of ZAAS runs in the API ML address space (jobname suffix `AG`) and is accessed via port `7554`.
 
 **Key capabilities of ZAAS:**
 
@@ -169,28 +148,13 @@ In addition to JWTs, ZAAS can obtain and issue PassTickets, providing an alterna
 </details>
 <br />
 
-## Single-service API ML deployment
+## API ML deployment
 
-The following diagram illustrates the high-level Zowe architecture using Single-Service API ML deployment. Single-Service deployment is the preferred deployment method.
+The following diagram illustrates the high-level Zowe architecture with API ML running as a single service.
 
 ![Zowe API ML Single-service Architecture Diagram](../images/common/zowe-architecture-apiml-single-service.png)
     
 The diagram shows the default port numbers that are used by Zowe. These are dependent on each instance of Zowe and are held in the Zowe YAML configuration file.
-
-:::note Multi-service deployment
-While single-service deployment is the standard and preferred method for running the API Mediation Layer, Zowe also supports a multi-service deployment architecture where each API ML component runs in its own separate address space. 
-
-<details>
-<summary>Click to view the architecture used in multi-service deployment.</summary>
-
-The following diagram illustrates the high-level Zowe architecture using the multi-service deployment method.
-
-![Zowe Architecture Diagram](../images/common/zowe-architecture.png)
-
-As with the single-service architecture diagram, the diagram for multi-service deployment shows the default port numbers that are used by Zowe. These ports are dependent on each instance of Zowe and are held in the Zowe YAML configuration file.
-
-</details>
-:::
 
 ## Zowe architecture with high availability enablement on Sysplex
 
@@ -213,19 +177,10 @@ The Caching services for each Zowe instance, whether on the same LPAR, or distri
 
 ## Zowe architecture when running in Kubernetes cluster
 
-The following diagram for single-service deployment illustrates the difference in locations of Zowe components when deploying Zowe into a Kubernetes cluster as opposed to running all components on a single z/OS system.
+The following diagram illustrates the difference in locations of Zowe components when deploying Zowe into a Kubernetes cluster as opposed to running all components on a single z/OS system.
 
 ![Zowe Architecture Diagram in Kubernetes](../images/common/zowe-architecture-k8s-single-service.png)
-
-<details> 
-
-<summary>Click to view the architecture used in multi-service deployment under Kubernetes.</summary>
-
-The following diagram for multi-service deployment illustrates the difference in locations of Zowe components when deploying Zowe into a Kubernetes cluster as an alternative to running all components on a single z/OS system.
-
-![Zowe Architecture Diagram in Kubernetes](../getting-started/diagrams/zowe-architecture-kubernetes-single-service.png)
-
-</details> 
+ 
 <br />
 
 When deploying other server components into container orchestration software like Kubernetes, Zowe follows standard Kubernetes practices. The cluster can be monitored and managed with common Kubernetes administration methods.
