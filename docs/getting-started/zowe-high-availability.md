@@ -24,17 +24,10 @@ In this section, `ha-instance` represents any Zowe high availability instance ID
 
 Zowe uses the Caching Service to centralize the state data persistent in high availability (HA) mode. This service can be used to share information between services.
 
-If you are running the Caching Service on z/OS, there are three storage methods with their own characteristics:
+The Caching Service stores data in [Infinispan](../extend/extend-apiml/api-mediation-infinispan.md#infinispan-configuration), which has the following characteristics:
 
-- [Infinispan (*recommended*)](../extend/extend-apiml/api-mediation-infinispan.md#infinispan-configuration)
-    - Part of the Caching service
-    - Does not need separate processes
-    - Highly performant
-- [VSAM (*deprecated*)](../user-guide/configure-caching-service-ha.md#vsam-deprecated)
-    - Familiar to z/OS engineers
-    - Slow
-- [Redis](../extend/extend-apiml/api-mediation-redis.md#redis-configuration)
-    - Needs to run in Distributed world separately
-    - Good for Kubernetes deployment
+- Part of the Caching service
+- Does not need separate processes
+- Highly performant
 
 

@@ -1,25 +1,18 @@
 # Using the Caching Service
 
-As an API developer, you can use the Caching Service as a storage solution to enable resource sharing between service instances, thereby ensuring High Availability of services. The Caching Service makes it possible to store, retrieve, and delete data associated with keys. The Caching Service is designed to make resource sharing possible for services that cannot be made stateless by using following backends:
+As an API developer, you can use the Caching Service as a storage solution to enable resource sharing between service instances, thereby ensuring High Availability of services. The Caching Service makes it possible to store, retrieve, and delete data associated with keys. The Caching Service is designed to make resource sharing possible for services that cannot be made stateless.
 
-- Using Infinispan that is part of Caching Service
-- Using Redis running off-platform
-- \{Deprecated\} Using VSAM
-- \{Development Use Only\} Using InMemory
+The Caching Service runs as part of the API Mediation Layer `apiml` component and stores data in Infinispan.
 
 :::note
-In the current implementation of the Caching Service, Infinispan is recommended for the storage of key/value pairs for production, as it has the best performance characteristics without additional services.
+In Zowe V4, Infinispan is the only storage method of the Caching Service. The VSAM, Redis, and InMemory storage methods that were available in the Zowe V3 multi-service deployment are removed. For more information, see [Important updates in Zowe V4](../../whats-new/breaking-changes-v4.md).
 :::
 
 The Caching Service is available only for internal Zowe applications, and is not exposed to the internet. The Caching service supports a hot-reload scenario in which a client service requests all available service data. 
 
 - [Using the Caching Service](#using-the-caching-service)
   - [Architecture](#architecture)
-  - [Storage methods](#storage-methods)
-    - [Infinispan (recommended)](#infinispan-recommended)
-    - [VSAM (deprecated)](#vsam-deprecated)
-    - [Redis](#redis)
-    - [InMemory](#inmemory)
+  - [Storage method](#storage-method)
   - [How to start the Service](#how-to-start-the-service)
   - [Methods to use the Caching Service API](#methods-to-use-the-caching-service-api)
   - [Configuration properties](#configuration-properties)
@@ -40,43 +33,17 @@ Information from cached APIs is stored as a JSON in the following format:
 }
 ```
 
-## Storage methods
+## Storage method
 
-The Caching Service supports the following storage solutions, which provide the option to add custom implementation.  
+The Caching Service stores data in Infinispan. Infinispan runs inside API ML on the z/OS platform. It can store data structures in key-value pairs, has high-availability support, and is highly performant.
 
-:::note
-In the recommended single-service deployment mode, only Infinispan is supported. The VSAM, Redis, and InMemory storage methods apply only to supported multi-service deployments.
-:::
+For information about configuring the Caching Service for high availability, see [Configuring the Caching Service for high availability](../../user-guide/configure-caching-service-ha.md).
 
-For information about configuring your storage method for the Caching Service for high availability, see [Configuring the Caching Service for high availability](../../user-guide/configure-caching-service-ha.md).
-
-### Infinispan (recommended)
-
-Infinispan is a storage solution that can also run on the z/OS platform. It can store data structures in key-value pairs, has high-availability support, and is highly performant.
-
-For more information about the Infinispan storage access method, see [Using Infinispan as a storage solution through the Caching service](../../extend/extend-apiml/api-mediation-infinispan.md).
-
-### VSAM (deprecated)
-
-VSAM can be used to organize records into four types of data sets: key-sequenced, entry-sequenced, linear, or relative record. Use VSAM as the storage solution for production. VSAM is used primarily for applications and is not used for source programs, JCL, or executable modules. ISPF cannot be used to display or edit VSAM files.
-
-For more information about the VSAM storage access method, see [Using VSAM as a storage solution through the Caching Service](../../extend/extend-apiml/api-mediation-vsam.md)
-
-### Redis
-
-Redis is a common storage solution that runs outside of the z/OS platform. It can store data structures in key-value pairs, has high-availability support, and is highly performant.
-
-For more information about the Redis storage access method, see [Using Redis as a storage solution through the Caching Service](../../extend/extend-apiml/api-mediation-redis.md).
-
-### InMemory
-
-The InMemory storage method is a method suitable for testing and integration verification. Be sure not to use InMemory storage in production.
-The key/value pairs are stored only in the memory of a single instance of the service. As such, the key/value pairs do not persist.
+For more information about Infinispan, see [Using Infinispan as a storage solution through the Caching service](../../extend/extend-apiml/api-mediation-infinispan.md).
 
 ## How to start the Service
 
-By default, the Caching Service starts along with the other Zowe components. To prevent the Caching Service from starting, set
-`components.caching-service.enabled` to `false` in `zowe.yaml`.
+The Caching Service starts with API ML. It is part of the `apiml` component and cannot be started or stopped separately.
 
 ## Methods to use the Caching Service API
 
@@ -103,25 +70,10 @@ Deletes a key/value pair
 
 ## Configuration properties
 
-The Caching Service uses the standard YAML structure for configuration. The service is built on top of the Spring enabler. As such, it dynamically registers to the API Mediation Layer. The service appears in the API Catalog under the tile, "Zowe Applications".
+The Caching Service API appears in the API Catalog under the tile "API Mediation Layer API".
 
-* **`components.caching-service.storage.size`**  
-This property limits the size of the Caching Service. In the VSAM and InMemory implementations, this property represents the number of records stored before the eviction strategy is initiated. The default value is `10000`.  
-<!-- AI-INFERENCE (not in issue #5216): the default is derived from api-layer start.sh scripts (-Dcaching.storage.size default 10000), replacing the earlier documented value of 100. -->
-
-**Note:** Different implementations may implement this property differently.
-
-* **`components.caching-service.storage.evictionStrategy`**  
-This parameter specifies service behavior when the limit of records is reached. The default value is `reject`.
-
-  where:
-  
-  * **reject**  
-  rejects the new item with the HTTP status code `507` when the service reaches the configured maximum number
-
-  * **removeOldest**  
-  removes the oldest item in the cache when the service reaches the configured maximum number
+The Caching Service is configured in the `components.apiml` section of `zowe.yaml`. For the Infinispan storage properties, see [Infinispan configuration](../../extend/extend-apiml/api-mediation-infinispan.md).
 
 ## Authentication
 
-The Caching Service requires mutual TLS (mTLS) authentication. mTLS authentication verifies the authenticity of the client. Calls routed through the API Gateway leverage client certificate forwarding. In this case, the client certificate provided in the mTLS with the API Gateway is forwarded as an HTTP header. The Caching Service is configured to accept HTTP headers only from trusted proxies. A trusted proxy is identified by `certificatesUrl` in the Caching Service configuration. The Certificates URL is configured automatically by the Zowe installation. Override this parameter with: `components.caching-service.apiml.security.x509.certificatesUrl: <certificate-url-on-gateway>`. Calls without a valid client certificate generate a `403` response code: `Forbidden`.
+The Caching Service requires mutual TLS (mTLS) authentication. mTLS authentication verifies the authenticity of the client. Calls routed through the API Gateway leverage client certificate forwarding. In this case, the client certificate provided in the mTLS with the API Gateway is forwarded as an HTTP header. The Caching Service is configured to accept HTTP headers only from trusted proxies. A trusted proxy is identified by `certificatesUrl` in the Caching Service configuration. The Certificates URL is configured automatically by the Zowe installation. Override this parameter with: `components.apiml.apiml.security.x509.certificatesUrls: <certificate-url-on-gateway>`. Calls without a valid client certificate generate a `403` response code: `Forbidden`.

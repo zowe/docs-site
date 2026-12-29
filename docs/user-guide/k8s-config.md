@@ -334,7 +334,7 @@ To create the [ConfigMaps](https://kubernetes.io/docs/concepts/configuration/con
      * `components.caching-service.port` is `7555`, 
      * `components.app-server.port` is `7556`.
      * `components.zaas.port` is `7558`, 
-   * `components.caching-service.storage.mode` should NOT be set to `VSAM`. `redis` is suggested. Follow [Redis configuration](https://docs.zowe.org/stable/extend/extend-apiml/api-mediation-redis/#redis-configuration) documentation to customize other Redis related variables. Leave the value to empty for debugging purposes.
+   * `components.apiml.apiml.storage.mode` must be `infinispan` or not set. Infinispan is the only storage method of the Caching Service.
    * Must append and customize these 2 values into `zowe.environments` section:
      * `ZWED_agent_host=<ZOWE_ZOS_HOST>`
      * `ZWED_agent_https_port=<ZOWE_ZSS_SERVER_PORT>`
