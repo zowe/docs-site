@@ -1,21 +1,18 @@
-# Enabling AT-TLS for multi-service deployment mode
+# Enabling AT-TLS
 
 Configuring AT-TLS allows Zowe to offload all TLS responsibilities to the z/OS Communications Server, simplifying security configuration and ensuring consistent encryption across the network.
 
 :::info Role: security administrator
 :::
-:::tip
-This article describes the use of AT-TLS in **multi-service deployment mode**. Beginning with Zowe v3.4.0 and for later versions, **we recommend the use of single-service deployment mode**.
 
-* To review the benefits of running Zowe in single-service deployment mode, see [Enabling Single-Service deployment of API Mediation Layer](api-mediation/api-mediation-modulith.md).
-* For details about configuring AT-TLS for single-service deployment mode, see [Enabling AT-TLS for single-service deployment mode](./configuring-at-tls-for-zowe-server-single-service.md).
+This article explains how to enable AT-TLS so your Zowe environment can benefit from this streamlined, system-driven approach to secure communications.
+
+:::note
+The built-in TLS networking is enabled by default. For details about this built-in TLS support, see [Customizing Native TLS](./tls-configuration.md).
 
 :::
 
-Zowe's core components use TLS networking as well as support AT-TLS as an alternative.
-The built-in TLS networking is enabled by default. For details about this built-in TLS support, see [Customizing Native TLS](./tls-configuration.md).
-
-As a security administrator, you can configure parameters in Zowe Server to switch from native TLS to AT-TLS. Review this article for information about AT-TLS inbound and outbound rules, and the required configuration to use AT-TLS in high availability. You can also find troubleshooting tips as well as security recommendations.
+Configure parameters in Zowe Server to switch from native TLS to AT-TLS. Review this article for information about AT-TLS inbound and outbound rules, and the required configuration to use AT-TLS in high availability. You can also find troubleshooting tips as well as security recommendations.
 
 ## AT-TLS configuration for Zowe
 
@@ -54,9 +51,8 @@ While TLS is not handled by the Zowe Server components with AT-TLS enabled, API 
 
 Configuring AT-TLS for Zowe requires careful consideration of security settings. These security settings apply to the X.509 Client Certificate authentication feature in Zowe API Mediation Layer components, as well as for onboarded services that support the X.509 Client Certificates authentication scheme.
 
-Outbound AT-TLS rules (i.e. to make a transparent https call through http) that are configured to send the server certificate should be limited to the services that __require__ service to service authentication. If an API ML-onboarded service needs to support X.509 Client Certificate authentication, we recommend to use the integrated TLS handshake capabilities of API ML. Do not configure an outbound AT-TLS rule for these services. Doing so can result in the authentication of the Zowe Server user, rather than the authentication of the end user.
-
-Zowe v3 includes a new component named ZAAS (Zowe Authentication and Authorization Service). In AT-TLS-aware mode with multi-service deployment mode enabled, calls to this service are all internal between API ML components. These internal calls between the API Gateway and ZAAS must include the X.509 Client Certificate. With the recommended single-service deployment mode enabled, these calls are internal to Zowe, and require no configuration in AT-TLS.
+Outbound AT-TLS rules (i.e. to make a transparent https call through http) that are configured to send the
+server certificate should be limited to the services that __require__ service to service authentication.
 :::
 
 ### Required Keyrings
@@ -68,10 +64,13 @@ To comply with security settings, Zowe AT-TLS setup requires two keyrings:
 
 #### Keyring with a private key
 
-This keyring is used for inbound connections and outbound connections that require X.509 Client Certificate authentication. This keyring contains trusted public CA certificates and a Zowe server certificate with its corresponding private key.
-We strongly recommend that you use the same Zowe keyring as in `zowe.yaml`.
+This keyring is used for inbound connections and outbound connections that require X.509 Client Certificate
+authentication. This keyring contains trusted public CA certificates and a Zowe server certificate with
+its corresponding private key. In API Mediation Layer, the keyring with a private key is used only for connections to another instance that is part of the High Availability (HA) setup.
 
 * If the southbound service supports X.509 client certificate authentication, then AT-TLS cannot be used.
+* No internal calls in a deployment without High Availability (HA) require X.509 client certificate
+authentication.
 
 #### Keyring without a private key
 
@@ -88,7 +87,7 @@ Comments are added inline to aid in filling the details. Make sure to remove the
 
 ### Common configuration items
 
-The following configuration is reused in various rules. Use these configuration snippets as a reference.
+The following configuration blocks are reused in a number of rules. Use these as reference.
 
 ```bash
 
@@ -225,53 +224,95 @@ This parameter is used for outbound rules that do not require or prohibit X.509 
 
 ### Inbound rules
 
-1. Define a generic inbound rule that can be set for all Zowe services.
+1. Define generic inbound rules that can be set for all Zowe services. The configuration is split into multiple inbound rules as presented in the following rules section:
 
-Note: Rules can be unified into one if they are using contiguous ports.
+:::note
+Rules can be combined into a single rule if their port ranges are contiguous.
+:::
 
 ```bash
-TTLSRule ZoweServerRule
+TTLSRule ZoweServerRule1
 {
   LocalAddr All
   RemoteAddr All
-  LocalPortRange 7552-7558 # Range covers all possible Zowe services
+  LocalPortRange 7553-7554 # Discovery and gateway services
   Jobname ZWE1* # Jobname according to zowe.job.prefix in zowe.yaml
   Direction Inbound
   TTLSGroupActionRef ServerGroupAction
   TTLSEnvironmentActionRef ZoweServerEnvironmentAction
   TTLSConnectionActionRef ZoweServerConnectionAction
+  Priority 10
+}
+
+TTLSRule ZoweServerRule2
+{
+  LocalAddr All
+  RemoteAddr All
+  LocalPortRange 7556-7557 # App server and ZSS
+  Jobname ZWE* # Jobname according to zowe.job.prefix in zowe.yaml
+  Direction Inbound
+  TTLSGroupActionRef ServerGroupAction
+  TTLSEnvironmentActionRef ZoweServerEnvironmentAction
+  TTLSConnectionActionRef ZoweServerConnectionAction
+  Priority 5
+}
+
+TTLSRule ZoweServerRule3
+{
+  LocalAddr All
+  RemoteAddr All
+  LocalPortRange 7600-7601 # Caching-service infinispan ports
+  Jobname ZWE1* # Jobname according to zowe.job.prefix in zowe.yaml
+  Direction Inbound
+  TTLSGroupActionRef ServerGroupAction
+  TTLSEnvironmentActionRef ZoweServerEnvironmentAction
+  TTLSConnectionActionRef ZoweServerConnectionAction
+  Priority 10
 }
 
 ```
 
-1. Verify port ranges.
+2. Verify port ranges.
 
-    | Port number | Category            | Component       | Default Jobname         |
-    |------|---------------------|-----------------|-------------------------|
-    | 7552 | API Mediation Layer | api-catalog     | ZWE1**AC**              |
-    | 7553 | API Mediation Layer | discovery       | ZWE1**AD**              |
-    | 7554 | API Mediation Layer | gateway         | ZWE1**AG**              |
-    | 7555 | API Mediation Layer | caching-service | ZWE1**CS**              |
-    | 7556 | App Framework       | app-server      | ZWE1**DS** & ZWE1**SV** |
-    | 7557 | App Framework       | zss             | ZWE1**SZ**              |
-    | 7558 | API Mediation Layer | zaas            | ZWE1**AZ**              |
-    | 7600 | API Mediation Layer | caching-service | ZWE1**CS**              |
-    | 7601 | API Mediation Layer | caching-service | ZWE1**CS**              |
+    | Port number | Category | Component  | Default Jobname         |
+    |------|------|------------|-------------------------|
+    | 7553 | API Mediation Layer | discovery  | ZWE1**AG**              |
+    | 7554 | API Mediation Layer | gateway    | ZWE1**AG**              |
+    | 7556 | App Framework | app-server | ZWE1**DS** & ZWE1**SV** |
+    | 7557 | App Framework | zss        | ZWE1**SZ**              |
+    | 7600 | API Mediation Layer | caching-service        | ZWE1**AG**              |
+    | 7601 | API Mediation Layer | caching-service        | ZWE1**AG**              |
+
+:::note Zowe Jobname Suffixes
+The bolded letters in the jobnames identify the specific functional area of the Zowe framework. These suffixes remain constant:
+
+* **AG** (API Gateway)  
+  This represents the entire API Mediation Layer (Gateway, Discovery Service, ZAAS, API Catalog, and Caching Service).
+
+* **DS** (Desktop Server)  
+  The Zowe Application Server (ZLUX) process.
+
+* **SV** (Server)  
+  The main Zowe server task (often used in cluster/HA modes).
+
+* **SZ** (Secure Services)  
+Zowe Secure Services (ZSS), which handles low-level z/OS security and system calls.
+:::
 
     For more information on each component's networking requirements, see [Addressing network requirements](./address-network-requirements.md).
 
-2. Apply your keyring and configure the handshake role.
+3. Apply your keyring and configure the handshake role.
 
     i. In the following keyring configuration, replace `ZWEKRNG` to reference your environment's keyring with a private key.
 
     ```bash
     TTLSKeyringParms ZoweKeyring
     {
-      Keyring ZWEKRNG
+       Keyring ZWEKRNG
     }
     ```
 
-    For additional details, see [Keyring with a private key](configuring-at-tls-for-zowe-server-single-service.md#keyring-with-a-private-key).
+    For additional details, see [Keyring with a private key](configuring-at-tls-for-zowe-server.md#keyring-with-a-private-key).
 
     ii. Verify the `HandshakeRole` setting.
 
@@ -279,14 +320,14 @@ TTLSRule ZoweServerRule
 
     iii.  (Optional) Separate rules by certificate requirements.  
 
-    * For services that __require__ X.509 client certificate authentication (e.g., Discovery Service, API Gateway Service, ZAAS), keep `HandshakeRole` as `ServerWithClientAuth`.
-    * For services that __do not require__ X.509 client certificates (e.g., API Catalog), create separate TTLS rules with `HandshakeRole` as `Server`.
-
+    * For services that __require__ X.509 client certificate authentication (for example, Discovery Service, API Gateway), keep `HandshakeRole` as `ServerWithClientAuth`.
+    * For services that __do not require__ X.509 client certificates (e.g., App Server and ZSS), create separate TTLS rules with `HandshakeRole` as `Server`.
+      
    :::note
-   For more information about the use of SAF keyrings with API ML, see [API ML SAF Keyring](../extend/extend-apiml/certificate-management-in-zowe-apiml.md#api-ml-saf-keyring) in the article _Managing certificates in Zowe API Mediation Layer_.
+      For more information about the use of SAF keyrings with API ML, see [API ML SAF Keyring](../extend/extend-apiml/certificate-management-in-zowe-apiml.md#api-ml-saf-keyring) in the article _Managing certificates in Zowe API Mediation Layer_.
    :::
 
-3. Refresh PAGENT and verify the contents.
+4. Refresh PAGENT and verify the contents.
 
 * Refresh the policy configuration by issuing the MVS command: `F PAGENT,REFRESH`.
 * Test connectivity for all inbound services.
@@ -302,7 +343,7 @@ Outbound rules in this section allow Zowe services to communicate with each othe
 
 :::caution Important:
 
-Careful consideration needs to be made regarding which rules are to be configured to send an X.509 Client Certificate. Since configuration cannot be performed on a per-request basis, it is essential not to configure the rule to send the Zowe Server certificate to the API Gateway or to a southbound service that supports X.509 Client Certificate authentication. Doing so will result in unintentionally authenticating as the Zowe Server user ID. Make sure to use a [Keyring without a private key](./configuring-at-tls-for-zowe-server.md#keyring-without-a-private-key) in such rules.
+Careful consideration needs to be made regarding which rules are to be configured to send X.509 Client Certificate. Since configuration cannot be performed on a per-request basis, it is essential not to configure the rule to send the Zowe Server certificate to the API Gateway or to a southbound service that supports X.509 Client Certificate authentication. Doing so will result in unintentionally authenticating as the Zowe Server user ID. Make sure to use a [Keyring without a private key](./configuring-at-tls-for-zowe-server.md#keyring-without-a-private-key) in such rules.
 
 :::
 
@@ -311,90 +352,39 @@ Careful consideration needs to be made regarding which rules are to be configure
 Use the example in this section as a template for internal connections between Zowe core services.
 
 ```bash
-
-# Connection from API Gateway to ZASS requires X.509 authentication
-TTLSRule                            GatewayZaasClientRule
-{ 
-  LocalAddr                         All
-  LocalPortRange                    1024-65535
-  RemoteAddr                        All
-  RemotePortRange                   7558 # ZAAS port
-  Jobname                           ZWE1AG* # Set according to zowe.job.prefix in zowe.yaml + AG (API Gateway)
-  Direction                         Outbound
-  TTLSGroupActionRef                ClientGroupAction
-  TTLSEnvironmentActionRef          ZoweX509ClientEnvAction
-  TTLSConnectionActionRef           ZoweX509ClientConnAction
-  Priority                          100
+TTLSRule ZoweClientRule1
+{
+  LocalAddr All
+  LocalPortRange 1024-65535
+  RemoteAddr All
+  RemotePortRange 7553 # Discovery service
+  Jobname ZWE1* # Set according to zowe.job.prefix in zowe.yaml - this covers all servers within Zowe core.
+  Direction Outbound
+  TTLSGroupActionRef ClientGroupAction
+  TTLSEnvironmentActionRef ZoweX509ClientEnvAction
+  TTLSConnectionActionRef ZoweX509ClientConnAction # X.509 Client Certificate Authentication is required in cross-service API ML communication
 }
 
-# Connection to Caching Service requires X.509 authentication
-TTLSRule                            ZoweCachingServiceClientRule
-{ 
-  LocalAddr                         All
-  LocalPortRange                    1024-65535
-  RemoteAddr                        All
-  RemotePortRange                   7555 # Caching Service port
-  Jobname                           ZWE1* # Set according to zowe.job.prefix in zowe.yaml - this covers all servers within Zowe core.
-  Direction                         Outbound
-  TTLSGroupActionRef                ClientGroupAction
-  TTLSEnvironmentActionRef          ZoweX509ClientEnvAction
-  TTLSConnectionActionRef           ZoweX509ClientConnAction
-  Priority                          110
+TTLSRule ZoweClientRule2
+{
+  LocalAddr All
+  LocalPortRange 1024-65535
+  RemoteAddr All
+  RemotePortRange 7556-7557 # App server and ZSS
+  Jobname ZWE1AG* # Set according to zowe.job.prefix in zowe.yaml + AG (API Gateway)
+  Direction Outbound
+  TTLSGroupActionRef ClientGroupAction
+  TTLSEnvironmentActionRef ZoweX509ClientEnvAction
+  TTLSConnectionActionRef ZoweX509ClientConnAction # X.509 Client Certificate Authentication is required in cross-service API ML communication
 }
 
-# ZAAS can connect to Gateway, in these scenarios it requires X.509 authentication
-TTLSRule                            ZaasGatewayClientRule
-{ 
-  LocalAddr                         All
-  LocalPortRange                    1024-65535
-  RemoteAddr                        All
-  RemotePortRange                   7554 # API Gateway Service port
-  Jobname                           ZWE1AZ* # Set according to zowe.job.prefix in zowe.yaml + AZ (ZAAS)
-  Direction                         Outbound
-  TTLSGroupActionRef                ClientGroupAction
-  TTLSEnvironmentActionRef          ZoweX509ClientEnvAction
-  TTLSConnectionActionRef           ZoweX509ClientConnAction
-  Priority                          110
-}
-
-# All Zowe services perform X.509 authentication to onboard to Discovery Service
-TTLSRule                            ZoweDiscoveryClientRule
-{ 
-  LocalAddr                         All
-  LocalPortRange                    1024-65535
-  RemoteAddr                        All
-  RemotePortRange                   7553 # Discovery Service port
-  Jobname                           ZWE1* # Set according to zowe.job.prefix in zowe.yaml - this covers all servers within Zowe core.
-  Direction                         Outbound
-  TTLSGroupActionRef                ClientGroupAction
-  TTLSEnvironmentActionRef          ZoweX509ClientEnvAction
-  TTLSConnectionActionRef           ZoweX509ClientConnAction
-  Priority                          100
-}
-
-# Fallback rule, connections not covered above, use no X.509 authentication
-TTLSRule                            ZoweTrustClientRule
-{ 
-  LocalAddr                         All
-  LocalPortRange                    1024-65535
-  RemoteAddr                        All
-  RemotePortRange                   7552-7558
-  Jobname                           ZWE1* # Set according to zowe.job.prefix in zowe.yaml - this covers all servers within Zowe core.
-  Direction                         Outbound
-  TTLSGroupActionRef                ClientGroupAction
-  TTLSEnvironmentActionRef          ZoweNoX509ClientEnvAction
-  TTLSConnectionActionRef           ZoweNoX509ClientConnAction
-  Priority                          50
-}
-
-# Optional, set if enabling Caching Service with infinispan storage mode
-TTLSRule ZoweClientRule
+TTLSRule ZoweClientRule3
 {
   LocalAddr All
   LocalPortRange 1024-65535
   RemoteAddr All
   RemotePortRange 7600-7601 # Caching service infinispan storage
-  Jobname ZWE1* # Set according to zowe.job.prefix in zowe.yaml - this covers all servers within Zowe core.
+  Jobname ZWE1AG* # Set according to zowe.job.prefix in zowe.yaml + AG (API Gateway)
   Direction Outbound
   TTLSGroupActionRef ClientGroupAction
   TTLSEnvironmentActionRef ZoweX509ClientEnvAction
@@ -409,12 +399,12 @@ Note the following conditions:
 * If `zowe.network.client.tls.attls` is `true` and the z/OSMF rule is not configured in the PAGENT, specify `zOSMF.scheme: https` in your `zowe.yaml`.
 
 * __`Jobname`__
-  This parameter is formed with the `zowe.job.prefix` setting from `zowe.yaml` plus the component code as suffix such as`AG` (Gateway) and `AZ` (ZAAS). Applying `ZWE1A*` as a jobname pattern captures both servers (**ZWE1A**G and **ZWE1A**Z).
+  This parameter is formed with the `zowe.job.prefix` setting from `zowe.yaml` plus the component code as a suffix such as `AG` (API Gateway).
 
 #### Outbound rule for communication between API Gateway and southbound services
 
-In this example, the rule covers all outbound connections originating from the API Gateway and API Catalog to a server which is not part of Zowe, such as an extension's server, listening on port `8080`.
-Such a rule can apply to any remote destination, as seen in the `ApimlZosmfClientRule` for Zowe core servers in the section [Outbound rules for z/OSMF](./configuring-at-tls-for-zowe-server.md#outbound-rule-for-zosmf).
+In this example, the rule covers all outbound connections originating from the API Gateway to a server which is not part of Zowe, such as an extension's server, listening on port `8080`.
+Such a rule can apply to any remote destination, as seen in the `ZoweClientRule1` and `ZoweClientRule2` for Zowe core servers in the section [Outbound rule for z/OSMF](./configuring-at-tls-for-zowe-server.md#outbound-rule-for-zosmf).
 
 <details>
 <summary>Click to view an example of a rule covering API Gateway to extension servers.</summary>
@@ -428,7 +418,7 @@ TTLSRule ApimlServiceClientRule
   LocalPortRange 1024-65535
   RemoteAddr All
   RemotePortRange 8080 # Set to range of ports where services are listening
-  Jobname ZWE1A* # Generate according to zowe.job.prefix in zowe.yaml + A* (API Catalog and API Gateway)
+  Jobname ZWE1AG* # Generate according to zowe.job.prefix in zowe.yaml. Zowe component *AG is needed in this rule.
   Direction Outbound
   TTLSGroupActionRef ClientGroupAction
   TTLSEnvironmentActionRef ZoweNoX509ClientEnvAction
@@ -461,7 +451,7 @@ For a full AT-TLS setup we strongly recommend the following conditions:
 * Include an Outbound rule set for the onboarding process against the Discovery Service.
 
 Ensure that the following rules are followed:
-
+ 
 * Outbound rule to the API Gateway: __Do not__ send X.509 Client Certificate.
 * Outbound rule to the Discovery Service: Sends an X.509 Client Certificate to authenticate during onboarding.
 
@@ -469,7 +459,7 @@ Ensure that the following rules are followed:
 Services running off-host cannot use AT-TLS to make transparent https calls though http. As such, no Outbound rules apply from such services to the API Gateway and the Discovery Service.
 :::
 
-Example:
+**Example:**
 
 ```bash
 
@@ -478,20 +468,19 @@ TTLSRule                            ApimlClientRule
   LocalAddr                         All
   RemoteAddr                        All
   LocalPortRange                    1024-65535
-  RemotePortRange                   7554 # Gateway port
+  RemotePortRange                   7554  # Gateway port
   Jobname                           ZWE* # Jobname under which APP Server and ZSS are running
   Direction                         Outbound
   TTLSGroupActionRef                ClientGroupAction
-  Priority                          150
   TTLSEnvironmentActionRef          ZoweNoX509ClientEnvAction # No X.509 authentication
   TTLSConnectionActionRef           ZoweNoX509ClientConnAction # No X.509 authentication
+  Priority                          150
 }
 
 ```
-
 #### Outbound rule for z/OSMF
 
-This example rule covers the connection between the API Gateway and ZAAS and the z/OSMF instance. This connection is made to authenticate users in z/OS.
+This example rule covers the connection between the API Gateway and the z/OSMF instance. This connection is made to authenticate users in z/OS.
 
 * If `zowe.network.client.tls.attls` is `true`, this rule is assumed set. The requests to z/OSMF are issued using `http`.  
 * If `zowe.network.client.tls.attls` is `true` and z/OSMF rule is not set in the PAGENT, then it is necessary to specify `zOSMF.scheme: https` in your `zowe.yaml`.
@@ -504,7 +493,7 @@ TTLSRule ApimlZosmfClientRule
   LocalPortRange 1024-65535 # Using any outbound port
   RemoteAddr All
   RemotePortRange 443 # Set to z/OSMF port
-  Jobname ZWE1A* # Set according to zowe.job.prefix in zowe.yaml. Zowe components *AG and *AZ are needed in this rule.
+  Jobname ZWE1AG* # Set according to zowe.job.prefix in zowe.yaml. Zowe component *AG is needed in this rule.
   Direction Outbound
   TTLSGroupActionRef ClientGroupAction
   TTLSEnvironmentActionRef ZoweNoX509ClientEnvAction
@@ -513,8 +502,8 @@ TTLSRule ApimlZosmfClientRule
 
 ```
 
-* __`Jobname`__
- This parameter is defined explicitly for the API Gateway and ZAAS component and is formed with the `zowe.job.prefix` setting from `zowe.yaml` plus `AG` (API Gateway) and `AZ` (ZAAS) suffixes. Choosing `ZWE1A*` as a jobname pattern captures both servers.
+* **Jobname**  
+ This parameter is defined explicitly for the API Gateway and is formed with the `zowe.job.prefix` setting from `zowe.yaml` plus `AG` (API Gateway) suffix.
 
 ### Ciphers
 
@@ -558,9 +547,16 @@ Ensure that the `RemoteAddr` setting in the rules accounts for the following con
 
 * Discovery Service to Discovery Service. This is the replica request.
 * API Gateway Service to southbound services (including app-server and ZSS) running in another LPAR.
-* API Gateway Service to ZAAS running in another LPAR.
 * Southbound services to the Discovery Service on this LPAR, or another LPAR. This applies during onboarding.
 * All outbound connections need to include the IP range for all LPARs. Make sure to allow traffic not only to other LPARs but also to the LPAR where the rules are defined, as outbound requests continue to go through AT-TLS.
+
+## Multi-tenancy deployment
+
+:::note
+Multi-tenancy deployment is not required for most installations.
+:::
+
+When the Central API ML runs on z/OS with AT-TLS enabled, the external URL protocol is derived from the server TLS at `server.ssl.enabled` or the AT-TLS setting.
 
 ## AT-TLS Troubleshooting
 
@@ -620,9 +616,10 @@ Ensure you collect the logs and current configurations when contacting support.
 #### AT-TLS setup in ACF2 with TLSv1.3 or TLSv1.2 with Hardware Ciphers
 
 In an ACF2 environment, setting up AT-TLS with TLSv1.3 or TLSv1.2 using modern hardware ciphers like Elliptic Curve (ECC) can trigger a `CRYPTOZ` class violation for the `CLEARKEY.SYSTOK-SESSION-ONLY` resource.
-This occurs because negotiating these advanced cipher suites and key exchange algorithms requires cryptographic processing via ICSF PKCS#11 callable services. 
+This violation occurs because negotiating these advanced cipher suites and key exchange algorithms requires cryptographic processing via ICSF PKCS#11 callable services.
 ICSF uses a temporary, in-memory "session-only" token to manage the clear keys during the handshake. By default, ACF2 secures this virtual token under the `CRYPTOZ` resource class.
-To resolve the violation and allow the Zowe user (ZWESVUSR) to read this "omnipresent" session token, you must grant READ access to `CLEARKEY.SYSTOK-SESSION-ONLY` with a rule such as:
+To resolve the violation and allow the Zowe user (ZWESVUSR) to read this "omnipresent" session token, you must grant `READ` access to `CLEARKEY.SYSTOK-SESSION-ONLY` with a rule such as in the following example:
+**Example:**
 
 ```markup
 SET RESOURCE(CRY)
@@ -637,7 +634,7 @@ Review a full working example of an AT-TLS configuration file on z/OS, specifica
 The example has comments for readability.
 <details>
 
-<summary>Click here to review the full AT-TLS configuration file for multi-service deployment mode.</summary>
+<summary>Click here to review the full AT-TLS configuration file.</summary>
 
 ```bash
 ########################################################
@@ -645,115 +642,50 @@ The example has comments for readability.
 ########################################################
 
 # Main inbound rules, all Zowe services have them defined.
-TTLSRule ZoweServerRule
+TTLSRule ZoweServerRule1
 {
   LocalAddr All
   RemoteAddr All
-  LocalPortRange 7552-7558 # Range covers all possible Zowe services
-  Jobname ZWE1* # Set according to zowe.job.prefix in zowe.yaml - this covers all servers within Zowe core.
+  LocalPortRange 7553-7554 # Discovery and gateway services
+  Jobname ZWE1* # Jobname according to zowe.job.prefix in zowe.yaml
   Direction Inbound
   TTLSGroupActionRef ServerGroupAction
   TTLSEnvironmentActionRef ZoweServerEnvironmentAction
   TTLSConnectionActionRef ZoweServerConnectionAction
-  Priority                10
 }
 
-# Inbound rules for all App server and ZSS.
 TTLSRule ZoweServerRule2
 {
   LocalAddr All
   RemoteAddr All
-  LocalPortRange 7556-7557 # Range covers all possible Zowe services
-  Jobname ZWE* # Set according to zowe.job.prefix in zowe.yaml - this covers App server(ZLUX) and ZSS.
+  LocalPortRange 7556-7557 # App server and ZSS
+  Jobname ZWE1* # Jobname according to zowe.job.prefix in zowe.yaml
   Direction Inbound
   TTLSGroupActionRef ServerGroupAction
   TTLSEnvironmentActionRef ZoweServerEnvironmentAction
   TTLSConnectionActionRef ZoweServerConnectionAction
-  Priority                5
 }
 
-# Connection from API Gateway to to ZAAS requires X.509 authentication
-TTLSRule                            GatewayZaasClientRule
-{ 
-  LocalAddr                         All
-  LocalPortRange                    1024-65535
-  RemoteAddr                        All
-  RemotePortRange                   7558 # ZAAS port
-  Jobname                           ZWE1AG* # Set according to zowe.job.prefix in zowe.yaml + AG (API Gateway)
-  Direction                         Outbound
-  TTLSGroupActionRef                ClientGroupAction
-  TTLSEnvironmentActionRef          ZoweX509ClientEnvAction
-  TTLSConnectionActionRef           ZoweX509ClientConnAction
-  Priority                          100
+TTLSRule ZoweServerRule3
+{
+  LocalAddr All
+  RemoteAddr All
+  LocalPortRange 7600-7601 # Caching-service infinispan ports
+  Jobname ZWE1* # Jobname according to zowe.job.prefix in zowe.yaml
+  Direction Inbound
+  TTLSGroupActionRef ServerGroupAction
+  TTLSEnvironmentActionRef ZoweServerEnvironmentAction
+  TTLSConnectionActionRef ZoweServerConnectionAction
 }
 
-# Connection to Caching Service requires X.509 authentication
-TTLSRule                            ZoweCachingServiceClientRule
-{ 
-  LocalAddr                         All
-  LocalPortRange                    1024-65535
-  RemoteAddr                        All
-  RemotePortRange                   7555 # Caching Service port
-  Jobname                           ZWE1* # Set according to zowe.job.prefix in zowe.yaml - this covers all servers within Zowe core.
-  Direction                         Outbound
-  TTLSGroupActionRef                ClientGroupAction
-  TTLSEnvironmentActionRef          ZoweX509ClientEnvAction
-  TTLSConnectionActionRef           ZoweX509ClientConnAction
-  Priority                          110
-}
-
-# ZAAS can connect to Gateway, in these scenarios it requires X.509 authentication
-TTLSRule                            ZaasGatewayClientRule
-{ 
-  LocalAddr                         All
-  LocalPortRange                    1024-65535
-  RemoteAddr                        All
-  RemotePortRange                   7554 # Gateway Service port
-  Jobname                           ZWE1AZ* # Set according to zowe.job.prefix in zowe.yaml + AZ (ZAAS)
-  Direction                         Outbound
-  TTLSGroupActionRef                ClientGroupAction
-  TTLSEnvironmentActionRef          ZoweX509ClientEnvAction
-  TTLSConnectionActionRef           ZoweX509ClientConnAction
-  Priority                          110
-}
-
-# All Zowe services perform X.509 authentication to onboard to Discovery Service
-TTLSRule                            ZoweDiscoveryClientRule
-{ 
-  LocalAddr                         All
-  LocalPortRange                    1024-65535
-  RemoteAddr                        All
-  RemotePortRange                   7553 # Discovery Service port
-  Jobname                           ZWE1* # Set according to zowe.job.prefix in zowe.yaml - this covers all servers within Zowe core.
-  Direction                         Outbound
-  TTLSGroupActionRef                ClientGroupAction
-  TTLSEnvironmentActionRef          ZoweX509ClientEnvAction
-  TTLSConnectionActionRef           ZoweX509ClientConnAction
-  Priority                          100
-}
-
-# Fallback rule, connections not covered above, use no X.509 authentication
-TTLSRule                            ZoweTrustClientRule
-{ 
-  LocalAddr                         All
-  LocalPortRange                    1024-65535
-  RemoteAddr                        All
-  RemotePortRange                   7552-7558
-  Jobname                           ZWE1* # Set according to zowe.job.prefix in zowe.yaml - this covers all servers within Zowe core.
-  Direction                         Outbound
-  TTLSGroupActionRef                ClientGroupAction
-  TTLSEnvironmentActionRef          ZoweNoX509ClientEnvAction
-  TTLSConnectionActionRef           ZoweNoX509ClientConnAction
-  Priority                          50
-}
-
-# Optional, set if enabling Caching Service with infinispan storage mode
-TTLSRule ZoweClientRule
+# Example outbound TTLS rules for a Zowe client calling a Zowe server
+# In this scenario this client (a southbound service) presents X.509 Client Certificate to authenticate (for example during onboarding)
+TLSRule ZoweClientRule1
 {
   LocalAddr All
   LocalPortRange 1024-65535
   RemoteAddr All
-  RemotePortRange 7600-7601 # Caching service infinispan storage
+  RemotePortRange 7553 # Discovery service
   Jobname ZWE1* # Set according to zowe.job.prefix in zowe.yaml - this covers all servers within Zowe core.
   Direction Outbound
   TTLSGroupActionRef ClientGroupAction
@@ -761,25 +693,52 @@ TTLSRule ZoweClientRule
   TTLSConnectionActionRef ZoweX509ClientConnAction # X.509 Client Certificate Authentication is required in cross-service API ML communication
 }
 
-# Optional. Can configure the outbound connection from API Gateway and ZAAS to work with AT-TLS while connecting to z/OSMF.
+# Example outbound rule from API Gateway to App server and ZSS.
+TTLSRule ZoweClientRule2
+{
+  LocalAddr All
+  LocalPortRange 1024-65535
+  RemoteAddr All
+  RemotePortRange 7556-7557 # App server and ZSS
+  Jobname ZWE1AG* # Set according to zowe.job.prefix in zowe.yaml + AG (API Gateway)
+  Direction Outbound
+  TTLSGroupActionRef ClientGroupAction
+  TTLSEnvironmentActionRef ZoweNoX509ClientEnvAction
+  TTLSConnectionActionRef ZoweNoX509ClientConnAction # Do not send X.509 Client Certificate
+}
+
+TTLSRule ZoweClientRule3
+{
+  LocalAddr All
+  LocalPortRange 1024-65535
+  RemoteAddr All
+  RemotePortRange 7600-7601 # Caching service infinispan storage
+  Jobname ZWE1AG* # Set according to zowe.job.prefix in zowe.yaml + AG (API Gateway)
+  Direction Outbound
+  TTLSGroupActionRef ClientGroupAction
+  TTLSEnvironmentActionRef ZoweX509ClientEnvAction
+  TTLSConnectionActionRef ZoweX509ClientConnAction # X.509 Client Certificate Authentication is required in cross-service API ML communication
+}
+
+# Optional. Can configure the outbound connection from API Gateway to work with AT-TLS while connecting to z/OSMF.
 TTLSRule ApimlZosmfClientRule
 {
   LocalAddr All
   LocalPortRange 1024-65535
   RemoteAddr All
   RemotePortRange 443 # z/OSMF Port
-  Jobname ZWE1A*  # Set according to zowe.job.prefix in zowe.yaml. Zowe components *AG and *AZ are needed in this rule.
+  Jobname ZWE1AG* # Set according to zowe.job.prefix in zowe.yaml + AG (API Gateway)
   Direction Outbound
   TTLSGroupActionRef ClientGroupAction
   TTLSEnvironmentActionRef ZoweNoX509ClientEnvAction
-  TTLSConnectionActionRef ZoweNoX509ClientConnAction
+  TTLSConnectionActionRef ZoweNoX509ClientConnAction # Do not send X.509 Client Certificate
 }
 
 ########################################################
 #            SAMPLE ONBOARDED SERVICE RULES            #
 ########################################################
 
-# Example outbound rule for connections from API Catalog and API Gateway (during request routing) to a southbound service running in port 40030 
+# Example outbound rule for connections from API ML Gateway (during request routing) to a southbound service running in port 40030 
 # Note EnvironmentAction defines a Keyring that does not contain X.509 Client Certificate with its private key
 # Note ConnectionAction doesn't configure X.509 Client Certificate.
 TTLSRule ApimlServiceClientRule
@@ -788,7 +747,7 @@ TTLSRule ApimlServiceClientRule
   LocalPortRange 1024-65535
   RemoteAddr All
   RemotePortRange 40030 # Service port
-  Jobname ZWE1A*
+  Jobname ZWE1AG*
   Direction Outbound
   TTLSGroupActionRef ClientGroupAction
   TTLSEnvironmentActionRef ZoweNoX509ClientEnvAction
@@ -901,7 +860,7 @@ TTLSConnectionAction ZoweNoX509ClientConnAction
 }
 
 # In case the connection needs/requires X.509 Client Certificate authentication, this is where the label is set for outbound connections.
-TTLSConnectionAdvancedParms ZoweClientX509ConnAdvParms
+TTLSConnectionAdvancedParms ZoweX509ClientConnAdvParms
 {
   CertificateLabel zowecert
   SecondaryMap Off
@@ -929,7 +888,7 @@ TTLSConnectionAdvancedParms ZoweNoX509ClientConnAdvParms
 }
 
 # Example list of supported ciphers in handshake.
-# Note: These ciphers are for both TLSv1.2 and TLSv1.3. Validate and filter this list based on your local setup; if supporting TLSv1.3 only, update the list with TLSv1.3-compatible ciphers. if supporting TLSv1.2 only, update the list with TLSv1.2-compatible ciphers.
+# Note: These ciphers are for both TLSv1.2 & TLSv1.3. Validate and filter this list based on your local setup; if supporting TLSv1.2 only, update the list with TLSv1.2-compatible ciphers and if supporting TLSv1.3 only, update the list with TLSv1.3-compatible ciphers 
 TTLSCipherParms                   CipherParms
 {
   V3CipherSuites                  TLS_AES_128_GCM_SHA256

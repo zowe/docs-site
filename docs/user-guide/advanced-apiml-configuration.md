@@ -2,7 +2,7 @@
 
 There are multiple options for customizing Zowe API Mediation Layer according to your specific use case. Review the various use cases presented in this section, and follow the links to the corresponding documentation that describes how to perform your specific customization. API ML customization can be performed in the following areas:
 
-* [Enabling Single-Service deployment of API Mediation Layer](./api-mediation/api-mediation-modulith.md)
+* [API Mediation Layer single-service deployment](./api-mediation/api-mediation-modulith.md)
 * [Enabling Single Sign On for Clients](./api-mediation/configuration-single-sign-on-user.md)
     * [Enabling single sign on for clients via X.509 client certificate configuration](./api-mediation/configuration-client-certificates.md)
     * [Enabling single sign on for clients via Personal Access Token configuration](./api-mediation/configuration-personal-access-token.md)

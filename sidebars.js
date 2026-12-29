@@ -270,7 +270,6 @@ module.exports = {
                   items: [
                     "user-guide/certificates-trust-off-platform",
                     "user-guide/tls-configuration",
-                    "user-guide/configuring-at-tls-for-zowe-server-single-service",
                     "user-guide/configuring-at-tls-for-zowe-server",
                     "user-guide/using-icsf-hardware-private-keys",
                   ]
