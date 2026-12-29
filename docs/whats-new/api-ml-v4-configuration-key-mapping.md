@@ -319,15 +319,12 @@ Remove the following keys from your `zowe.yaml` file. API ML in Zowe V4 does not
 | `components.caching-service.storage.redis.*` | Redis storage is removed. |
 | `components.caching-service.storage.infinispan.persistence.*` | These keys were used only for the data migration of the multi-service Caching Service. |
 | `apiml.security.auth.zaasLoginEndpoint`, `zaasLogoutEndpoint`, `zaasQueryEndpoint`, `zaasTicketEndpoint`, `zaasAccessTokenEndpoint`, `zaasRevokeMultipleAccessTokens`, `zaasEvictAccessTokensAndRules`, `zaasRefreshEndpoint`, `serviceLoginEndpoint`, `serviceLogoutEndpoint` | These properties were used only by the multi-service deployment. If any of them is still set, API ML fails to start. |
+| `components.gateway.apiml.security.forwardHeader.trustedProxies` | This setting is not supported in Zowe V4. |
+| `components.gateway.apiml.service.http.userId`, `components.gateway.apiml.service.http.password`, and the same keys under `components.zaas` and `components.caching-service` | These settings are not supported in Zowe V4. |
+| `components.zaas.apiml.security.personalAccessToken.revocationLookupCircuitOpenMillis`, `components.zaas.apiml.security.personalAccessToken.revocationLookupFailureThreshold` | These settings are not supported in Zowe V4. |
+| `components.zaas.apiml.security.oidc.clientId`, `components.zaas.apiml.security.oidc.clientSecret` | These settings are not supported in Zowe V4. |
+| `components.gateway.apiml.httpclient.ssl.enabled.protocols` | This setting is not supported in Zowe V4. To limit the TLS protocols that API ML uses for outbound connections, set `zowe.network.client.tls.minTls` and `zowe.network.client.tls.maxTls`. |
 
-<!-- PENDING SME CONFIRMATION (not rendered). The following Zowe V3 keys are not read by the V4 apiml start script
-at api-layer v4.x.x e6a23e825 / PR #5166 head 861094c17 and have no components.apiml mapping either:
-- components.gateway.apiml.security.forwardHeader.trustedProxies (mapped only by the V3 gateway-package start.sh; Spring property apiml.security.forwardHeader.trustedProxies still exists)
-- components.<gateway|zaas|caching-service>.apiml.service.http.userId / http.password (read by Java via @Value, not mapped by start.sh)
-- components.zaas.apiml.security.personalAccessToken.revocationLookupCircuitOpenMillis / revocationLookupFailureThreshold
-- components.zaas.apiml.security.oidc.clientId / clientSecret
-- components.gateway.apiml.httpclient.ssl.enabled.protocols (still read as a legacy-only key in apiml-common-scripts.sh, no components.apiml key)
-Decide per key: add a mapping in api-layer, or document as removed. -->
 
 ## Zowe V3 keys that are still read directly
 
