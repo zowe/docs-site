@@ -1,16 +1,16 @@
 # Creating an Extension for API ML
 
 Zowe allows extenders to define their own extension for API ML. Follow the steps in this article to create your extension and add it to the
-API Gateway classpath.
+API ML classpath.
 
 :::note
-The `apiml-sample-extension-package` contains a sample `manifest.yaml` and the `apiml-sample-extension` JAR that contains the extension.
+In Zowe V4, the API ML sample extension (`apiml-sample-extension` and `apiml-sample-extension-package`) is no longer delivered. Build and deliver your own extension package. The Zowe V3 sample remains available in the api-layer repository as a reference for the format of the JAR and the `manifest.yaml` file.
 :::
 
 **Follow these steps:**
 
-1. Create a JAR file from your extension. See the [API ML sample extension](https://github.com/zowe/api-layer/blob/master/apiml-sample-extension) to model the format of the JAR.
-2. Create a `manifest.yaml` with the following structure. See the sample [`manifest.yaml`](https://github.com/zowe/api-layer/blob/master/apiml-sample-extension-package/src/main/resources/manifest.yaml) to model the format of the yaml file.     
+1. Create a JAR file from your extension. See the [Zowe V3 API ML sample extension](https://github.com/zowe/api-layer/tree/09b936e558868f47d6363c57e32191bd6ccc88e7/apiml-sample-extension) to model the format of the JAR.
+2. Create a `manifest.yaml` with the following structure. See the Zowe V3 sample [`manifest.yaml`](https://github.com/zowe/api-layer/blob/09b936e558868f47d6363c57e32191bd6ccc88e7/apiml-sample-extension-package/src/main/resources/manifest.yaml) to model the format of the yaml file.     
 
 For more information, see [Packaging z/OS extensions](../packaging-zos-extensions.md).
 
@@ -41,7 +41,7 @@ For more information, see [Packaging z/OS extensions](../packaging-zos-extension
       - path/to/my/lib2/
     ```
 
-The extension directory `<instance>/workspace/gateway/sharedLibs/` is then added to the API Gateway class path as part of the Zowe instance preparation.
+The extension directory `<instance>/workspace/gateway/sharedLibs/` is then added to the API ML class path as part of the Zowe instance preparation.
 
 :::note
 The paths defined under `gatewaySharedLibs` can either be a path to the directory where the extensions JARs are located, or a path to the files. 
@@ -54,13 +54,17 @@ The paths defined under `gatewaySharedLibs` can either be a path to the director
       - path/to/my/lib2/extension2.jar
    ```
 
-After the JAR file and `manifest.yaml` are customized according to your application, the extension is extracted, scanned and added to the extension directory during the Zowe instance preparation. When the API Gateway starts, the API Gateway consumes the sample extension. 
+After the JAR file and `manifest.yaml` are customized according to your application, the extension is extracted, scanned and added to the extension directory during the Zowe instance preparation. When API ML starts, API ML loads the extension. 
 
-The extension should now be correctly added to the API Gateway classpath. 
+The extension should now be correctly added to the API ML classpath. 
+
+:::note
+In Zowe V4, API ML loads extensions only from the directories that the Zowe instance preparation creates for `gatewaySharedLibs`. The `apiml-common-lib` component and the `CMMN_LB` variable are no longer used.
+:::
 
 ## Call the REST endpoint for validation 
 
-Follow these steps to validate that you can call the REST endpoint defined in the controller via the API Gateway:
+Follow these steps to validate that you can call the REST endpoint defined in the controller of your extension through API ML. The example uses the endpoint of the Zowe V3 sample extension:
 
-1. Call the `https://<hostname>:<gatewayPort>/api/v1/greeting` endpoint though Gateway.
+1. Call the `https://<hostname>:<apimlPort>/api/v1/greeting` endpoint through API ML.
 2. Verify that you receive the message, `Hello, I'm a sample extension!` as the response.

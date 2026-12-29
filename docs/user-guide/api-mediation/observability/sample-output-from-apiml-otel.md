@@ -49,7 +49,7 @@ Once the configuration is active, API ML exports packets that comply with the Op
                     {
                         "key": "process.command_line",
                         "value": {
-                            "stringValue": "<java-home>/bin/java -Xoptionsfile=<java-home>/lib/options.default -jar <zowe-runtime-dir>/components/apiml/bin/apiml-lite.jar"
+                            "stringValue": "<java-home>/bin/java -Xoptionsfile=<java-home>/lib/options.default -jar <zowe-runtime-dir>/components/apiml/bin/apiml.jar"
                         }
                     },
                     {
