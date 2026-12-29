@@ -43,18 +43,6 @@ The following error message codes may appear on logs or API responses. Use the f
 
   Do not begin performing requests until the API Mediation Layer fully initializes after startup. Check that your Discovery service is running and that all services (especially the Gateway) are discovered correctly.
 
-### ZWEAO104W
-
-  GatewayInstanceInitializer has been stopped due to exception: `%s`
-
-  **Reason:**
-
-  An unexpected exception occurred while retrieving the Gateway service instance from the Discovery Service.
-
-  **Action:**
-
-  Check that both the service and the Gateway can register with Discovery. If the services are not registering, investigate the reason why. If no cause can be determined, create an issue.
-
 ### ZWEAO105W
 
   Gateway HTTP Client per-route connection limit (maxConnectionsPerRoute) of `%s` has been reached for the %s route.
@@ -2344,18 +2332,6 @@ Contact your administrator.
 
   Update or delete the key, or add a different key.
 
-### ZWECS134E
-
-  Insufficient storage space limit.
-
-  **Reason:**
-
-  The storage space is full.
-
-  **Action:**
-
-  Change the definition of the VSAM and the configuration for the maximum records stored or replace Reject strategy with Remove Oldest.
-
 ### ZWECS135E
 
   Adding value '%s' resulted in a collision in the cache.
@@ -2368,66 +2344,6 @@ Contact your administrator.
 
   Provide a value that is not in the cache.
 
-### ZWECS136E
-
-  The storage of list items is supported only on Infinispan.
-
-  **Reason:**
-
-  This caching storage method doesn't support this API.
-
-  **Action:**
-
-  Switch to Infinispan to be able to use this API.
-
-### ZWECS151E
-
-  Problem initializing storage of type '%s': '%s'. Exception: '%s'
-
-  **Reason:**
-
-  Caching storage was not initialized.
-
-  **Action:**
-
-  Please submit an issue with this message.
-
-### ZWECS152E
-
-  Could not query the cache for '%s' storage: '%s'
-
-  **Reason:**
-
-  There was an error querying the persistent storage.
-
-  **Action:**
-
-  Check that your configured caching storage solution is functioning properly.
-
-### ZWECS154E
-
-  The JZOS toolkit implementation isn't available.
-
-  **Reason:**
-
-  JZOS toolkit used to communicate with JZOS is unavailable. Either you are running outside of zOS with VSAM as the storage or your zOS Java is misconfigured.
-
-  **Action:**
-
-  Check that you run on zOS and that the JZOS toolkit Java classes are on classpath.
-
-### ZWECS155W
-
-  '%s' storage option is deprecated.
-
-  **Reason:**
-
-  Specified storage option is deprecated and will be removed in the next major version.
-
-  **Action:**
-
-  Switch to one of the supported options.
-
 ### ZWECS700E
 
   Gateway service is not available at URL '%s'. Error returned: '%s'
@@ -2439,18 +2355,6 @@ Contact your administrator.
   **Action:**
 
   Make sure that the gateway service is running and is accessible by the URL provided in the message.
-
-### ZWECS701W
-
-  The InMemory configuration is used despite not being supported for production usage.
-
-  **Reason:**
-
-  Development configuration in the production.
-
-  **Action:**
-
-  Change the caching.storage.mode to other supported option than inMemory.
 
 ### ZWECS702W
 
