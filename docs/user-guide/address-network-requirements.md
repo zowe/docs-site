@@ -11,35 +11,21 @@ For more information about variable names in the following table, see the [Zowe 
 ## Component Ports
 
 Most Components of Zowe are HTTPS servers. The ports of each and their default jobnames are listed below.
-The ports can be customized for each component by editing the value of `components.component-name.port` within the Zowe YAML file.
-Each Jobname has a default prefix of ZWE1, but that can be customized via the `zowe.job.prefix` value in the Zowe YAML file. The ports used are different between single-service API ML deployment and multi-service API ML deployment.
+The ports can be customized for each component by editing the value of `components.component-name.port` within the Zowe YAML file. The API ML internal Discovery port is set with `components.apiml.apiml.internal.discovery.port`.
+Each Jobname has a default prefix of ZWE1, but that can be customized via the `zowe.job.prefix` value in the Zowe YAML file.
 
 :::note
 **Internal and External Port Isolation**
 
-Zowe v3 supports the use of separate internal and external listeners to isolate communication for registration of the services to API ML from external communication. For information on how to configure these listeners and their associated ports, see [Interface Binding and Traffic Isolation](#interface-binding-and-traffic-isolation) later in this article.
+Zowe supports the use of separate internal and external listeners to isolate communication for registration of the services to API ML from external communication. For information on how to configure these listeners and their associated ports, see [Interface Binding and Traffic Isolation](#interface-binding-and-traffic-isolation) later in this article.
 :::
-
-### Single-service deployment
 
 | Port number | Category | Component(s) | Default Jobname     | Log Suffix | Purpose                                                                                                                                                                                                              |
 |------|------|--------------|---------------------|------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 7553 | API Mediation Layer | discovery    | ZWE1**AG**          | AGW        | Discovery server port which dynamic API services can issue APIs to register or unregister themselves.                                                                                                                |
-| 7554 | API Mediation Layer | gateway      | ZWE1**AG**          | AGW        | The northbound edge of the API Gateway used to accept client requests.  This port must be exposed outside the z/OS network so clients (web browsers, VS Code, processes running the Zowe CLI) can reach the gateway. |
+| 7553 | API Mediation Layer | apiml (internal Discovery listener) | ZWE1**AG**          | AGW        | Discovery server port which dynamic API services can issue APIs to register or unregister themselves.                                                                                                                |
+| 7554 | API Mediation Layer | apiml      | ZWE1**AG**          | AGW        | The northbound edge of the API Gateway used to accept client requests.  This port must be exposed outside the z/OS network so clients (web browsers, VS Code, processes running the Zowe CLI) can reach the gateway. |
 | 7556 | App Framework | app-server   | ZWE1**DS** & ZWE1**SV** | D          | The Zowe Desktop (also known as ZLUX) port used to log in through web browsers.                                                                                                                                      |
 | 7557 | App Framework | zss          | ZWE1**SZ**          | SZ         | Z Secure Services (ZSS) provides REST API services to ZLUX, used by the File Editor application and other ZLUX applications in the Zowe Desktop.                                                                     |
-
-### Multi-service deployment
-
-| Port number | Category | Component | Default Jobname | Log Suffix | Purpose |
-|------|------|------|------|------|------|
-| 7552 | API Mediation Layer | api-catalog | ZWE1**AC** | AAC | Used to view API swagger / openAPI specifications for registered API services in the API Catalog. |
-| 7553 | API Mediation Layer | discovery | ZWE1**AD** | ADS | Discovery server port which dynamic API services can issue APIs to register or unregister themselves. |
-| 7554 | API Mediation Layer | gateway | ZWE1**AG** | AGW | The northbound edge of the API Gateway used to accept client requests before routing them to registered API services.  This port must be exposed outside the z/OS network so clients (web browsers, VS Code, processes running the Zowe CLI) can reach the gateway. |
-| 7555 | API Mediation Layer | Caching Service | ZWE1**CS** | ACS | Port of the Caching Service that is used to share state between different Zowe instances in a high availability topology. |
-| 7558 | API Mediation Layer | zaas | ZWE1**AZ** | AZ | Used for the Zowe Authentication and Authorization Service. This port receives internal connections only. |
-| 7556 | App Framework | app-server | ZWE1**DS** & ZWE1**SV** | D | The Zowe Desktop (also known as ZLUX) port used to log in through web browsers. |
-| 7557 | App Framework | zss | ZWE1**SZ** | SZ | Z Secure Services (ZSS) provides REST API services to ZLUX, used by the File Editor application and other ZLUX applications in the Zowe Desktop. |
 
 ## Application Server Jobname for Port
 
@@ -54,12 +40,12 @@ To enable or disable cluster mode, see the [Advanced Application Framework Confi
 
 ## Caching Service Infinispan ports
 
-The Caching Service will use these additional ports if enabled (`components.caching-service.enabled: true`) and set to use infinispan (the default, `components.caching-service.storage.mode: infinispan`).
+The Caching Service runs inside the `apiml` component and stores data in Infinispan (`components.apiml.apiml.storage.mode: infinispan`). API ML uses the following additional ports for Infinispan:
 
 | Port number | zowe.yaml variable name | Purpose |
 |-------------|------|------|
-| 7601        | components.caching-service.storage.infinispan.jgroups.keyExchange.port | The port at which the key server in Infinispan is listening. Used by the key server to create an SSLServerSocket and by clients to connect to the key server. |
-| 7600        | components.caching-service.storage.infinispan.jgroups.port | Bind port for the socket that is used to form an Infinispan cluster. |
+| 7601        | components.apiml.apiml.storage.infinispan.jgroups.keyExchange.port | The port at which the key server in Infinispan is listening. Used by the key server to create an SSLServerSocket and by clients to connect to the key server. |
+| 7600        | components.apiml.apiml.storage.infinispan.jgroups.port | Bind port for the socket that is used to form an Infinispan cluster. |
 
 The AT-TLS stack does not include the separate `SSL_KEY_EXCHANGE` protocol or socket.
 
@@ -71,7 +57,7 @@ Configure how Zowe identifies and binds to network interfaces on your system. Th
 
 By default, Zowe binds to the wildcard address `0.0.0.0`, making Zowe services available on all network interfaces. This configuration is recommended for environments where strict interface isolation is not required.
 
-Zowe V3 uses two listeners to separate internal traffic from external traffic:
+Zowe uses two listeners to separate internal traffic from external traffic:
 
 * **Internal Port**  
 Used for services to register themselves with the API Mediation Layer. This traffic is typically restricted to the internal network.
@@ -127,9 +113,7 @@ The best practice is to use TCP/IP port assignment statements to restrict the IP
 
 When `zowe.job.prefix` is set to `ZWE1`, the external IP is `10.11.12.13`. The port reservations should be configured to reflect traffic isolation.
 
-**Single-Service Deployment**
-
-In a single-service deployment, API ML components run under a single started task jobname (default `ZWE1AG`).
+API ML runs under a single started task jobname (default `ZWE1AG`).
 
 **Example:**
 
@@ -141,27 +125,7 @@ In a single-service deployment, API ML components run under a single started tas
    7557 TCP ZWE1SZ BIND 10.11.12.13 ; Zowe ZSS
 ```
 
-**Multi-Service Deployment**
-
-In a multi-service deployment, each API ML component runs in its own address space with a unique jobname suffix.
-
-**Example:**
-
-```plaintext
-   7552 TCP ZWE1AC BIND 10.11.12.13 ; Zowe API Catalog
-   7553 TCP ZWE1AD BIND 10.11.12.13 ; Zowe Discovery
-   7554 TCP ZWE1AG BIND 10.11.12.13 ; Zowe Gateway
-   7555 TCP ZWE1CS BIND 10.11.12.13 ; Zowe Caching Service
-   7556 TCP ZWE1DS BIND 10.11.12.13 ; Zowe App Server without Cluster
-   7556 TCP ZWE1SV BIND 10.11.12.13 ; Zowe App Server with Cluster (Default)
-   7557 TCP ZWE1SZ BIND 10.11.12.13 ; Zowe ZSS
-   7558 TCP ZWE1AZ BIND 10.11.12.13 ; Zowe ZAAS
-```
-
 :::note
 
 This TCP/IP setting is valid for the Zowe Server started with `JOBNAME=` parameter to match the prefix. For example `S ZWESLSTC,JOBNAME=ZWE1SV`.
 :::
-
-
-

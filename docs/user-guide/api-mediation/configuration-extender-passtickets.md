@@ -512,8 +512,8 @@ The southbound service must use the `httpBasicPassTicket` scheme in order to lev
 Use the following procedure to add the custom HTTP headers.
 
 1. Open the file `zowe.yaml`.
-2. Find or add the property `components.gateway.apiml.security.auth.passticket.customAuthHeader` and set the value which represents the name of the header.
-3. Find or add the property `components.gateway.apiml.security.auth.passticket.customUserHeader` and set the value which represents the name of the header.
+2. Find or add the property `components.apiml.apiml.security.auth.passticket.customAuthHeader` and set the value which represents the name of the header.
+3. Find or add the property `components.apiml.apiml.security.auth.passticket.customUserHeader` and set the value which represents the name of the header.
 4. Restart Zowe.
 
 Requests through the Gateway towards the southbound service now contain the custom HTTP headers with the PassTicket and the user ID.

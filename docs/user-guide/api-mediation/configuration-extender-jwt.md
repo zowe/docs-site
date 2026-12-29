@@ -11,7 +11,7 @@ The southbound service must use the `zoweJwt` scheme in order to leverage this f
 Use the following procedure to add the custom HTTP header.
 
 1. Open the file `zowe.yaml`.
-2. Find or add the property `components.gateway.apiml.security.auth.jwt.customAuthHeader` and set the value which represents the header's name.
+2. Find or add the property `components.apiml.apiml.security.auth.jwt.customAuthHeader` and set the value which represents the header's name.
 3. Restart Zowe.
 
 Requests through the Gateway towards the southbound service now contain the custom HTTP header with the JWT.

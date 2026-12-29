@@ -8,9 +8,9 @@ You can modify the Zowe App Server and Zowe System Services (ZSS) configuration,
 
 ## Accessing ZSS
 
-The `zss` server should be accessed  through the `gateway` when both are present. When both are ready, ZSS can be accessed from the API Mediation Layer Gateway, such as
+The `zss` server should be accessed through the API ML Gateway when both are present. When both are ready, ZSS can be accessed from the API Mediation Layer Gateway, such as
 
-`https://<zowe.externalDomain>:<components.gateway.port>/zss/api/v1/`.
+`https://<zowe.externalDomain>:<components.apiml.port>/zss/api/v1/`.
 
 Although you access the ZSS server via the Gateway port, the ZSS server still needs a port assigned to it which is the value of the *components.zss.port* variable in the Zowe configuration file.
 

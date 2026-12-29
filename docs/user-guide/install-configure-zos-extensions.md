@@ -35,11 +35,11 @@ More information such as parameters and examples can be found on the [`zwe compo
 ## Enable and disable component
 
 Each component and extension of Zowe can be enabled or disabled by changing the value of the `enabled` property of their object in the Zowe configuration YAML.
-For example, to enable or disable the API Catalog, set this value to `true` or `false` in the YAML:
+For example, to enable or disable API Mediation Layer, set this value to `true` or `false` in the YAML:
 
 ```yaml
 components:
-  api-catalog:
+  apiml:
     enabled: true
 ```
 
@@ -58,11 +58,7 @@ You can save system resources by disabling the parts of Zowe that you do not use
 
 | Category | Component | Purpose |
 |------|------|------|
-| API Mediation Layer | api-catalog | Used to view API swagger / openAPI specifications for registered API services of the API Mediation Layer.
-| API Mediation Layer | discovery | This server is used to register API services and track the health of them for use in the API Mediation Layer.
-| API Mediation Layer | gateway | The gateway unifies all the services of Zowe under one proxied server for improved security, management, and high availability.
-| API Mediation Layer | caching-service | The caching service is used to share state between different Zowe instances in a high availability topology.
-| API Mediation Layer | zaas | ZAAS provides authentication services used by the API Mediation Layer.
+| API Mediation Layer | apiml | API ML unifies all the services of Zowe under one proxied server for improved security, management, and high availability. The API Gateway, Discovery Service, API Catalog, Caching Service, and ZAAS run together in this one server.
 | App Framework | app-server | The App server powers the Zowe Desktop accessible via web browsers.
 | App Framework | zss | Z Secure Services (ZSS) provides REST API services for file, dataset, and other z/OS content. Its APIs are used by apps in the Desktop, such as the the File Editor.
 
@@ -101,8 +97,7 @@ The Zowe runtime directory delivers its core components in the `<RUNTIME_DIR>/co
 
 ```
 <RUNTIME_DIR>/components/
-  /discovery
-  /gateway
+  /apiml
   /app-server
   /explorer-jes
   /explorer-mvs

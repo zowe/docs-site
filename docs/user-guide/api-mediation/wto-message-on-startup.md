@@ -92,11 +92,11 @@ This functionality requires the following changes to the zowe.yaml:
     For detailed information about how to provide this changed configuration, see [Customizing Zowe API Mediation Layer logging](./configuration-logging.md).
     :::
 
-3. Add the new configuration to the API Mediation Layer for the Gateway service, which issues the message that the API Mediation Layer started. 
+3. Add the new configuration to the API Mediation Layer, which issues the message that the API Mediation Layer started. 
 
     ```
     components:
-      gateway:
+      apiml:
         logging:
           config: /path/to/logback.xml
     ```

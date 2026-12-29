@@ -19,19 +19,14 @@ Additionally, when installing Zowe with SMP/E, review the [DASD storage requirem
 Before placing limits on available system memory to Zowe API ML, it is necessary to consider resource consumption. 
 The memory consumption depends on specific use cases and network traffic.
 
-The main type of memory used by Java applications, including Zowe API ML components, is heap memory. Heap memory is defined by the initial and maximum memory size. 
-Each Zowe API ML service uses a default minimum of 32 MB and a maximum of 512 MB. When a service requires more memory, the service allocates additional memory in increments of the same size as the initial memory. When the system has limited resources, it is a good practice to set a fixed minimum and maximum memory size. Memory is then allocated during startup, preventing the memory from exceeding the specified limit.
+The main type of memory used by Java applications, including Zowe API ML, is heap memory. Heap memory is defined by the initial and maximum memory size. 
+API ML uses a default minimum of 32 MB and a maximum of 512 MB. When API ML requires more memory, it allocates additional memory in increments of the same size as the initial memory. When the system has limited resources, it is a good practice to set a fixed minimum and maximum memory size. Memory is then allocated during startup, preventing the memory from exceeding the specified limit.
 
-The following table shows the expected heap memory requirements for core Zowe API ML services:
+The following table shows the expected heap memory requirements for Zowe API ML:
 
 Component name | Memory usage
 ---|---
-Gateway Service | 512MB
-ZAAS | 128MB
-Discovery Service | 128MB
-API Catalog | 128MB
-Caching Service | 256MB
-API ML Single-Service (apiml) | 1024MB (1 GB minimum)
+API ML (apiml) | 1024MB (1 GB minimum)
 
 ### JVM Memory
 
@@ -55,8 +50,7 @@ If limits need to be set, it is recommended to verify your environment with the 
 #### Setting a direct memory buffer limit
 
 To set a direct memory buffer limit, set the following property in the `zowe.yaml` configuration file:
-  `components.gateway.jvm.XX_MaxDirectMemorySize`.  
-In single-service deployments, use `components.apiml.jvm.XX_MaxDirectMemorySize`.
+  `components.apiml.jvm.XX_MaxDirectMemorySize`.
 
 Specifies the limit size as `<value><k|K|m|M|g|G>` Example: 64M.
 
@@ -86,30 +80,13 @@ zowe:
     SERVER_TOMCAT_THREADS_MAX: 100
 
 components:
-  gateway:
+  apiml:
     enabled: true
     heap:
-      init: 256
-      max: 256
+      init: 1024
+      max: 1024
     jvm: 
       XX_MaxDirectMemorySize: 64M
-  discovery:
-    enabled: true
-    heap:
-      init: 256
-      max: 256
-  api-catalog:
-    heap:
-      init: 512
-      max: 512
-  caching-service:
-    heap:
-      init: 512
-      max: 512
-  zaas:
-    heap:
-      init: 256
-      max: 256
 ```
 
 :::tip

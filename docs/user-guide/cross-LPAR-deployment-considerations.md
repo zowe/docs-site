@@ -10,12 +10,12 @@ This section provides information about additional steps to configure a cross-LP
 
 - Create the user IDs that can access JES Explorer and MVS Explorer in the z/OSMF LPAR's security data base, not only in the Zowe LPAR's data base.
 
-- Set `components.gateway.apiml.security.auth.provider` to `saf` when Zowe and z/OSMF run on LPARs with separate, unshared security data bases.
+- Set `components.apiml.apiml.security.auth.provider` to `saf` when Zowe and z/OSMF run on LPARs with separate, unshared security data bases.
 :::note
 The default value `zosmf` fails because z/OSMF cannot validate users that are only defined on the Zowe LPAR.
 :::
 
-- Set `components.gateway.apiml.security.auth.zosmf.jwtAutoconfiguration` to `ltpa`. 
+- Set `components.apiml.apiml.security.auth.zosmf.jwtAutoconfiguration` to `ltpa`. 
 :::note
 The default `jwt` value requires z/OSMF to register itself in the Zowe API Mediation Layer's Discovery service, which does not happen when z/OSMF runs on a separate LPAR.
 :::

@@ -7,7 +7,7 @@ The API Gateway offers a way to customize the rate limit for each service via a 
 
 Use the following procedure to customize the Gateway rate limiter:
 
-1. In the zowe.yaml, set the following rate limiting properties in api/gateway:
+1. In the zowe.yaml, set the following rate limiting properties under `components.apiml.apiml.gateway`:
 
    * **rateLimiterCapacity**  
   Defines the total number of requests that can be allowed at one time per user. The default value is set to 20.
@@ -20,16 +20,19 @@ Use the following procedure to customize the Gateway rate limiter:
 
 2. Define the services to limit:
 
-   Use `servicesToLimitRequestRate` to specify a list of services to limit. In the following example, this property applies to the API Catalog. 
+   Use `servicesToLimitRequestRate` to specify a list of service IDs to limit. In the following example, this property applies to the API Catalog. 
 
 **Example configuration:**
-```
+```yaml
+components:
+  apiml:
     apiml:
-        gateway: 
-            rateLimiterCapacity: 35
-            rateLimiterTokens: 35
-            rateLimiterRefillDuration: 2
-            servicesToLimitRequestRate: apicatalog
+      gateway:
+        rateLimiterCapacity: 35
+        rateLimiterTokens: 35
+        rateLimiterRefillDuration: 2
+        servicesToLimitRequestRate:
+          - apicatalog
 ```
 You configured the properties of the rate limiter for the API Catalog, thereby improving user accessibility and overall system stability. 
 

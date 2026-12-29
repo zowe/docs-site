@@ -20,7 +20,7 @@ While the SAF provider allows API ML to run on systems where z/OSMF is completel
 1. Open the `zowe.yaml` configuration file.
 2. Find or add the following property, and ensure the value is set to `saf` to utilize SAF. Alternatively, you can change this value to `zosmf` if your environment explicitly mandates falling back to legacy z/OSMF direct authentication:
 ```
-components.gateway.apiml.security.auth.provider: saf
+components.apiml.apiml.security.auth.provider: saf
 ```
 1. Restart Zowe.
 
@@ -36,11 +36,11 @@ For more information, see [Addressing z/OSMF PassTicket and authentication requi
 1. Open the file `zowe.yaml`.
 2. Configure the following properties:
 
-  * **components.gateway.apiml.security.allowtokenrefresh: true**  
+  * **components.apiml.apiml.security.allowtokenrefresh: true**  
   Add this property to enable the refresh endpoint.
 
-  * **components.gateway.apiml.security.zosmf.applid**  
-  If you use z/OSMF as an authentication provider, provide a valid `APPLID`. The API ML generates a PassTicket for the specified `APPLID` and subsequently uses this PassTicket to authenticate to z/OSMF. The default value in the installation of z/OSMF is `IZUDFLT`.
+  * **zOSMF.applId**  
+  If you use z/OSMF as an authentication provider, provide a valid `APPLID` in the global `zOSMF.applId` property. The API ML generates a PassTicket for the specified `APPLID` and subsequently uses this PassTicket to authenticate to z/OSMF. The default value in the installation of z/OSMF is `IZUDFLT`.
 
 ## Authorization
 
@@ -57,7 +57,7 @@ An authentication token is used as proof of valid authentication. The authorizat
 
 You can also customize the following properties when authenticating with a JWT:
 
-* **components.gateway.apiml.security.auth.zosmf.serviceId**  
+* **components.apiml.apiml.security.auth.zosmf.serviceId**  
     This parameter specifies the z/OSMF service id used as authentication provider. The service id is defined in the static definition of z/OSMF. The default value is `ibmzosmf`.
 
 * **components.gateway.apiml.security.auth.tokenProperties.expirationInSeconds**  

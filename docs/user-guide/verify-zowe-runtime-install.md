@@ -11,7 +11,7 @@ After the Zowe&trade; started task `ZWESLSTC` is running, follow the procedures 
 Not all components may have been started. Which components have been started depends on your setting of the component `enabled` status in Zowe configuration file (usually `zowe.yaml`). 
 
 **Examples:**
-* If you set `enabled` to be `true` for `gateway`, `discovery` and `api-catalog`, the API Mediation Layer and z/OS Services are started.
+* If you set `enabled` to be `true` for `apiml`, the API Mediation Layer and z/OS Services are started.
 * If you set `enabled` to be `true` for `app-server` and `zss`, the Zowe Application Framework (Zowe desktop) are started.
 * Configurations that use containerization may only have `ZSS` started.
 
@@ -78,12 +78,12 @@ $ curl -k --silent --output /dev/null --write-out '%{http_code}\n' https://myhos
 ```
 
 :::note
-The API Catalog health endpoint that is reached through the API Gateway in the single-service deployment (`/apicatalog/api/v1/application/health`) always requires authentication, regardless of the `apiml.health.protected` property. A `401` response from that URL does not confirm the property value. Use the API Gateway endpoint for this check.
+The API Catalog health endpoint that is reached through the API Gateway (`/apicatalog/api/v1/application/health`) always requires authentication, regardless of the `apiml.health.protected` property. A `401` response from that URL does not confirm the property value. Use the API Gateway endpoint for this check.
 :::
 
 Reading the health endpoints requires authentication only. Reading these endpoints does not require access to the `APIML.DEBUG` profile in the `ZOWE` class. In Zowe v3.6 and later, that profile is required only for the actuator endpoints that change the running configuration.
 
-In the recommended single-service deployment, the `components.gateway.apiml.health.protected` property in `zowe.yaml` controls this behavior. The default value is `true`. Setting the value to `false` allows unauthenticated access to the health, info, and version endpoints that the API Gateway governs. In the microservice deployment, the Discovery Service, API Catalog, ZAAS, and Caching Service have their own `apiml.health.protected` properties. For details, see [Configuring health check, information, and version endpoint protection](./api-mediation/configuration-health-endpoint-protection.md).
+The `components.apiml.apiml.health.protected` property in `zowe.yaml` controls this behavior. The default value is `true`. Setting the value to `false` allows unauthenticated access to the health, info, and version endpoints that the API Gateway governs. For details, see [Configuring health check, information, and version endpoint protection](./api-mediation/configuration-health-endpoint-protection.md).
 
 -  **`-v`**  
 The `-v` option stands for "verbose." When you include this option, curl provides more detailed information during the request and response process. The `-v` option displays additional information such as the request headers, response headers, and other debugging details.

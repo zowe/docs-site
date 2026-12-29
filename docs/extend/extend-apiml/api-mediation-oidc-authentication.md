@@ -65,10 +65,10 @@ The following sequence describes the workflow between OIDC participants:
 
       Customization for this method can be performed using the following parameters:
 
-      * **components.gateway.apiml.security.oidc.jwks.uri**  
+      * **components.apiml.apiml.security.oidc.jwks.uri**  
     Specifies the URL to the specific authorization server's JWKS endpoint.
 
-      * **components.gateway.apiml.security.oidc.jwks.refreshInternalHours**  
+      * **components.apiml.apiml.security.oidc.jwks.refreshInternalHours**  
     Specifies the interval  
     **Default:** one hour.
 
@@ -76,7 +76,7 @@ The following sequence describes the workflow between OIDC participants:
 
       Customization for this method can be performed using the following parameter:
     
-      * **components.gateway.apiml.security.oidc.userInfo.uri**  
+      * **components.apiml.apiml.security.oidc.userInfo.uri**  
       Specifies the URL to the specific authorization server's `UserInfo` endpoint.
 11. The Gateway caches the valid access token.
 12. The Gateway maps the distributed identity from the access token to the z/OS identity.
@@ -244,7 +244,7 @@ The Gateway service can be configured to provide OIDC client functionality and i
 
 ```yaml
 components:
- gateway:
+ apiml:
    spring:
      security:
        oauth2:
@@ -262,23 +262,27 @@ components:
                jwkSetUri: <issuer-URL>/v1/keys
 ```
 
-The Gateway reads these settings from the component-local `ZWE_configs_spring_security_oauth2_client_*` environment variables. In single-service mode, set them under `components.apiml.spring.security.oauth2.client.*`. The provider id cannot contain an underscore.
+Set these properties under `components.apiml.spring.security.oauth2.client.*`. The provider id cannot contain an underscore.
+
+:::note
+The API Catalog login page still reads the OIDC client configuration from `components.gateway.spring.security.oauth2.client.*`. If you use OIDC login in the API Catalog, keep an identical copy of the `spring.security.oauth2.client` section under `components.gateway`. For details, see [API ML configuration key mapping for Zowe V4](../../whats-new/api-ml-v4-configuration-key-mapping.md).
+:::
 
 - **provider-id**  
   The ID of the Identity provider. Currently supported options are `okta` and `entra`.
-- **components.gateway.spring.security.oauth2.client.registration.\<provider-id>.clientId**       
+- **components.apiml.spring.security.oauth2.client.registration.\<provider-id>.clientId**       
   The Client application ID.
-- **components.gateway.spring.security.oauth2.client.registration.\<provider-id>.clientSecret**    
+- **components.apiml.spring.security.oauth2.client.registration.\<provider-id>.clientSecret**    
   The Client application secret.
-- **components.gateway.spring.security.oauth2.client.provider.\<provider-id>.authorizationUri**  
+- **components.apiml.spring.security.oauth2.client.provider.\<provider-id>.authorizationUri**  
   The URL for the authorization request.
-- **components.gateway.spring.security.oauth2.client.provider.\<provider-id>.tokenUri**  
+- **components.apiml.spring.security.oauth2.client.provider.\<provider-id>.tokenUri**  
   The URL to obtain the token.
-- **components.gateway.spring.security.oauth2.client.provider.\<provider-id>.userInfoUri**  
+- **components.apiml.spring.security.oauth2.client.provider.\<provider-id>.userInfoUri**  
   The URL to retrieve user information.
-- **components.gateway.spring.security.oauth2.client.provider.\<provider-id>.userNameAttribute**  
+- **components.apiml.spring.security.oauth2.client.provider.\<provider-id>.userNameAttribute**  
   The JWT attribute to locate the user ID.
-- **components.gateway.spring.security.oauth2.client.provider.\<provider-id>.jwkSetUri**  
+- **components.apiml.spring.security.oauth2.client.provider.\<provider-id>.jwkSetUri**  
   The URL to retrieve the JSON Web Key Set.
 
 
@@ -299,26 +303,26 @@ For more information about the Zowe CLI Identity Federation Plug-in, see the [RE
 
  In the zowe.yaml file, configure the following properties:
 
-- **components.gateway.apiml.security.oidc.enabled**  
-   Set the value to `true` to enable OIDC resource server functionality for authentication. In single-service mode, set the values under `components.apiml.apiml.security.oidc.*`.
+- **components.apiml.apiml.security.oidc.enabled**  
+   Set the value to `true` to enable OIDC resource server functionality for authentication.
 
-- **components.gateway.apiml.security.oidc.registry**  
+- **components.apiml.apiml.security.oidc.registry**  
   Specifies the SAF registry used to group the identities recognized as having OIDC identity mapping. The registry name is the string used during the creation of the mapping between the distributed and mainframe user identities. For more information, see **distributed-identity-registry-name** value used in the [ESM configuration](#esm-configuration-prerequisites).
 
-- **components.gateway.apiml.security.oidc.userInfo.uri**  
+- **components.apiml.apiml.security.oidc.userInfo.uri**  
 This parameter is required only for Entra OIDC provider. Specifies the URI obtained from the authorization server's metadata where the Gateway queries the userInfo endpoint for access token validation.
-- **components.gateway.apiml.security.oidc.jwks.uri**  
+- **components.apiml.apiml.security.oidc.jwks.uri**  
 Specifies the URI obtained from the authorization server's metadata where the Gateway queries for the JWK used to sign and verify the access tokens. A valid value is any valid URI. Starting from Zowe version 3.4.0 and later versions, this parameter will support one or more URIs (comma-separated). Providing a list of JWK URIs allows Gateway to support multiple OIDC providers at the same time.
-- **components.gateway.apiml.security.oidc.jwks.refreshInternalHours**  
+- **components.apiml.apiml.security.oidc.jwks.refreshInternalHours**  
 (Optional) Specifies the frequency in hours to refresh the JWK keys from the OIDC provider. Defaults to one hour.  
-- **components.gateway.apiml.security.oidc.userIdField**  
+- **components.apiml.apiml.security.oidc.userIdField**  
 Specifies the name of the field from the OIDC token with the value that is used for user mapping in SAF. Supports also nested objects via a dot-separated list. When the field contains multiple values, all values are used as distributed identifiers for mapping. Each value for mapping is evaluated sequentially and the first successfully mapped user is used. This parameter is used to specify, for example, a custom field with email or LDAP groups for user mapping. Defaults to `sub`. This parameter applies to Zowe version 3.4.0 and later versions.
 
 **Example for OKTA:**
 
 ```yaml
 components:
- gateway:
+ apiml:
    apiml:
      security:
        oidc:
@@ -333,7 +337,7 @@ components:
 
 ```yaml
 components:
- gateway:
+ apiml:
    apiml:
      security:
        oidc:
@@ -374,7 +378,7 @@ The OIDC provider returns an HTTP 40x error code.
 The client application is not properly configured in the API ML Gateway.
 
 **Solution**  
-Check that the URL `components.gateway.apiml.security.oidc.jwks.uri` contains the key for OIDC token validation. If the OIDC token requires remote validation, make sure the  `components.gateway.apiml.security.oidc.userInfo.uri` is valid and correctly configured.
+Check that the URL `components.apiml.apiml.security.oidc.jwks.uri` contains the key for OIDC token validation. If the OIDC token requires remote validation, make sure the  `components.apiml.apiml.security.oidc.userInfo.uri` is valid and correctly configured.
 
 :::tip
 API ML Gateway exposes a validate token operation which is suitable during the OIDC setup. The call to the endpoint `/gateway/api/v1/auth/oidc-token/validate` verifies if the OIDC token is trusted by API ML. Note that the Gateway service does not perform the mapping request to the ESM when the `/gateway/api/v1/auth/oidc-token/validate` endpoint is called.

@@ -72,9 +72,9 @@ Use the following procedure to enable the zowe.yaml file to use a X.509 client c
 1. Open the `zowe.yaml` configuration file.
 2. Configure the following properties, or add these properties if not present in your configuration yaml file:
 
-   * **components.gateway.apiml.security.x509.enabled**  
+   * **components.apiml.apiml.security.x509.enabled**  
      This property is the global feature toggle. Set the value to `true` to enable client certificate functionality.
-   * **components.gateway.apiml.security.useInternalMapper**  
+   * **components.apiml.apiml.security.useInternalMapper**  
      This property is the global feature toggle. Set the value to `true` to enable the Internal API ML Mapper.
      **Default:** `true`
 
@@ -109,7 +109,7 @@ For information about configuring ZSS, see [Configure components zss](../../appe
 
     If your ZSS instance is located in a separate Zowe instance, update the following property in zowe.yaml:
 
-    * **components.gateway.apiml.security.x509.externalMapperUrl**  
+    * **components.apiml.apiml.security.x509.externalMapperUrl**  
 
       Specifies the location of the API used to map certificates to SAF owners. This configuration is also required if the ZSS hostname has been customized.
 
@@ -143,10 +143,10 @@ Follow these steps to update the `zowe.yaml` configuration file and enable certi
 
     Navigate to the security section and update the following properties to activate the certificate filter and define the authentication andshake:
 
-    * **components.gateway.apiml.security.x509.enabled**  
+    * **components.apiml.apiml.security.x509.enabled**  
       Set this to `true` to enable the global client certificate functionality.
-    * **components.gateway.apiml.security.zosmf.applid**  
-      If using z/OSMF as an authentication provider, specify a valid `APPLID`. The API ML generates a PassTicket for this ID to authenticate sers to z/OSMF. The default value is typically `IZUDFLT`.
+    * **zOSMF.applId**  
+      If using z/OSMF as an authentication provider, specify a valid `APPLID` in the global `zOSMF.applId` property. The API ML generates a PassTicket for this ID to authenticate users to z/OSMF. The default value is typically `IZUDFLT`.
 
 3. Define the runtime user for certificate mapping (Optional).  
 
@@ -156,14 +156,14 @@ Follow these steps to update the `zowe.yaml` configuration file and enable certi
 
    If you customized the `ZWESECUR` JCL (for example, by setting `// SET ZOWEUSER=customID`), you must explicitly define the specified user to allow the Gateway to generate JSON Web Tokens (JWTs) for mapping requests:
 
-* **components.gateway.apiml.security.x509.externalMapperUser**  
+* **components.apiml.apiml.security.x509.externalMapperUser**  
     Set this to your customized Zowe runtime user ID.
 
    **Example:**
 
    ```yaml
     components:
-      gateway:
+      apiml:
         apiml:
           security:
             x509:
