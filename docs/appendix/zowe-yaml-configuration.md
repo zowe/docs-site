@@ -31,7 +31,7 @@ The YAML configuration file has few high-level sections:
 - **zOSMF**  
  Tells Zowe your z/OSMF configurations.
 - **components**  
- Defines detailed configurations for each Zowe component or extension. Each component or extension might have a key entry under this section. For example, `components.gateway` is the configuration for the API Mediation Layer Gateway service.
+ Defines detailed configurations for each Zowe component or extension. Each component or extension might have a key entry under this section. For example, `components.apiml` is the configuration for API Mediation Layer.
 - **haInstances**  
  Defines customized configurations for each High Availability (HA) instance. You should predefine all Zowe HA instances you want to start within your Sysplex.
 
@@ -596,86 +596,131 @@ Specifies if the component should be started in this Zowe instance, thereby prov
 - **components._component_.launcher**  
  Specifies if a specific component has a launcher section which overrides the overall Zowe Launcher default defined in `zowe.launcher`.
 
-#### Configure API Mediation Layer Global Logging
+#### Configure component apiml
+
+In Zowe V4, API Mediation Layer runs as the single `apiml` component. The Gateway, Discovery Service, ZAAS, API Catalog, and Caching Service run inside this component. Configure API ML under the `components.apiml` section. The `components.gateway`, `components.discovery`, `components.zaas`, `components.api-catalog`, and `components.caching-service` sections of Zowe V3 are deprecated or no longer used. For the mapping of each Zowe V3 key, see [API ML configuration key mapping for Zowe V4](../whats-new/api-ml-v4-configuration-key-mapping.md).
+
+Keys in this section have the `apiml` segment twice, for example `components.apiml.apiml.security.auth.provider`. The first `apiml` is the component name and the second `apiml` is the start of the API ML property name.
+
+##### General
+
+- **components.apiml.enabled**  
+  Specifies whether API ML starts in this Zowe instance.
+
+- **components.apiml.port**  
+  Specifies the port on which API ML listens. This value must be a valid port number.  
+  **Default:** `7554`
+
+- **components.apiml.apiml.internal.discovery.port**  
+  Specifies the port of the internal Discovery Service listener of API ML.  
+  **Default:** `7553`
+
+- **components.apiml.heap.init**, **components.apiml.heap.max**  
+  Specify the initial and the maximum Java heap size of API ML in MB.  
+  **Default:** `32` and `512`
+
+- **components.apiml.server.ssl.enabled**  
+  Specifies if TLS is used.  
+  **Default:** `true`
+
+- **components.apiml.sslDebug**  
+  Specifies the value of the `javax.net.debug` Java property, for example `ssl`, to debug TLS connections.
+
+- **components.apiml.spring.profiles.active**  
+  Specifies the active Spring profiles of API ML. Set to `"debug-control"` to enable debug mode with **modify-with-SAF access**, which allows you to dynamically alter configurations (such as changing log levels). Proper SAF authorization to the `APIML.DEBUG` resource in ZOWE class is required.
+
+##### Logging
 
 - **components.apiml.logging.level**  
-Configures the logging verbosity for the API ML when running in **single-service deployment** mode. (Options are `quiet`, `info`, or `debug`)  
-**Default:** `info`
-  
-- **components._component_.logging.level**  
-Configures the logging verbosity for individual API Mediation Layer microservices when running in **microservice deployment** mode.  
-  **Possible components:** 
-  * `gateway`
-  * `discovery`
-  * `api-catalog`
-  * `caching-service`
-  * `zaas`
+  Configures the logging verbosity of API ML.  
+  **Default:** `info`
 
   **Possible logging level values:**
   * `quiet`: Minimizes spool usage. Filters routine framework noise but retains critical startup notifications, authentication provider initialization, warnings, and errors.
   * `info`: The standard baseline configuration. Preserves default operational logging, including all standard info, warning, and error messages.
-  * `debug`: Provides full diagnostic tracing for troubleshooting. Equivalent to setting the legacy debug property to true.
+  * `debug`: Provides full diagnostic tracing for troubleshooting. Equivalent to setting `components.apiml.debug` to `true`.
 
-  :::note Backwards Compatibility  
-  Legacy debug parameters remain fully functional for backwards compatibility and take absolute precedence over new `logging.level` settings. 
+- **components.apiml.debug**  
+  Specifies whether standard debug logging is enabled. Set to `true` to enable verbose internal logging without enabling modification capabilities. When set to `true`, this setting takes precedence over `components.apiml.logging.level` and forces a resolution to `debug`.  
+  **Default:** `false`
 
-  The scope of these legacy overrides depends on your deployment mode:
-  * **Single-Service Deployment:** The legacy parameter `components.apiml.debug: true` takes precedence and forces a resolution to `debug`, overriding `components.apiml.logging.level`.
-  * **Microservice Deployment:** Individual service parameters such as `components.gateway.debug: true` take precedence and force a resolution to `debug` for that specific microservice, overriding settings like `components.gateway.logging.level`.
-  :::
-
-* **components.apiml.logging.debug._feature_**  
-Enables targeted debug logging for specific API ML features in single-service deployment mode. Ensure that `components.apiml.debug` is set to `false` when using this parameter.  
-**Default:** `false` (disables targeted debug logging for the specific API ML feature)
+- **components.apiml.logging.debug._feature_**  
+  Enables targeted debug logging for specific API ML features. Ensure that `components.apiml.debug` is set to `false` when using this parameter.  
+  **Default:** `false`
 
   Supported features:  
   * **Core routing and registry:** `gateway`, `discovery`, `catalog`, and `caching`
   * **Security operations:** `authentication`
- 
-* **components.apiml.logging.toFile.enabled**  
-When set to `true`, routes API ML logs to a dedicated file. Note that if any debug feature is enabled, this is automatically forced to `true`.  
-**Default:** `false` (file routing, wherein logs go only to your standard output stream (stdout/spool), is disabled)
 
-* **components.apiml.logging.toFile.debugOnly**  
-When set to `true`,`DEBUG` and `TRACE` level messages are written to the log file. This reduces the amount of logging statements going to your standard output stream (stdout/spool). Note that enabling debug also triggers additional `INFO` level messages that will continue to be routed to your standard output stream (stdout/spool).
-**Default:** `false` (all standard logs are written to both your standard output stream (stdout/spool) and the log file (if `toFile.enabled` is `true`)) 
-**Note:** `components.apiml.logging.toFile.enabled` must also be `true`, otherwise this setting is ignored.
+- **components.apiml.logging.toFile.enabled**  
+  When set to `true`, routes API ML logs to a dedicated file. If any debug feature is enabled, this is automatically forced to `true`.  
+  **Default:** `false` (logs go only to your standard output stream (stdout/spool))
 
-#### Configure component gateway
+- **components.apiml.logging.toFile.debugOnly**  
+  When set to `true`, only `DEBUG` and `TRACE` level messages are written to the log file. This reduces the amount of logging statements going to your standard output stream (stdout/spool). Enabling debug also triggers additional `INFO` level messages that continue to be routed to your standard output stream (stdout/spool).  
+  **Default:** `false` (all standard logs are written to both your standard output stream (stdout/spool) and the log file, if `toFile.enabled` is `true`)  
+  **Note:** `components.apiml.logging.toFile.enabled` must also be `true`, otherwise this setting is ignored.
 
-These configurations can be used under the `components.gateway` section:
+- **components.apiml.logging.loggerLevels**  
+  Specifies log levels of individual loggers as a comma-separated list of `logger=level` entries, for example `org.zowe.apiml.gateway=DEBUG`.
 
-- **port**  
- Specifies the port which the Gateway should start on. This value must be a valid port number.
+##### Connections and routing
 
-- **debug**  
-Specifies whether standard debug logging is enabled for the Gateway component. Set to `true` to enable verbose internal logging without enabling modification capabilities.
-- **spring.profiles.active**  
-Specifies the active Spring profiles for the Gateway component. Set to `"debug-control"` to enable debug mode with **modify-with-SAF access**, which allows you to dynamically alter configurations (such as changing log levels). Proper SAF authorization to the `APIML.DEBUG` resource in ZOWE class is required.
-- **apiml.connectionTimeout**  
-  Specifies the value in milliseconds which corresponds to the period in which API ML should establish a single, non-managed connection with the service. If omitted, the default value specified in the API ML Gateway service configuration is used.
+- **components.apiml.apiml.connection.timeout**  
+  Specifies the global timeout in milliseconds for connections from API ML to services. To set a timeout for a single service, use the service's `apiml.connectTimeout` metadata instead.  
+  **Default:** `60000`
 
-- **apiml.connection.idleConnectionTimeoutSeconds**  
-  Specifies how long the connection to southbound remains open without communication. The default value is 5 seconds. The unit is in seconds.
+- **components.apiml.apiml.connection.idleConnectionTimeoutSeconds**  
+  Specifies how long the connection to southbound services remains open without communication, in seconds.  
+  **Default:** `5`
 
-- **apiml.health.protected**  
-  Specifies if the health check, information, and version endpoints are accessible with or without authentication. This property governs the following endpoints: `/application/health`, `/application/info`, `/application/version`, `/gateway/version`, and `/gateway/api/v1/version`. The default value is `true`.
+- **components.apiml.apiml.connection.timeToLive**  
+  Specifies the time to live of connections to southbound services, in milliseconds.  
+  **Default:** `10000`
 
-- **components.gateway.apiml.connection.timeout**  
-  Specifies the global timeout in milliseconds for connections from the Gateway to services. To set a timeout for a single service, use the service's `apiml.connectTimeout` metadata instead. The default value is 60000.
+- **components.apiml.apiml.gateway.servicesToDisableRetry**  
+  Specifies a comma-separated list of service IDs for which automatic retries are disabled. Disabling retry for services where retries are not required helps prevent potential memory issues when handling requests with large payloads to the service.
 
-- **apiml.gateway.servicesToDisableRetry**  
- Specifies a comma-separated list of service IDs for which automatic retries are disabled. Disabling retry for services where retries are not required helps prevent potential memory issues when handling requests with large payloads to the service. This parameter applies to Zowe version 3.3.0 and later versions. 
+- **components.apiml.apiml.security.enableStrictUrlValidation**  
+  Specifies whether the Gateway strictly validates request URLs. When set to `true`, the Gateway rejects requests containing encoded slashes, backslashes, semicolons, and similar encoded characters. When set to `false`, validation is relaxed for routed traffic, while Gateway-internal endpoints remain strictly validated.  
+  **Default:** `true`
 
-- **apiml.security.enableStrictUrlValidation**  
-  Specifies whether the Gateway strictly validates request URLs. When set to `true` (default), the Gateway rejects requests containing encoded slashes, backslashes, semicolons, and similar encoded characters. When set to `false`, validation is relaxed for routed traffic, while Gateway-internal endpoints remain strictly validated. 
+- **components.apiml.server.maxConnectionsPerRoute**  
+  Specifies the maximum connections for each service.  
+  **Default:** `100`
 
-- **apiml.security.x509.enabled**  
- Specifies if client certificate authentication functionality through ZSS is enabled. Set this parameter to `true` to enable the client certificate authentication functionality through ZSS.
+- **components.apiml.server.maxTotalConnections**  
+  Specifies the total connections for all services registered under API Mediation Layer.  
+  **Default:** `1000`
 
-- **apiml.security.x509.externalMapperUrl**  
- Specifies the URL where the Gateway can query the mapping of client certificates.
+- **components.apiml.server.webSocket.maxIdleTimeout**  
+  Specifies how long the WebSocket connection remains open if there is no communication over the open connection, in milliseconds.  
+  **Default:** `3600000` (one hour)
 
+- **components.apiml.server.webSocket.connectTimeout**  
+  Specifies how long the Gateway waits before it drops the connection if it cannot reach the target server, in milliseconds.  
+  **Default:** `45000`
+
+- **components.apiml.server.webSocket.asyncWriteTimeout**  
+  Specifies how long before the server fails with an unsuccessful response when trying to write a message to the WebSocket connection, in milliseconds.  
+  **Default:** `60000`
+
+- **components.apiml.server.webSocket.requestBufferSize**  
+  Specifies the maximum request size allowed in WebSocket handshake requests, in bytes.  
+  **Default:** `8192`
+
+##### Authentication and authorization
+
+The property names in this section are relative to `components.apiml`. For example, `apiml.security.auth.provider` is `components.apiml.apiml.security.auth.provider`.
+
+- **apiml.security.auth.provider**  
+ Specifies the authentication provider used by API ML. Valid options are `saf` or `zosmf`. The application fallback is `zosmf`. New installations that use the install examples (PSWI) set `saf`.
+
+ :::caution
+If Zowe and z/OSMF run on different LPARs with separate, unshared security data bases (`RACF`, `ACF2`, or `TSS`), make the following configuration changes:
+1. Change `auth.provider` to `saf`: By default (`zosmf`), Zowe authenticates via z/OSMF, which returns a 401 failure if the user only exists in the Zowe LPAR's data base. Setting auth.provider to saf authenticates users directly against the local LPAR's security manager, removing the z/OSMF dependency.
+2. Remove `jwtAutoconfiguration`: Do not configure this property (for example, `ltpa` or `jwt`) when using the `saf` provider. Those token settings are exclusive to the `zosmf` provider and are ignored when Zowe bypasses z/OSMF.
+:::
 - **apiml.security.auth.jwt.customAuthHeader**  
  Provides a valid JWT for the southbound service in the custom header. A valid value is any valid name for an HTTP header. 
 
@@ -694,11 +739,9 @@ If Zowe and z/OSMF run on different LPARs with separate, unshared security data 
 2. Remove `jwtAutoconfiguration`: Do not configure this property (for example, `ltpa` or `jwt`) when using the `saf` provider. Those token settings are exclusive to the `zosmf` provider and are ignored when Zowe bypasses z/OSMF.
 :::
 - **apiml.security.auth.zosmf.serviceId**  
- Allows customization of the service id in case `zosmf` is specified as an authentication provider. The default value is `ibmzosmf`. The z/OSMF APPLID that Zowe maps at startup comes from the global `zOSMF.applId`, not from this property. In multi-service deployments the `z/OSMF/auth` settings are read by the ZAAS service, so a value under `components.zaas.apiml.security.auth.*` takes precedence over `components.gateway.*`.
+ Allows customization of the service id in case `zosmf` is specified as an authentication provider. The default value is `ibmzosmf`. The z/OSMF APPLID that Zowe maps at startup comes from the global `zOSMF.applId`, not from this property.
 
 - **apiml.security.auth.zosmf.jwtAutoconfiguration**  
- Customizes the behavior of the Gateway with respect to how JWTs are produced. Valid options are `jwt` and `ltpa`.  `jwt` is the default option. `ltpa` allows API ML to produce JWTs instead of the z/OSMF service. `jwt` is the default and recommended option.
-
  Customizes the behavior of the Gateway with respect to how JWTs are produced. Valid options are `jwt` and `ltpa`. `jwt` is the default and recommended option. `ltpa` allows API ML to produce JWTs instead of the z/OSMF service.  
  The two types are:
  - jwtAutoconfiguration: `jwt` (default)
@@ -707,7 +750,7 @@ If Zowe and z/OSMF run on different LPARs with separate, unshared security data 
   - Use this setting when z/OSMF is on a separate LPAR that does not register in the local Discovery service's instance, or when z/OSMF cannot be reached via service discovery. `LTPA` mode contacts z/OSMF directly over HTTP using the configured z/OSMF host and port. This is the required setting for cross-LPAR deployments with separate security data bases.
   :::note
   Do not use `ltpa` with hardware-accelerated ICSF keyrings.
-  Also see apiml.security.auth.provider in the [Configure component gateway](/docs/appendix/zowe-yaml-configuration.md#configure-component-gateway) section for more information to configure component gateway.
+  Also see `apiml.security.auth.provider` in this section.
   :::
 - **apiml.security.authorization.endpoint.url**  
   Specifies the URL to the authorization endpoint. This endpoint informs the Gateway if a user has a particular permission on SAF profile, such as permission to the `APIML.SERVICES` profile of the `ZOWE` class.
@@ -715,11 +758,13 @@ If Zowe and z/OSMF run on different LPARs with separate, unshared security data 
 - **apiml.security.personalAccessToken.enabled**  
   Specifies if Personal Access Tokens are enabled. The default value is `false`.  
 
-- **apiml.security.forwardHeader.trustedProxies**  
-  Specifies the IP address regular expression pattern used to identify trusted proxies from which `X-Forwarded-*` headers are accepted and forwarded. API ML gateways (including cloud gateways) in [Multitenancy Configuration](/user-guide/api-mediation/api-mediation-multi-tenancy) are trusted by default. For example: to trust all proxies from range 10.10.10.0-10.10.10.255, use `10\.10\.10\..*`. This parameter applies to Zowe version 3.3.0 and later versions.  
-  :::note
-  In single-service mode, this setting is not yet mapped.
-  :::
+- **apiml.security.allowtokenrefresh**  
+  Specifies whether the token refresh endpoint is enabled.  
+  **Default:** `false`
+
+- **apiml.security.auth.uniqueCookie**  
+  Set to `true` to use a cookie name that is unique to this Zowe instance (`apimlAuthenticationToken.<zowe.cookieIdentifier>`).  
+  **Default:** `false`
 
 - **apiml.security.useInternalMapper**  
   This property is a global feature toggle. Set the value to `true` to enable the Internal Mapper. The default value is `true`.
@@ -755,13 +800,11 @@ User authorization is required to use the `IRR.RUSERMAP` resource within the `FA
 
   The following URL is the default value for Zowe and ZSS:  
     ```
-    https://${ZWE_haInstance_hostname}:${ZWE_components_gateway_port}/zss/api/v1/certificate/dn
+    https://${ZWE_haInstance_hostname}:${ZWE_configs_port}/zss/api/v1/certificate/dn
     ```
-- **apiml.security.ssl.verifySslCertificatesOfServices**  
- Specifies if API ML is used to verify certificates of services in strict mode. Setting to `true` enables `strict` mode where API ML validates if the certificate is trusted in the truststore, and also if the certificate Common Name or Subject Alternate Name (SAN) matches the service hostname.
+##### CORS
 
-- **apiml.security.ssl.nonStrictVerifySslCertificatesOfServices**  
- Specifies if API ML is used to verify certificates of services in non-strict mode. Setting the value to `true` enables the `non-strict` mode where API ML validates if the certificate is trusted in the truststore, but ignores the certificate Common Name or Subject Alternate Name (SAN) check. Zowe ignores this configuration when `strict` mode is enabled with `apiml.security.ssl.verifySslCertificatesOfServices`.
+The property names in this section are relative to `components.apiml`.
 
 - **apiml.service.corsEnabled**  
  Specifies if CORS are enabled in the API Gateway for Gateway routes `gateway/**`. Set to `true` to enable CORS.
@@ -774,76 +817,22 @@ User authorization is required to use the `IRR.RUSERMAP` resource within the `FA
 - **apiml.service.corsAllowedMethods**  
   Specifies the default HTTP methods allowed by the Gateway when accessing services via CORS if no per-service methods are explicitly specified.  
   **Default:** `GET,HEAD,POST,PATCH,DELETE,PUT,OPTIONS`   
-- **server.maxConnectionsPerRoute**  
-  Specifies the maximum connections for each service.
 
-- **server.maxTotalConnections**  
-  Specifies the total connections for all services registered under API Mediation Layer.
+##### Discovery Service
 
-- **server.ssl.enabled**  
-  Specifies if TLS is used
+- **apiml.discovery.serviceIdPrefixReplacer**  
+  Modifies the service ID of a service instance before it registers to API Mediation Layer.
+  Use this parameter to ensure compatibility of services that use a non-conformant organization prefix with v2, based on Zowe v2 conformance.
 
-- **server.webSocket.maxIdleTimeout**  
-  This timeout handles how long the Websocket connection remains open if there is no communication happening over the open connection. The default is one hour (3600000 milliseconds).
-
-- **server.webSocket.connectTimeout**  
-  This timeout limits how long the API Gateway waits until it drops connection if the Gateway cannot reach the target server. The default is 45 seconds (45000 milliseconds). 
-
-- **server.webSocket.asyncWriteTimeout**  
-  This timeout handles how long before the server fails with an unsuccessful response when trying to write a message to the Websocket connection. The default is 60 seconds (60000 milliseconds).
-
-- **server.webSocket.requestBufferSize**  
-  This property handles the maximum request size allowed in the WebSocket handshake requests. The default is 24576 bytes in multi-service deployments and 8192 bytes in single-service deployments.
-
-:::note 
-WebSocket timeout settings are not yet mapped in all deployment modes.
-:::
-
-#### Configure component discovery
-
-These configurations can be applied to the `components.discovery` section:
-
-- **port**  
- Specifies the port which discovery is to be started on. This value may be a valid port number or an offset from the Gateway component's port. To define an offset enter `"+{offset}"` or `"-{offset}"` as a string. The offset must start with `+` or `-`.
-- **debug**  
-Specifies whether standard debug logging is enabled for the Discovery component. Set to `true` to enable verbose internal logging without enabling modification capabilities.
 - **apiml.health.protected**  
-  Specifies if the health check endpoint is accessible with or without authentication. 
-  The default value is `true`.
+  Specifies if the health check, information, and version endpoints are accessible with or without authentication. This property governs the following endpoints: `/application/health`, `/application/info`, `/application/version`, `/gateway/version`, and `/gateway/api/v1/version`.  
+  **Default:** `true`
 
-- **apiml.security.ssl.verifySslCertificatesOfServices**  
- Specifies if API ML is to verify certificates of services in `strict` mode. Set to `true` to enable `strict` mode where API ML validates both trust in the certificate in the truststore, and also if the certificate Common Name or Subject Alternate Name (SAN) matches the service hostname.
+API ML verifies the certificates of services according to the global `zowe.verifyCertificates` setting. There is no separate component setting for certificate verification.
 
-- **apiml.security.ssl.nonStrictVerifySslCertificatesOfServices**  
- Specifies if API ML is to verify certificates of services in `non-strict` mode. Set to `true` to enable the `non-strict` mode where API ML validates if the certificate is trusted in the truststore, but ignores the certificate Common Name or Subject Alternate Name (SAN) check. Zowe ignores this configuration if `strict` mode is enabled with `apiml.security.ssl.verifySslCertificatesOfServices`. 
+##### API Catalog
 
-- **apiml.server.maxTotalConnections**  
- Specifies the total number of connections for all services registered under API Mediation Layer.
-
-- **apiml.discovery.serviceIdPrefixReplacer**   
- Modifies the service ID of a service instance before it registers to API Mediation Layer.
- Use this parameter to ensure compatibility of services that use a non-conformant organization prefix with v2, based on Zowe v2 conformance.
-
-- **server.ssl.enabled**  
- Specifies if TLS is used. The default value is `true`. 
-
-#### Configure component api-catalog
-
-The following configurations can be used under the `components.api-catalog` section:
-
-- **port**  
- Specifies the port which API Catalog is to be started on.
-
-- **debug**  
-Specifies whether standard debug logging is enabled for the API Catalog component. Set to `true` to enable verbose internal logging without enabling modification capabilities.
-- **apiml.health.protected**  
-  Specifies if the health check endpoint is accessible with or without authentication. The default value is `true`.
-
-- **apiml.security.authorization.provider**  
-  Specifies the provider used for the SAF resource check.
-
-- **apiml.security.authorization.endpoint.url**  
-  Specifies the base path of endpoint's URL (`{base path}/{userId}/{class}/{entity}/{level}`). 
+The following properties customize the API Catalog UI. The property names are relative to `components.apiml`.
 
 - **apiml.catalog.customStyle.logo**  
   Specifies the location of the logo that replaces the default Zowe logo in the API Catalog header. Supported image formats are: `svg`, `png` and `jpg/jpeg`.
@@ -865,6 +854,42 @@ Specifies whether standard debug logging is enabled for the API Catalog componen
 
 - **apiml.catalog.customStyle.docLink**  
   Specifies a custom link to be displayed in the header. Use this property to refer to applicable documentation. The format is `<link_name>|<link_url>`.  
+
+
+- **apiml.catalog.hide.serviceInfo**  
+  Set to `true` to hide the instance URL of all services registered to API ML in the API Catalog.  
+  **Default:** `false`
+
+##### OpenTelemetry
+
+- **telemetry.enabled**  
+Specifies whether OpenTelemetry data collection and exporting is active for the API Mediation Layer (API ML).
+
+- **telemetry.exporter.endpoint**  
+Specifies the URL endpoint of your OpenTelemetry collector where the metrics/traces will be sent.
+
+- **telemetry.exporter.protocol**  
+Specifies the transport protocol used to send data to the collector.  
+**Default:** `http/protobuf` 
+
+- **telemetry.service.name**  
+Specifies the logical name identifying this service in your telemetry backend.
+
+- **telemetry.service.namespace**  
+Specifies the namespace or environment boundary for the service.
+
+- **telemetry.attributes.deployment.environment.name**  
+Specifies the deployment environment name (for example, `production` or `test`).
+
+- **telemetry.attributes.zos.sysplex.name**  
+Specifies the z/OS Sysplex where Zowe is running.
+
+- **telemetry.attributes.zos.smf.id**  
+Specifies the System Management Facilities (SMF) ID of the z/OS system.
+
+- **telemetry.attributes.mainframe.lpar.name**  
+Specifies the mainframe Logical Partition (LPAR) name. 
+
 
 #### Configure Caching Service storage
 
@@ -933,38 +958,6 @@ The Caching Service runs as part of the `apiml` component. Configure its storage
     :::note
     We recommend the enablement of the virtual threads feature only on non-z/OS platforms. On z/OS, virtual threads cause JGroups cluster communication to stall, when running in High Availability (HA) mode, due to thread pinning. For more information, see [Infinispan configuration](../extend/extend-apiml/api-mediation-infinispan.md) in _Using Infinispan as a storage solution through the Caching service_.
     :::
-
-#### Configure component apiml 
-
-The following configurations can be used under the `components.apiml` section to configure properties that apply exclusively to single-service API Mediation Layer deployment:
-
-- **telemetry.enabled**  
-Specifies whether OpenTelemetry data collection and exporting is active for the API Mediation Layer (API ML).
-
-- **telemetry.exporter.endpoint**  
-Specifies the URL endpoint of your OpenTelemetry collector where the metrics/traces will be sent.
-
-- **telemetry.exporter.protocol**  
-Specifies the transport protocol used to send data to the collector.  
-**Default:** `http/protobuf` 
-
-- **telemetry.service.name**  
-Specifies the logical name identifying this service in your telemetry backend.
-
-- **telemetry.service.namespace**  
-Specifies the namespace or environment boundary for the service.
-
-- **telemetry.attributes.deployment.environment.name**  
-Specifies the deployment environment name (for example, `production` or `test`).
-
-- **telemetry.attributes.zos.sysplex.name**  
-Specifies the z/OS Sysplex where Zowe is running.
-
-- **telemetry.attributes.zos.smf.id**  
-Specifies the System Management Facilities (SMF) ID of the z/OS system.
-
-- **telemetry.attributes.mainframe.lpar.name**  
-Specifies the mainframe Logical Partition (LPAR) name. 
 
 #### Configure component app-server
 
@@ -1045,26 +1038,12 @@ Each line of Zowe YAML configuration has a matching environment variable during 
 - `ZWE_zowe_setup_security_users_zowe` is the name of Zowe runtime user.
 - `ZWE_configs_port` is your component port number you can use in your start script. It points to the value of `haInstances.<current-ha-instance>.components.<your-component>.port`, or fall back to `components.<my-component>.port`, or fall back to `configs.port` defined in your component manifest.
 
-### Single-service and multi-service settings
+### API ML certificates and JVM options
 
-The following table presents the deployment-mode, paths and precedence for single-service and multi-service settings.
-
-| Setting                                               | Multi-service path                                                                          | Single-service path                                                                                                                             | Which setting takes precedence                                                                                                                                                                                                                      |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Global connection timeout (ms; default 60000)         | `components.gateway.apiml.connection.timeout`                                                 | `components.apiml.apiml.connection.timeout`                                                       | Single-service:  `components.gateway.apiml.connection.timeout` takes precedence over `components.apiml.apiml.connection.timeout`. |
-| Trusted proxies                                       | `components.gateway.apiml.security.forwardHeader.trustedProxies`                              | Not mapped                                                                                                                                      | None                                                                                                                                                              |
-| WebSocket timeouts (ms) and buffer (bytes)   | `components.gateway.server.webSocket` (`requestBufferSize` default 24576)                    | `components.apiml.server.webSocket` (`requestBufferSize` default 8192)                                 | Single-service: `components.gateway.*` takes precedence over `components.apiml.*`.                                                                                                                                                      |
-| Additional registration (Federate the Gateway into other API ML instances)                               | `components.gateway.apiml.service.additionalRegistration`                                     | `components.apiml.apiml.service.additionalRegistration`                                                                                           | Read only from component-local `ZWE_configs_apiml_service_additionalRegistration_\*` variables (case-insensitive).                                                                                                              |
-| Heap (MB; default init 32, max 512)                          | `components.gateway.heap.init` / `.max`                                                         | `components.apiml.heap.\*`                                                                                          | Single-service: `components.apiml.heap` takes precedence over `components.gateway.heap`.                                                                                                                                         |
-| Logging level (default `info`)                          | `components.gateway.logging.level`                                                            | `components.apiml.logging.level`                                                                         | Single-service: `components.apiml` takes precedence. Legacy `debug: true` takes precedence over `logging.level`.                                                                                                                       |
-| Certificates (keystore, truststore, passwords, alias) | <ul><li>`components.gateway.certificate.*` or `zowe.certificate.*`</li><li>`components.gateway.certificate.keystore.type` — PKCS12 for USS files; JCEHYBRIDRACFKS, JCECCARACFKS, or JCERACFKS for z/OS keyrings.</li><li>`components.gateway.certificate.keystore.file` — path of the keystore; for keyrings `safkeyring://<owner>/<ring>` (for example: `safkeyring://ZWESVUSR/ZoweKeyring`)</li><li>`components.gateway.certificate.keystore.password` — keystore password</li><li>`components.gateway.certificate.keystore.alias` — cert alias, or the RACF certificate label connected to the keyring.</li><li>`components.gateway.certificate.truststore.type`</li><li>`components.gateway.certificate.truststore.file` — usually the same value as keystore.file for keyrings.</li><li>`components.gateway.certificate.truststore.password`</li></ul>                                | <ul><li>`components.apiml.certificate.*` or `zowe.certificate.*`</li><li>`components.apiml.certificate.keystore.type`</li><li>`components.apiml.certificate.keystore.file`</li><li>`components.apiml.certificate.keystore.password`</li><li>`components.apiml.certificate.keystore.alias`</li><li>`components.apiml.certificate.truststore.type`</li><li>`components.apiml.certificate.truststore.file`</li><li>`components.apiml.certificate.truststore.password`</li></ul>                                                                                       | Component value takes precedence over `zowe.certificate.*`; keystore/truststore type default to PKCS12.                                                                                                                                           |
-| Certificate verification                              | `zowe.verifyCertificates`                                                                     | `zowe.verifyCertificates`                                                                                                                         | None. `STRICT` is the default. `NONSTRICT` and `DISABLED` are the other values.                                                                                                                       |
-| TLS ciphers (server)                                  | `components.gateway.zowe.network.server.tls.ciphers` or `zowe.network.server.tls.ciphers`    | `components.apiml.zowe.network.server.tls.ciphers` | The first value set takes precedence, then the built-in default.                                                                                                                                                                              |
-| SSL debug                                             | `components.gateway.sslDebug`                                                                 | `components.apiml.sslDebug`, then `components.gateway.sslDebug`, then `components.discovery.sslDebug`                                                 | The first value set takes precedence.                                                                                                                                                                                                         |
-
-:::note
-For Java Virtual Machine (JVM) path settings, multi-service deployments use `components.<component>.jvm.*` and single-service deployments use `components.apiml.jvm.*`. A key that starts with `D...` becomes `-D` (underscores to dots). and a key that starts with `XX_...` becomes `-XX:` (an empty or true value becomes `-XX:+<name>`, false becomes `-XX:-<name>`). Any other key is passed as `-<key><value>`, for example `Xss: 512k` becomes `-Xss512k`. `JAVA_OPTS` is not used by API ML.
-:::
+- **Certificates:** API ML uses `components.apiml.certificate.*` when it is set, otherwise `zowe.certificate.*`. The keystore and truststore type default to `PKCS12`. For z/OS keyrings, use `JCEHYBRIDRACFKS`, `JCECCARACFKS`, or `JCERACFKS` and a keystore file in the format `safkeyring://<owner>/<ring>`, for example `safkeyring://ZWESVUSR/ZoweKeyring`.
+- **Certificate verification:** `zowe.verifyCertificates`. `STRICT` is the default. `NONSTRICT` and `DISABLED` are the other values.
+- **TLS ciphers:** `components.apiml.zowe.network.server.tls.ciphers` and `components.apiml.zowe.network.client.tls.ciphers` take precedence over `zowe.network.server.tls.ciphers` and `zowe.network.client.tls.ciphers`, then the built-in default.
+- **JVM options:** `components.apiml.jvm.*`. A key that starts with `D...` becomes `-D` (underscores to dots), and a key that starts with `XX_...` becomes `-XX:` (an empty or true value becomes `-XX:+<name>`, false becomes `-XX:-<name>`). Any other key is passed as `-<key><value>`, for example `Xss: 512k` becomes `-Xss512k`. `JAVA_OPTS` is not used by API ML.
 
 ### Troubleshooting your YAML with the Red Hat VS Code extension
 
