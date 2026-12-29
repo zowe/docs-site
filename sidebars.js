@@ -697,7 +697,6 @@ module.exports = {
                 "user-guide/cli-db2plugin",
                 "user-guide/cli-ftpplugin",
                 "user-guide/cli-mqplugin",
-                "user-guide/cli-idfplugin",
               ],
             },
           ],
@@ -814,7 +813,6 @@ module.exports = {
                   ]
                 },
                 "extend/extend-apiml/onboard-spring-boot-enabler",
-                "extend/extend-apiml/onboard-micronaut-enabler",
                 "extend/extend-apiml/onboard-nodejs-enabler",
                 "extend/extend-apiml/onboard-python-enabler",
                 "extend/extend-apiml/onboard-static-definition",
