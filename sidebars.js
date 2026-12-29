@@ -119,7 +119,9 @@ module.exports = {
       type: "category", // doc(default), 'link'(external links), 'ref'(page without without sidebar)
       label: "Zowe V4",
       link: { type: "doc", id: "whats-new/breaking-changes-v4" },
-      items: [],
+      items: [
+        "whats-new/api-ml-v4-configuration-key-mapping",
+      ],
     },
     {
       type: "category", // doc(default), 'link'(external links), 'ref'(page without without sidebar)
