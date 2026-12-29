@@ -54,7 +54,7 @@ Below are some tracing you can turn on when needed:
 * `zwe` startup tracing can be set via the zowe configuration file property `zowe.launchScript.logLevel="trace"`.
 * `app-server` tracing can be enabled by setting various loggers in the property `components.app-server.logLevels` in the zowe configuration file. [The full list is documented here](../../extend/extend-desktop/mvd-core-loggers.md#loggers-for-zowe-application-server-core). [More information](../../user-guide/mvd-configuration.md#logging-configuration)
 * `zss` tracing can be enabled by setting various loggers in the property `components.zss.logLevels` in the zowe configuration file. [The full list is documented here](../../extend/extend-desktop/mvd-core-loggers.md#loggers-for-zss-server-core). [More information](../../user-guide/mvd-configuration.md#logging-configuration)
-* `discovery`, `gateway`, `api-catalog` and other servers can have tracing enabled by setting `debug: true` within their zowe configuration file section, such as `components.gateway.debug=true`
+* API Mediation Layer tracing can be enabled by setting the property `components.apiml.debug=true` in the zowe configuration file. This setting applies to all API ML core services, which run in the `apiml` component. [More information](../../user-guide/api-mediation/configuration-logging.md)
 
 You may find more details within the Mediation Layer and Application Framework troubleshooting categories.
 

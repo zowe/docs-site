@@ -181,7 +181,7 @@ Both the API ML Gateway and the downstream service must conform to the following
 - Enable client certificate forwarding in the `zowe.yaml`
     ```yaml
    components:
-      gateway:    
+      apiml:    
         apiml:
           security:
             x509:

@@ -3,13 +3,7 @@
 Zowe supports management of multiple tenants, whereby different tenants can serve different purposes or different customers. The use case for multi-tenant support is when a service provider manages sysplexes/monoplexes for multiple customers. This configuration makes it possible to have a single access point for all customers, and properly route and authenticate across different domains.
 
 :::note
-**Component Prefix Requirement**
-
-Multitenancy environments typically utilize multi-service deployments. Ensure that you use the correct component prefix in zowe.yaml for your environment type (for either multi-service or single-service deployments):
-
-* For multi-service deployments of API ML, use `components.gateway` for _component-prefix_ (This prefix is most common for Multitenancy).
-* For single-service deployments of API ML, use `components.apiml` for _component-prefix_
- 
+Configure the multitenancy properties in this article under `components.apiml` in zowe.yaml.
 :::
 
 
@@ -28,7 +22,7 @@ Consists of standard Zowe API ML instances (HA or non-HA) that register directly
 
 ## Multitenancy component enablement settings
 
-In the multitenancy environment, specific Zowe components may be enabled, while others may be disabled. The multitenancy environment expects one API ML (for example API ML in Domain-1) that handles the discovery and registration as well as routing to the other API MLs (API MLs in Domain(2-N)) installed in another domain. 
+The multitenancy environment expects one API ML (for example, the API ML in Domain-1) that handles discovery and registration, as well as routing to the other API MLs (API MLs in Domain(2-N)) installed in other domains. Each API ML runs as the single `apiml` component, which includes the Gateway and the Discovery Service.
 
 ## Onboarding a Gateway service in one domain to the Discovery service of API ML in another domain
 
@@ -36,16 +30,18 @@ A Gateway from any domain can onboard Gateways of any other domains. Onboarding 
 
 1. In `zowe.yaml`, set the following property for the Gateway of API MLs in Domain(2-N) to onboard dynamically to the Discovery service of API ML in Domain-1:
 
-    `<component-prefix>.apiml.service.additionalRegistration`
+    `components.apiml.apiml.service.additionalRegistration`
 
 Use the following example as a template for how to set the value of this property in `zowe.yaml`.
 
 **Example:**
 ```
-<component-prefix>.apiml.service.additionalRegistration:
+components.apiml.apiml.service.additionalRegistration:
       # APIML in Domain-1 (in HA, for non-HA mode use only 1 hostname)
       - discoveryServiceUrls: https://sys1:{discoveryServicePort}/eureka/,https://sys2:{discoveryServicePort}/eureka/
   ```
+
+The `discoveryServicePort` is the internal Discovery Service port of the API ML in Domain-1, set by `components.apiml.apiml.internal.discovery.port` (default `7553`).
 
 :::tip Tips:
   * Ensure that each API ML instance is defined in a separated record. Do not combine multiple API ML instances in a single record. In the case of a high availability setup, the value `discoveryServiceUrls` may contain multiple URLs.
@@ -60,18 +56,9 @@ Use the following example as a template for how to set the value of this propert
 1. (Optional) Configure the Gateway to forward client certificates.   
 To enable the domain(2-N) Gateway to use this client certificate for authentication, set the `certificatesUrl` property to ensure that only  Gateway-forwarded certificates are used for client certificate authentication. This URL returns a certificate chain from the Gateway.
 
-:::note
-**Component Prefix Requirement**
-
-Multitenancy environments typically utilize multi-service deployments. Ensure that you use the correct component prefix in zowe.yaml for your environment type (for either multi-service or single-service deployments):
-
-* For multi-service deployments of API ML, use `components.gateway` for _component-prefix_ (This prefix is most common for Multitenancy).
-* For single-service deployments of API ML, use `components.apiml` for _component-prefix_
- 
-:::
 
 ```
-<component-prefix>.apiml.security.x509:
+components.apiml.apiml.security.x509:
     # gateway port in domain-1 
     certificatesUrl: https://{gatewayHost}:{gatewayPort}/gateway/certificates
 ```
@@ -290,8 +277,7 @@ The `/registry` endpoint provides information about services onboarded to all re
 
 ### Configuration for `/registry`
 
-The `/registry` endpoint is disabled by default. Use the configuration property `<component-prefix>.apiml.gateway.registry.enabled=true`.
-* 
+The `/registry` endpoint is disabled by default. Use the configuration property `components.apiml.apiml.gateway.registry.enabled=true`.
 
 ### Authentication for `/registry`
 
@@ -301,9 +287,9 @@ Unsuccessful authentication returns a `401` error code.
 
 ### Authorization with `/registry`
 
-Only users configured by the following environment variable are allowed to use the `/registry` endpoint.
+Only users configured by the following zowe.yaml property are allowed to use the `/registry` endpoint.
 
-`APIML_SECURITY_X509_REGISTRY_ALLOWEDUSERS=USER1,user2,User3`
+`components.apiml.apiml.security.x509.registry.allowedUsers: USER1,user2,User3`
 
 This parameter makes it possible to set multiple users as a comma-separated list.
 

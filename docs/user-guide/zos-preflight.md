@@ -31,7 +31,7 @@ zwe start
        ├─ Global validations   (applies to the whole Zowe installation)
        |    ├─ YAML schema validation (Is the YAML valid)
        │    ├─ Workspace directory writability
-       │    ├─ Java validity (if APIML / Gateway components are enabled)
+       │    ├─ Java validity (if the API ML component is enabled)
        │    ├─ Node validity (if app-server is enabled)
        |    ├─ Certificate validity [zowe.launchScript.startupChecks.certificate]
        │    ├─ z/OSMF reachability  [zowe.launchScript.startupChecks.zosmf]
@@ -82,9 +82,9 @@ Some have a corresponding `zwe validate` command that can be run manually at any
 |---|---|---|---|---|---|
 | User identity | `user` | `exit` | Warns if Zowe is running as `root`. | `id -u` | — |
 | Workspace writability | *(unconditional)* | always exits | `zowe.workspaceDirectory` is writable. | filesystem check | — |
-| Java validity | *(unconditional when APIML/Gateway enabled)* | always exits | A usable JVM is available. | `java -version` | — |
+| Java validity | *(unconditional when API ML enabled)* | always exits | A usable JVM is available. | `java -version` | — |
 | Node validity | *(unconditional when app-server enabled)* | always exits | A usable Node.js is available. | `node --version` | — |
-| z/OSMF reachability | `zosmf` | `exit` | z/OSMF at `zOSMF.host:zOSMF.port` accepts HTTPS connections. | HTTP(S) probe via Gateway jobname | `zwe validate` *(no dedicated subcommand; logic is inline)* |
+| z/OSMF reachability | `zosmf` | `exit` | z/OSMF at `zOSMF.host:zOSMF.port` accepts HTTPS connections. | HTTP(S) probe via API ML jobname | `zwe validate` *(no dedicated subcommand; logic is inline)* |
 | Port availability | `ports` | `exit` | Each enabled component can bind to its configured TCP port. | [`bind-test`](#bind-test) | [`zwe validate port bind`](#zwe-validate-port-bind) |
 | Certificates | `certificate` | `exit` | Keystore and truststore are valid and meet Zowe requirements. | [`certificate-analyser.jar`](#certificate-analyserjar) | [`zwe validate certificate`](#zwe-validate-certificate) |
 
@@ -92,11 +92,11 @@ Some have a corresponding `zwe validate` command that can be run manually at any
 
 Runs when all three conditions are true:
 - `zOSMF.host` and `zOSMF.port` are set in the Zowe YAML
-- `components.discovery.enabled: true` or `components.apiml.enabled: true`
+- `components.apiml.enabled: true`
 - `zowe.launchScript.startupChecks.zosmf` is not `disabled`
 
 The check makes an HTTPS connection (or HTTP if AT-TLS is active) to z/OSMF using the
-Gateway's jobname so that TCP/IP permissions are evaluated correctly.
+API ML jobname so that TCP/IP permissions are evaluated correctly.
 
 
 ### Port availability check
@@ -207,12 +207,12 @@ permission problems and port conflicts before startup.
 zwe validate port bind -c /path/to/zowe.yaml
 
 # Check a single component
-zwe validate port bind -c /path/to/zowe.yaml -o gateway
+zwe validate port bind -c /path/to/zowe.yaml -o apiml
 ```
 
 Example output when a port is already in use:
 ```
-ZWEL0357E: gateway Port 7554 not available for jobname ZWE1AG or command failed.
+ZWEL0357E: apiml Port 7554 not available for jobname ZWE1AG or command failed.
 ZWEL0358E: 1 port bind validation(s) failed, review output for action items before running Zowe.
 ```
 
@@ -263,7 +263,7 @@ simulates whether a server started with those same credentials will be able to b
 
 #### Examples
 
-Checking whether port 7554 is available for the Gateway's jobname:
+Checking whether port 7554 is available for the API ML jobname:
 ```sh
 _BPX_JOBNAME=ZWE1AG bind-test --host 0.0.0.0 --port 7554
 ```

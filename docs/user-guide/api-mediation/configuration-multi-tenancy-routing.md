@@ -1,24 +1,26 @@
 # Configuring routing in a multi-tenant environment
 
-In a multi-sysplex environment, both the domain-specific Discovery Service as well as one or more additional Discovery Services may require registration with the Discovery Service in the domain which gathers information about all installed API Gateways in isolated sysplex environments. 
+In a multi-sysplex environment, the API ML in one domain may need to register with the Discovery Service of one or more API MLs in other domains. The API ML in the central domain gathers information about all installed API Gateways in isolated sysplex environments.
 
-The domain-specific Discovery Service is typically in the same LPAR in a multi-sysplex environment. However, the API Gateway in API ML in one domain (for example in Domain API ML 2) may also need to register with the API ML Discovery Service in a separate domain (for example in Domain API ML 1), which gathers information about all installed API Gateways in isolated sysplex environments. After registration, data from the Discovery Service in Domain API ML 1 can be used by the Gateway in Domain API ML 2 for routing to individual API Gateways.
+For example, the API Gateway in Domain API ML 2 registers with the Discovery Service of Domain API ML 1. After registration, data from the Discovery Service in Domain API ML 1 can be used by the Gateway in Domain API ML 2 for routing to individual API Gateways.
 
 Follow these steps to register with additional Discovery Services:
 
 1. Open the `zowe.yaml` configuration file.
-2. Add the property `components.gateway.apiml.service.additionalRegistration` and set the value to a list of Discovery service clusters to additional Disovery Services.
+2. Add the property `components.apiml.apiml.service.additionalRegistration` and set the value to a list of the Discovery Service URLs of the additional API MLs.
 
    **Example:**
+   ```yaml
+   components.apiml.apiml.service.additionalRegistration:
+     # APIML on System 1
+     - discoveryServiceUrls: https://sys1:7553/eureka/
+     # APIML on System 2
+     - discoveryServiceUrls: https://sys2:7553/eureka/
+     # APIML on System 3
+     - discoveryServiceUrls: https://sys3:7553/eureka/
    ```
-   components.gateway.apiml.service.additionalRegistration: 
-       <!-- APIML on System 1  -->
-       - discoveryServiceUrls: https://sys1:10011/eureka/,https://sys1:10021/eureka/ 
-     <!-- APIML on System 2 -->
-       - discoveryServiceUrls: https://sys2:10011/eureka/,https://sys2:10021/eureka/
-      <!-- APIML on System 3 -->
-       - discoveryServiceUrls: https://sys3:10011/eureka/,https://sys3:10021/eureka/ 
-    ```
+
+   The port in each URL is the internal Discovery Service port of the target API ML, set by `components.apiml.apiml.internal.discovery.port` (default `7553`).
 
    :::note
      Ensure that each API ML instance is defined in a separated record. Do not combine multiple API ML instances in a
@@ -27,11 +29,11 @@ Follow these steps to register with additional Discovery Services:
 
      Always provide the direct address to the system. Do not use the DVIPA address. Using this address could lead to unexpected behaviour.
    :::
-3. Add property `components.gateway.apimlId` and set the value to a unique string to identify gateway for routing.
+3. Add property `components.apiml.apimlId` and set the value to a unique string to identify gateway for routing.
 
    **Example:**
    ```yaml
-   components.gateway.apimlId: apiml1
+   components.apiml.apimlId: apiml1
    ```
    
 4. Restart Zowe.

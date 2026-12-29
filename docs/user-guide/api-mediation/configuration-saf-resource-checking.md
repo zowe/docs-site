@@ -27,7 +27,7 @@ The dummy provider is the lowest priority provider. This is the dummy implementa
 Verification of the SAF resource uses the first available provider based on a predefined priority order. The provider selection logic evaluates providers in the following order: **native**, **endpoint**, **dummy**. The first provider that is available and enabled in the configuration is used. The default configuration resolves to the **native** provider.
 
 :::note
-The property `components.gateway.apiml.security.authorization.provider` controls the SAF resource authorization provider. Do not confuse this property with the similarly-structured property `components.gateway.apiml.security.auth.provider`, which controls the authentication provider (for example, `zosmf` or `saf`).
+The property `components.apiml.apiml.security.authorization.provider` controls the SAF resource authorization provider. Do not confuse this property with the similarly-structured property `components.apiml.apiml.security.auth.provider`, which controls the authentication provider (for example, `zosmf` or `saf`).
 :::
 
 ### Setting the native provider to perform SAF resource check (Default setting) 
@@ -37,7 +37,7 @@ The Native provider is the most straight-forward approach to use the SAF resourc
 1. Open the file `zowe.yaml`.
 2. Find or add the following property with the value set as `native`:
   ```
-  components.gateway.apiml.security.authorization.provider: native
+  components.apiml.apiml.security.authorization.provider: native
   ```
 
 3. Restart Zowe.
@@ -120,12 +120,12 @@ To use the endpoint provider it is necessary to enable the endpoint property and
 
 1. Open the file `zowe.yaml`.
 2. Find or add the following properties and their corresponding values:
-   - `components.gateway.apiml.security.authorization.provider: endpoint` 
-   - `components.gateway.apiml.security.authorization.endpoint.enabled: true`
-   - (Optional)`components.gateway.apiml.security.authorization.endpoint.url: <endpoint_url>`
+   - `components.apiml.apiml.security.authorization.provider: endpoint` 
+   - `components.apiml.apiml.security.authorization.endpoint.enabled: true`
+   - (Optional)`components.apiml.apiml.security.authorization.endpoint.url: <endpoint_url>`
   
    When using ZSS, the default value of the property
-   `components.gateway.apiml.security.authorization.endpoint.url` is `https://<haInstance_hostname>:<gateway_port>/zss/api/v1/saf-auth`
+   `components.apiml.apiml.security.authorization.endpoint.url` is `https://<haInstance_hostname>:<gateway_port>/zss/api/v1/saf-auth`
 
    - **haInstance_hostname**  
      Specifies the Zowe instance hostname from the configuration.
@@ -150,17 +150,13 @@ Use the Dummy provider for testing purpose outside of the mainframe.
 1. Open the file `zowe.yaml`.
 2. Find or add the following property with the value `dummy`:
   ```
-  components.gateway.apiml.security.authorization.provider: dummy
+  components.apiml.apiml.security.authorization.provider: dummy
   ```
 
 3. Create the file `saf.yml` in the component directory, which is the working directory of the component. The path is relative to the component working directory (`./saf.yml`):
- * Single-service deployment: `<zowe_installation_dir>/components/apiml/saf.yml`  
-  ZAAS runs in the same process, so this is the only file required.
- * Microservice deployment: create the file in the component directory of both the Gateway and ZAAS:
-   * `<zowe_installation_dir>/components/gateway/saf.yml`
-   * `<zowe_installation_dir>/components/zaas/saf.yml`
-  
-    Alternatively, you can create the file `mock-saf.yml` in the test module (root folder). 
+   `<zowe_installation_dir>/components/apiml/saf.yml`
+
+   Alternatively, you can create the file `mock-saf.yml` in the test module (root folder). 
 
 4. Restart Zowe.
 

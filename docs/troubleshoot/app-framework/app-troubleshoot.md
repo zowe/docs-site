@@ -35,7 +35,7 @@ When you attempt to log in to the Zowe Desktop, you receive the following error 
 ```
 Authentication failed for 3 types:  Types: ["saf","apiml","zss"]
 ```
-The Zowe desktop attempts to authenticate the credentials using the types that have been configured, by default the three above of `["saf","apiml","zss"]`. If Zowe has been configured with the `components.app-sever.enabled=true` and `components.gateway.enabled=false`, then the message will just include the types `["saf","zss"]`.
+The Zowe desktop attempts to authenticate the credentials using the types that have been configured, by default the three above of `["saf","apiml","zss"]`. If Zowe has been configured with `components.app-server.enabled=true` and `components.apiml.enabled=false`, then the message will just include the types `["saf","zss"]`.
 
 **Solution:**
 
@@ -346,7 +346,7 @@ An error occurs when launching specific Zowe Desktop application plug-ins:
 
 One possible cause of these errors in when SAF is the authentication provider. Check to verify that
 z/OSMF is set as the authentication provider:  
-`components.gateway.apiml.security.auth.provider: zosmf`
+`components.apiml.apiml.security.auth.provider: zosmf`
 
 ## TN3270 websocket error 4000 and EZZ6034I ERR 600D
 

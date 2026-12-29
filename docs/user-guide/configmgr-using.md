@@ -77,8 +77,7 @@ Zowe now publishes these schema files so that you can see all the configuration 
 | Base | trivial-component-schema | For copying as a starting point for developers | [link](https://github.com/zowe/zowe-install-packaging/blob/v3.x/staging/schemas/trivial-component-schema.json) |
 | app-server | appfw-plugin-definition | Validates any components' `pluginDefinition.json` for `zwe components install` | See the app-server schema files in the `zlux-app-server` repository. |
 | app-server | component | Validates `components.app-server` | [link](https://github.com/zowe/zlux-app-server/blob/v3.x/staging/schemas/app-server-config.json) |
-| discovery | component | Validates `components.discovery` | [link](https://github.com/zowe/api-layer/blob/v3.x.x/discovery-package/src/main/resources/schemas/discovery-config.json) |
-| gateway | component | Validates `components.gateway` | [link](https://github.com/zowe/api-layer/blob/v3.x.x/gateway-package/src/main/resources/schemas/gateway-config.json) |
+| apiml | component | Validates `components.apiml` | [link](https://github.com/zowe/api-layer/blob/v4.x.x/apiml-package/src/main/resources/schemas/apiml-config.json) |
 | zss | component | Validates `components.zss` | [link](https://github.com/zowe/zss/blob/v3.x/staging/schemas/zowe-schema.json) |
 | explorer-ip | component | Trivially validates `components.explorer-ip` | [link](https://github.com/zowe/explorer-ip/blob/v3.x/master/schemas/trivial-schema.json) |
 
@@ -156,7 +155,7 @@ CONFIG=PARMLIB(LPAR.PARMLIB(ZWECFG))\
 Each Zowe configuration provided to Zowe when using Configuration Manager can contain values which are templates. These templates are not the literal values of a parameter, but will be substituted for a real value by Configuration Manager. This allows you to simplify complex or tedious configuration such as:
   
 - Replacing occurrences of the same path in the configuration with templates that reference that path. Instead of needing to update every occurrence of a path when it changes, you would only need to update it once.
-- Having a value that is linked to another, such as that you may only want the gateway component to be enabled when the discovery component is enabled.
+- Having a value that is linked to another, such as that you may only want the app-server component to be enabled when the zss component is enabled.
 - Having a value that is derived from multiple other values, such as a URL that has many parts.
 - Having a value that is a set of multiple conditions, having many fallback behaviors so that your configuration is valid for many environments.
 

@@ -15,7 +15,7 @@ For development purposes, a dummy authentication provider is also available. Thi
 :::
 
 :::note
-The `components.gateway.apiml.security.auth.provider` property of the API Gateway default depends on the installation path.  
+The `components.apiml.apiml.security.auth.provider` property of the API Gateway default depends on the installation path.  
 - `zosmf` is preserved for upgraded configurations
 - `saf` is the default for new installations
 Set the property explicitly before upgrading.
@@ -31,7 +31,7 @@ The `SAF Authentication Provider` allows the API Gateway to authenticate directl
 
 Use the following property of the API Gateway to enable the `SAF Authentication Provider`:
 ```
-components.gateway.apiml.security.auth.provider: saf
+components.apiml.apiml.security.auth.provider: saf
 ```
 
 :::note
@@ -47,18 +47,16 @@ The `z/OSMF Authentication Provider` is the alternative provider which allows th
 
 Use the following properties of the API Gateway to enable the `z/OSMF Authentication Provider`:
 ```yaml
-components.gateway.apiml.security.auth.provider: zosmf
-components.gateway.apiml.security.auth.zosmf.serviceId: ibmzosmf  # Default z/OSMF service ID
+components.apiml.apiml.security.auth.provider: zosmf
+components.apiml.apiml.security.auth.zosmf.serviceId: ibmzosmf  # Default z/OSMF service ID
 ```
 
-**`components.gateway.apiml.security.auth.zosmf.serviceId`**  
+**`components.apiml.apiml.security.auth.zosmf.serviceId`**  
  Change only if you customized the z/OSMF service ID in your static API definition. The value must match the `serviceId` of the z/OSMF static definition that Zowe generates during configuration. The z/OSMF APPLID is taken from the global `zOSMF.applId` and is not set by this property.
   
  **Default:** `ibmzosmf`.
 
- In multi-service deployments, you can also set this value under `components.zaas.apiml.security.auth.zosmf.serviceId`, which takes precedence. In single-service deployments set it under `components.gateway` or `components.apiml` (gateway takes precedence).
-
- ### Handling multiple z/OSMF instances
+### Handling multiple z/OSMF instances
 
  If your environment utilizes multiple z/OSMF instances, choose one of the following configuration options based on your architectural needs:
 
@@ -70,7 +68,7 @@ Use this option if your z/OSMF instances are identical and you want the API Gate
   **Example:**
   ```yaml
   components:
-    gateway:
+    apiml:
       apiml:
         security:
           auth:
@@ -86,7 +84,7 @@ Use this option if your z/OSMF instances are identical and you want the API Gate
   **Example:**
   ```yaml
   components:
-    gateway:
+    apiml:
       apiml:
         security:
           auth:

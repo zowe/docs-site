@@ -3,7 +3,7 @@
 :::info Required Role: system programmer
 :::
 
-You can enable the Gateway to allow CORS requests for itself and also for routed services. In packaged Zowe, `components.gateway.apiml.service.corsEnabled` defaults to `false`: the Gateway handles CORS itself for all paths and rejects every cross-origin request (no origins are allow-listed). Setting `corsEnabled` to `true` enables the Gateway's defaults on its own endpoints (`/gateway/**`) and per-service overrides via Custom Metadata.. Once enabled, API Gateway endpoints handle CORS requests according to your global configuration, and individual services can delegate CORS handling to the Gateway using per-service [Custom Metadata](../../extend/extend-apiml/onboard-spring-boot-enabler.md#custom-metadata) CORS parameters. 
+You can enable the Gateway to allow CORS requests for itself and also for routed services. In packaged Zowe, `components.apiml.apiml.service.corsEnabled` defaults to `false`: the Gateway handles CORS itself for all paths and rejects every cross-origin request (no origins are allow-listed). Setting `corsEnabled` to `true` enables the Gateway's defaults on its own endpoints (`/gateway/**`) and per-service overrides via Custom Metadata.. Once enabled, API Gateway endpoints handle CORS requests according to your global configuration, and individual services can delegate CORS handling to the Gateway using per-service [Custom Metadata](../../extend/extend-apiml/onboard-spring-boot-enabler.md#custom-metadata) CORS parameters. 
 
 ## How the Gateway resolves CORS
 
@@ -45,9 +45,9 @@ When CORS handling is disabled, the Gateway strictly uses the global defaults an
 Unless overridden globally in `zowe.yaml` or by service-specific metadata (when enabled), the Gateway replies with the following default CORS response headers:  
 
   * **`Access-Control-Allow-Methods: GET,HEAD,POST,PATCH,DELETE,PUT,OPTIONS`**  
-    Can be overridden globally using `components.gateway.apiml.service.corsAllowedMethods` in `zowe.yaml`.
+    Can be overridden globally using `components.apiml.apiml.service.corsAllowedMethods` in `zowe.yaml`.
   * **`Access-Control-Allow-Headers: *`**  
-    Can be overridden globally using `components.gateway.apiml.service.corsDefaultAllowedHeaders` in `zowe.yaml`.
+    Can be overridden globally using `components.apiml.apiml.service.corsDefaultAllowedHeaders` in `zowe.yaml`.
   * **`Access-Control-Allow-Credentials: true`**
   * **`Access-Control-Allow-Origin: https://${hostname}:${port}`**    
 
@@ -85,11 +85,11 @@ Sets the allowed HTTP methods for the service.
 Use the following procedure to globally enable and configure CORS handling within the API Gateway.
      
 1. Open the file `zowe.yaml`.
-2. Find or add the property `components.gateway.apiml.service.corsEnabled` and set the value to `true`.
+2. Find or add the property `components.apiml.apiml.service.corsEnabled` and set the value to `true`.
 3. (Optional) Add the global configuration properties to customize default origins, headers, or methods if the default values do not align with your environment:  
     ```yaml
     components:
-      gateway:
+      apiml:
         apiml:
           service:
             corsEnabled: true

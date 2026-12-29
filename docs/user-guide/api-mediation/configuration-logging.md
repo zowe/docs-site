@@ -8,13 +8,12 @@ Zowe API Mediation Layer uses logback for its logging.
 
 ## Configuring logging level
 
-You can manage the volume of API ML logs written to various destinations, such as the **standard output streams** (`stdout`, typically viewed in the JES spool on a mainframe), versus **dedicated log files** on the local file system. You can configure the logging level for both a **single-service deployment** (the preferred deployment method) and a distributed **microservice deployment**. In the microservice deployment, setting `debug: true` on a component also writes that component's log to a file. The independent `toFile` options, feature-level debugging, and per-logger levels described in [Granular Troubleshooting Options](#granular-troubleshooting-options) are available only in the single-service deployment. Adjust the logging level property by configuring the attribute corresponding to your deployment mode within your `zowe.yaml` file.
+You can manage the volume of API ML logs written to various destinations, such as the **standard output streams** (`stdout`, typically viewed in the JES spool on a mainframe), versus **dedicated log files** on the local file system. Adjust the logging level with the `components.apiml.logging.level` property in your `zowe.yaml` file. For more control, use the options that are described in [Granular Troubleshooting Options](#granular-troubleshooting-options).
 
 
-### Configuration Examples
+### Configuration Example
 
-**For Single-Service Deployment Mode:**
-Update your `zowe.yaml` file under the global `apiml` component block:
+Update your `zowe.yaml` file under the `apiml` component block:
 
 ```yaml
 # zowe.yaml
@@ -23,21 +22,6 @@ components:
     logging:      
       level: quiet   # Options: quiet | info (default) | debug
 ```
-
-**For Microservice Deployment Mode:**
-Configure the property under the specific microservice component block (for example, the API Gateway):
-
-```yaml
-# zowe.yaml
-components:  
-  gateway:    
-    logging:      
-      level: quiet   # Options: quiet | info (default) | debug
-```
-
-:::note
-This property is similarly supported under `components.discovery`, `components.api-catalog`, `components.caching-service`, and `components.zaas`.
-:::
 
 ### Log Level Options
 
@@ -50,11 +34,7 @@ Suppresses standard `INFO`-level chatter to drastically minimize spool usage dur
 Provides full diagnostic output for troubleshooting. 
 
   :::note Backwards Compatibility  
-  Legacy debug parameters remain fully functional for backwards compatibility and take absolute precedence over new `logging.level` settings. 
-
-  The scope of these legacy overrides depends on your deployment mode:
-  * **Single-Service Deployment:** The legacy parameter `components.apiml.debug: true` takes precedence and forces a resolution to `debug`, overriding `components.apiml.logging.level`.
-  * **Microservice Deployment:** Individual service parameters such as `components.gateway.debug: true` take precedence and force a resolution to `debug` for that specific microservice, overriding settings like `components.gateway.logging.level`.
+  The legacy debug parameter remains fully functional for backwards compatibility and takes absolute precedence over the `logging.level` setting. When `components.apiml.debug` is `true`, the resolution is forced to `debug`, overriding `components.apiml.logging.level`.
   :::
 
 ### Log Output Comparisons
@@ -124,10 +104,6 @@ If an operational issue occurs while using the quiet level, the system dynamical
 
 ## Granular Troubleshooting Options
 
-:::note
-The options in this section apply to the **single-service deployment** (`components.apiml`). In the microservice deployment, setting `debug: true` on a component also writes that component's log to a file. The start scripts of the microservice deployment do not support the independent `toFile`, `debugOnly`, feature-level debug, and `loggerLevels` options; they support only `logging.level` and `debug`.
-:::
-
 If a full debug level generates an unmanageable number of log messages, you can utilize the following granular options to restrict output. These options allow you to isolate debug data to a specific file or a specific feature without overwhelming your standard output stream.
 
 ### Routing Logs to a File
@@ -161,7 +137,7 @@ If `debugOnly` is set to `true`, but `enabled` is `false`, the `debugOnly` setti
 
 ### Feature-Level Debugging
 
-To troubleshoot a specific microservice concept within the single-service deployment, you can target specific features instead of enabling a global debug. Ensure the global `components.apiml.debug` is set to `false`, and define your targeted feature under `components.apiml.logging.debug`:
+To troubleshoot a specific API ML feature, you can target specific features instead of enabling a global debug. Ensure the global `components.apiml.debug` is set to `false`, and define your targeted feature under `components.apiml.logging.debug`:
 
 ```YAML
 components:
@@ -216,7 +192,7 @@ components:
 
 ### Setting log levels for individual loggers
 
-To set the log level of individual classes or packages without enabling full debug, use the `loggerLevels` property in the single-service deployment. The start script reads the environment variable `ZWE_configs_logging_loggerLevels`, a comma-separated list of `<logger>=<level>` entries. Each valid entry is passed to the service as the Java system property `-Dlogging.level.<logger>=<level>`. The script ignores entries that do not match the `<logger>=<level>` format and prints a message.
+To set the log level of individual classes or packages without enabling full debug, use the `loggerLevels` property. The start script reads the environment variable `ZWE_configs_logging_loggerLevels`, a comma-separated list of `<logger>=<level>` entries. Each valid entry is passed to the service as the Java system property `-Dlogging.level.<logger>=<level>`. The script ignores entries that do not match the `<logger>=<level>` format and prints a message.
 
 **Example:**
 
@@ -254,28 +230,20 @@ ZWE_configs_logging_loggerLevels="org.zowe.apiml.zaas.security.service.Authentic
 
 ## Advanced XML Customization
 
-To change the default logback configuration file, set `components.<component>.logging.config` with a path to your `logback.xml`.
+To change the default logback configuration file, set `components.apiml.logging.config` with a path to your `logback.xml`. The file applies to all API ML core services.
 
-* **component**  
-  Specifies one of the following services:
-    - `gateway`
-    - `discovery`
-    - `api-catalog`
-    - `caching-service`
-    - `zaas`
-
-**Example with Gateway Service:**
+**Example:**
 
 ```yaml
 components:
-  gateway:
+  apiml:
     logging:
       config: /path/to/logback.xml
 ```
 
 ## Default logging configuration file
 
-The following `logback-spring.xml` is the logging configuration file that API Mediation Layer components use by default. The example is taken from the `v3.x.x` branch of the api-layer repository. Compare it with your installed version before you rely on specific details.
+The following `logback-spring.xml` is the logging configuration file that API Mediation Layer uses by default. The example is taken from the `v4.x.x` branch of the api-layer repository. Compare it with your installed version before you rely on specific details.
 
 <details>
 <summary>Click here for the full logback-spring.xml.</summary>
@@ -412,7 +380,7 @@ The following `logback-spring.xml` is the logging configuration file that API Me
 <br />
 
 :::note
-For the current default logging configuration, see the [logback-spring.xml](https://github.com/zowe/api-layer/blob/v3.x.x/apiml-utility/src/main/resources/logback-spring.xml) file in the api-layer repository.
+For the current default logging configuration, see the [logback-spring.xml](https://github.com/zowe/api-layer/blob/v4.x.x/apiml-utility/src/main/resources/logback-spring.xml) file in the api-layer repository.
 :::
 
 The default configuration behaves as follows:
@@ -421,10 +389,10 @@ The default configuration behaves as follows:
 * **File output:** The `FILE` appender is created only when `apiml.logging.toFile.enabled` is `true`. Otherwise, logs are written only to `STDOUT`.
 * **Debug logs to file only:** When `apiml.logging.toFile.debugOnly` is `true`, `STDOUT` is limited to `INFO` and higher messages.
 * **Profile-dependent filters:** The turbo filters `ApimlDebugGateFilter`, `ApimlDependencyLogHider`, `LogLevelInfoFilter`, and `ApimlDuplicateMessagesFilter` apply only when none of the Spring profiles `debug`, `diag`, and `dev` is active. The filters `InfinispanLogsFilter`, `UseridFilter`, and `OpenTelemetryLogsFilter` apply in all profiles.
-* **Root level:** The root logger level is `ERROR`. The logging levels of the API ML packages are set by the Spring profile that corresponds to `logging.level` (`quiet`, `info`, or `debug`) in the `application.yml` of each service.
+* **Root level:** The root logger level is `ERROR`. The logging levels of the API ML packages are set by the Spring profile that corresponds to `logging.level` (`quiet`, `info`, or `debug`) in the `application.yml` of API ML.
 
 :::caution
-If you replace the default file by setting `components.<component>.logging.config`, your file replaces all of the preceding behavior, including the profile-dependent filters, the `toFile` options, and the `logging.pattern` handling, unless you include them in your file.
+If you replace the default file by setting `components.apiml.logging.config`, your file replaces all of the preceding behavior, including the profile-dependent filters, the `toFile` options, and the `logging.pattern` handling, unless you include them in your file.
 :::
 
 ## Understanding appenders
@@ -435,7 +403,7 @@ The default `logback-spring.xml` configuration defines the following appenders:
 A console appender that prints log messages to standard output. This appender is always active. It is useful for real-time monitoring and containerized deployments. When `apiml.logging.toFile.debugOnly` is `true`, this appender is limited to `INFO` and higher messages.
 
 - **FILE**  
-A rolling file appender that writes log messages to files. This appender is created only when `apiml.logging.toFile.enabled` is `true`. In the single-service deployment, the start script also enables it automatically when `components.apiml.debug` or a feature-level debug option is enabled. In the microservice deployment, setting `debug: true` on a component enables it for that component.
+A rolling file appender that writes log messages to files. This appender is created only when `apiml.logging.toFile.enabled` is `true`. The start script also enables it automatically when `components.apiml.debug` or a feature-level debug option is enabled.
 
     The **FILE** appender writes to `<service>.log` in the directory specified by the `STORAGE_LOCATION` property, which is resolved from the `apiml.logs.location` system property. The start scripts set this property to the value of `zowe.logDirectory` in `zowe.yaml`. Files roll over by size (`50MB` by default) into `<service>.1.log` through `<service>.12.log` by default. You can change the limits with the `rollingPolicy.file.maxSize`, `rollingPolicy.minIndex`, and `rollingPolicy.maxIndex` properties.
 
@@ -444,7 +412,7 @@ An appender that forwards messages from the `org.zowe.apiml.opentelemetry` logge
 
 ### Root logger level
 
-In the default configuration, the `<root level="ERROR">` element sets the base logging level to `ERROR`. The levels of the API ML packages are set separately by the Spring profile that corresponds to the `logging.level` property (`quiet`, `info`, or `debug`) in the `application.yml` file of each service. To adjust the level of individual packages, see [Setting log levels for individual loggers](#setting-log-levels-for-individual-loggers).
+In the default configuration, the `<root level="ERROR">` element sets the base logging level to `ERROR`. The levels of the API ML packages are set separately by the Spring profile that corresponds to the `logging.level` property (`quiet`, `info`, or `debug`) in the `application.yml` file of API ML. To adjust the level of individual packages, see [Setting log levels for individual loggers](#setting-log-levels-for-individual-loggers).
 
 If you replace the default file with your own `logback.xml`, the root level in that file applies. The following snippet is a custom configuration example. It is not a shipped default:
 
@@ -480,7 +448,7 @@ Enclose the pattern in single quotes, because a YAML value cannot start with `%`
 Variables in `zowe.environments` are set as plain environment variables for every Zowe component, not only API ML. Spring Boot reads `LOGGING_PATTERN` through its standard environment variable mapping, so the setting takes effect in each Spring Boot component. For another example, see [Establishing a fixed thread pool](../address-storage-requirements.md#establishing-a-fixed-thread-pool).
 :::
 
-If you provide your own `logback.xml` through `components.<component>.logging.config`, define the pattern in that file instead.
+If you provide your own `logback.xml` through `components.apiml.logging.config`, define the pattern in that file instead.
 
 By default, API ML prints log messages, as in the following example.
 
@@ -507,7 +475,7 @@ The full documentation of Logback pattern is available on the [Logback site](htt
 
 ### Setting log levels using XML
 
-In the single-service deployment, the `loggerLevels` property in `zowe.yaml` is the recommended approach. In the microservice deployment, or if you need more control, you can also override the root log level for specific Java packages by mounting a custom `logback.xml` and adding `<logger>` elements before the `<root>` element.
+The `loggerLevels` property in `zowe.yaml` is the recommended approach. If you need more control, you can also override the root log level for specific Java packages by mounting a custom `logback.xml` and adding `<logger>` elements before the `<root>` element.
 
 **Custom configuration example (not a shipped default) of enabling DEBUG logging for specific packages using XML:**
 
@@ -544,5 +512,5 @@ For related information about API ML log messages, observability, and securing t
 * [Error Message Codes](../../troubleshoot/troubleshoot-apiml-error-codes.md): Reasons and actions for the message IDs (such as `ZWEAM511E`) that appear in API ML logs.
 * [Configuring API ML observability](./observability/configuring-apiml-observability.md): Send API ML telemetry, including log signals, to an OpenTelemetry collector.
 * [Customizing and interpreting API ML OpenTelemetry log signals](./observability/using-observability/customizing-and-interpreting-apiml-otel-log-signals.md): Control and read the log signals that API ML emits.
-* [Configuring SAF resource checking](./configuration-saf-resource-checking.md): Authorization for protected endpoints such as `/application/loggers`, which requires `CONTROL` access to `APIML.DEBUG` on the API Gateway.
+* [Configuring SAF resource checking](./configuration-saf-resource-checking.md): Authorization for protected endpoints such as `/application/loggers`, which requires `CONTROL` access to `APIML.DEBUG`.
 * [Configuring health check, information, and version endpoint protection](./configuration-health-endpoint-protection.md): Authentication requirements for the health, info, and version endpoints.
