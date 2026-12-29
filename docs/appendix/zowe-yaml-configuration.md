@@ -866,139 +866,73 @@ Specifies whether standard debug logging is enabled for the API Catalog componen
 - **apiml.catalog.customStyle.docLink**  
   Specifies a custom link to be displayed in the header. Use this property to refer to applicable documentation. The format is `<link_name>|<link_url>`.  
 
-#### Configure component Caching Service
+#### Configure Caching Service storage
 
-These configurations can be used under the `components.caching-service` section:
+The Caching Service runs as part of the `apiml` component. Configure its storage under the `components.apiml.apiml.storage` section. In Zowe V3, these settings were in the `components.caching-service.storage` section. For the mapping of each Zowe V3 key, see [API ML configuration key mapping for Zowe V4](../whats-new/api-ml-v4-configuration-key-mapping.md).
 
-- **port**  
-  Specifies the port which Caching Service should be started on. This may be defined as a valid port number or as an offset from the Gateway component's port. To define an offset enter `"+{offset}"` or `"-{offset}"` as a string. The offset must start with `+` or `-`.
+- **components.apiml.apiml.storage.mode**  
+  Sets the storage type used to persist data in the Caching Service. The only valid value is `infinispan`.  
+  **Default:** `infinispan`
 
-- **debug**  
-  Specifies if debug mode is enabled for the Caching Service.
+- **components.apiml.apiml.storage.maxQueryKeys**  
+  Specifies the maximum number of keys that a single cache query request can look up. Keep this value at or above `components.apiml.apiml.security.personalAccessToken.revocationLookupBatchKeys`.  
+  **Default:** `66`
 
-- **apiml.security.ssl.verifySslCertificatesOfServices**  
-  Specifies if API ML is to verify certificates of services in strict mode. Set to `false` to disable `strict` mode where API ML validates both if the certificate is trusted in a truststore, and also if the certificate Common Name or Subject Alternative Names (SANs) match the service hostname.
+##### Infinispan configuration
 
-  :::note
-  This configuration value is used only for onboarding and has no impact when Redis or Infinispan storage is used.
-  :::
+- **components.apiml.apiml.storage.infinispan.initialHosts**  
+  This property specifies the list of cluster nodes (members). The value should be a list of all the members separated by commas. The format is `${haInstance.hostname}[${components.apiml.apiml.storage.infinispan.jgroups.port}]`. 
 
-- **apiml.security.ssl.nonStrictVerifySslCertificatesOfServices**  
-  Specifies if API ML is to verify certificates of services in non-strict mode. Set to `true` to enable `non-strict` mode where API ML validates if the certificate is trusted in truststore, but ignores the certificate Common Name or Subject Alternate Name (SAN) check. Zowe ignores this configuration if strict mode is disabled with `apiml.security.ssl.verifySslCertificatesOfServices`.
+- **components.apiml.apiml.storage.infinispan.standalone**  
+  Uses persistent local Infinispan caches without cluster discovery or replication. Enable this property only for a single API ML instance. When enabled, the JGroups settings and `initialHosts` are ignored.  
+  **Default:** `false`
 
-  :::note
-  This configuration value is used only for onboarding and has no impact when Redis or Infinispan storage is used.
-  :::
+- **components.apiml.apiml.storage.infinispan.jgroups.port**  
+  Specifies the port number used by Infinispan to synchronize data among API ML instances.  
+  **Default:** `7600`
 
-- **storage.mode**  
-  Sets the storage type used to persist data in the Caching Service. The valid values are `VSAM`, `inMemory`, `redis`, and `infinispan`.
+- **components.apiml.apiml.storage.infinispan.jgroups.host**  
+  The default value is derived from the Zowe hostname, which Infinispan uses to synchronize data among API ML instances.
 
-  In single-service deployment mode, the API ML startup script falls back to `infinispan` when no value is supplied. In multi-service deployment mode, the startup script and schema fall back to `inMemory` when no value is supplied. In an installed Zowe configuration, the launcher `defaults.yaml` selects `infinispan`.
-
-  :::note Notes
-  * **Single-service deployment mode:** Only `infinispan` is supported. Any other value, such as `VSAM`, fails startup validation.
-
-  * **Multi-service deployment mode:** The `inMemory`, `redis`, `VSAM`, and `infinispan` modes are available. The `VSAM` mode is deprecated but remains functional, and the Caching Service logs a deprecation warning when it is selected.
-  :::
-
-- **storage.size**  
-  Specifies the number of records before eviction strategies start evicting.
-
-  :::note
-  This property is used only when `storage.mode` is set to `VSAM` or `inMemory`. Note that `VSAM` is deprecated.
-  :::
-
-- **storage.evictionStrategy**  
-  Specifies the eviction strategy to be used when the maximum storage capacity has been reached. The valid values are `reject` and `removeOldest`.
-
-  :::note
-  This property is used only when `storage.mode` is set to `VSAM` or `inMemory`. Note that `VSAM` is deprecated.
-  :::
-
-
-##### VSAM specific configuration (deprecated)
-
-- **storage.vsam.name**  
-  Specifies the data set name of the Caching service VSAM data set.
-
-  :::note
-  The VSAM key length, record length, and encoding settings are not mapped from `zowe.yaml` by the Caching Service startup scripts.
-  :::
-
-##### Infinispan specific configuration
-
-- **storage.infinispan.initialHosts**  
-  This property specifies the list of cluster nodes (members). The value should be a list of all the members separated by commas. The format is `${haInstance.hostname}[${components.caching-service.storage.infinispan.jgroups.port}]`. 
-- **storage.infinispan.persistence.dataLocation**  
-  (Legacy migration input) The path where the Caching Service kept the data files of the Infinispan Soft-Index Cache Store. The `dataLocation` value is not a freely configurable storage location. Only the standalone Caching Service startup script performs the legacy migration. The single-service API ML startup script does not use the `dataLocation` value.
-  <!-- AI-INFERENCE (not in issue #5216): the migration scope is derived from api-layer caching-service-package start.sh (migration step present) and apiml-package start.sh (no migration step or persistence mapping found). -->
-  For more information, see the [Soft-Index File Store](https://infinispan.org/blog/2014/10/31/soft-index-file-store).
-
-  :::note
-  Beginning with Zowe version 2.18.4, the attribute `storage.infinispan.persistence.dataLocation` is no longer used. If you migrate to v2.18.4 or a later version, leaving this configuration results in data migration to `<workspace>/caching-service/<HA instance ID>/data`. For non-HA environments, `localhost` is used as the `<HA instance ID>`.
-  :::
-
-- **storage.infinispan.persistence.indexLocation**  
-  (Legacy migration input) The path where the Caching Service kept the index data of the Infinispan Soft-Index Cache Store. The `indexLocation` value is not a freely configurable storage location. Only the standalone Caching Service startup script performs the legacy migration. The single-service API ML startup script does not use the `indexLocation` value.
-  <!-- AI-INFERENCE (not in issue #5216): same derivation as the dataLocation entry. -->
-  For more information, see the [Soft-Index File Store](https://infinispan.org/blog/2014/10/31/soft-index-file-store).
-
-  :::note
-  Beginning with version 2.18.4, the value for `storage.infinispan.persistence.indexLocation` is no longer used. If you migrate to v2.18.4 or a later version, leaving this configuration results in data migration to `<workspace>/caching-service/<HA instance ID>/index`. For non-HA environments, `localhost` is used as the `<HA instance ID>`.
-  :::
-- **storage.infinispan.jgroups.port**  
-  Specifies the port number used by Infinispan to synchronize data among Caching Service instances.
-
-- **storage.infinispan.jgroups.host**  
-  The default value is derived from the Zowe hostname, which Infinispan uses to synchronize data among caching service instances.
-
-- **storage.infinispan.jgroups.keyExchange.port**  
-  The port number used by Infinispan to perform a secure handshake between Caching Service instances. This key exchange allows a new instance to securely receive the master encryption key from the existing cluster, ensuring all instances can encrypt and decrypt shared data consistently.  
-  **Default:** `7601`.
+- **components.apiml.apiml.storage.infinispan.jgroups.keyExchange.port**  
+  The port number used by Infinispan to perform a secure handshake between API ML instances. This key exchange allows a new instance to securely receive the master encryption key from the existing cluster, ensuring all instances can encrypt and decrypt shared data consistently.  
+  **Default:** `7601`
 
   :::note
   The AT-TLS stack does not include the separate `SSL_KEY_EXCHANGE` protocol or socket.
   :::
 
-- **storage.infinispan.useVirtualThreads**  
+- **components.apiml.apiml.storage.infinispan.jgroups.keyExchange.socketTimeout**  
+  Specifies the timeout in milliseconds for a socket read during the key exchange, for example during the initial TLS handshake.  
+  **Default:** `5000`
+
+- **components.apiml.apiml.storage.infinispan.jgroups.tcp.diag.enabled**  
+  Enables diagnostics of the Infinispan cluster.  
+  **Default:** `false`
+
+- **components.apiml.apiml.storage.infinispan.distributedSyncTimeoutSecs**  
+  Specifies how long, in seconds, a cluster-wide operation can take before Infinispan stops it.  
+  **Default:** `360`
+
+- **components.apiml.apiml.storage.infinispan.numSegments**  
+  Specifies the number of hash segments that each persistent cache is split into. Changing this value on an existing installation invalidates the data that is already stored.  
+  **Default:** `256`
+
+- **components.apiml.apiml.storage.infinispan.revocationStore.maxCount**  
+  Specifies the maximum number of revocation entries kept in memory. Entries beyond this number are evicted only from memory. Reads fall back to the persistent store, so no revocation is lost.  
+  **Default:** `100000`
+
+- **components.apiml.apiml.storage.infinispan.revocationStore.sizeWarningThreshold**  
+  API ML issues the message ZWECS704 once the store holds more entries than this value. Set the value to `0` to disable the warning.  
+  **Default:** `50000`
+
+- **components.apiml.apiml.storage.infinispan.useVirtualThreads**  
   Specifies the enablement of the Infinispan virtual threads feature available from Java 21+.  
-  **Default:** `false`.
+  **Default:** `false`
 
     :::note
     We recommend the enablement of the virtual threads feature only on non-z/OS platforms. On z/OS, virtual threads cause JGroups cluster communication to stall, when running in High Availability (HA) mode, due to thread pinning. For more information, see [Infinispan configuration](../extend/extend-apiml/api-mediation-infinispan.md) in _Using Infinispan as a storage solution through the Caching service_.
     :::
-
-##### Redis specific configuration
-
-:::note
-Redis storage applies only to supported multi-service deployments. The Caching Service startup scripts do not currently map the `storage.redis.*` properties from `zowe.yaml`.
-:::
-
-- **storage.redis.masterNodeUri**  
- Specifies the URI used to connect to the Redis master instance in the form `username:password@host:port`.
-
-- **storage.redis.timeout**  
- Specifies the timeout second to Redis. Defaults to 60 seconds.
-
-- **storage.redis.sentinel.masterInstance**  
- Specifies the Redis master instance ID used by the Redis Sentinel instances.
-- **storage.redis.sentinel.nodes**  
- Specifies the array of URIs used to connect to a Redis Sentinel instances in the form `username:password@host:port`.
-
-- **storage.redis.ssl.enabled**  
- Specifies the boolean flag indicating if Redis is being used with SSL/TLS support. Defaults to `true`.
-
-- **storage.redis.ssl.keystore**  
- Specifies the keystore file used to store the private key. 
-
-- **storage.redis.ssl.keystorePassword**  
- Specifies the password used to unlock the keystore.
-
-- **storage.redis.ssl.truststore**  
- Specifies the truststore file used to keep other parties public keys and certificates.
-
-- **storage.redis.ssl.truststorePassword**  
- Specifies the password used to unlock the truststore.
 
 #### Configure component apiml 
 
