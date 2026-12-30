@@ -61,10 +61,7 @@ function LatestVersionSuggestionLabel({siteTitle, versionLabel, versionMetadata,
       description="The label used to tell the user to check the latest version"
       values={{
         guideLink: (
-          <a href="https://docs.zowe.org/stable/extend/migrate-extensions" target="_blank">the migration guide</a>
-        ),
-         versionsLink: (
-          <a href="https://docs.zowe.org/versions" target="_blank">Zowe documentation versions</a>
+          <a href="https://docs.zowe.org/stable/upgrade/upgrading-zowe" target="_blank">Upgrading Zowe</a>
         ),
         latestVersionLink: (
           <b>
@@ -81,7 +78,7 @@ function LatestVersionSuggestionLabel({siteTitle, versionLabel, versionMetadata,
         siteTitle
       }}>
       {
-        `${versionMetadata.version[1] === "2" ? 'For up-to-date help content, see the {latestVersionLink} ({versionLabel}) of {siteTitle}.' : `Note: Support for Zowe Version 1 ended on Sept. 30, 2024. Follow {guideLink} to upgrade to Zowe Version 2. ${versionMetadata.version !== "v1.28.x" ? " If you plan to remain on the V1 release, please see {versionsLink} for Zowe v1.28.x documentation." : "" }`}`
+        `${versionMetadata.version[1] === "2" ? 'For up-to-date help content, see the {latestVersionLink} ({versionLabel}) of {siteTitle}.' : 'To upgrade to the latest version of Zowe, see {guideLink}.'}`
       }
     </Translate>
   );
