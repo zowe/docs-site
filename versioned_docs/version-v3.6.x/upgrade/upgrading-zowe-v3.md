@@ -101,7 +101,7 @@ The following properties are optional, and one default has changed. Your existin
 | `components.apiml.logging.level` (and the per-component variant `components.<component>.logging.level`) | Set the API ML log level to `quiet`, `info`, or `debug`. Legacy `debug` parameters still take precedence. See [Configuring API ML logging](../user-guide/api-mediation/configuration-logging.md). |
 | `storage.infinispan.useVirtualThreads` | Enables Infinispan virtual threads, which require Java 21 or later. The default is `false`. On z/OS, leave this property set to `false`, because virtual threads can stall Caching Service clustering in HA mode. See the [Zowe YAML configuration file reference](../appendix/zowe-yaml-configuration.md). |
 
-To see every configuration change between v3.5.0 and v3.6.0, review the [release comparison](https://github.com/zowe/zowe-install-packaging/compare/v3.5.0...v3.6.0) in the `zowe-install-packaging` repository. On the **Files changed** tab, review the changes to `example-zowe.yaml` and `files/defaults.yaml`.
+To see every configuration change between v3.5.0 and v3.6.0, review the [release comparison](https://github.com/zowe/zowe-install-packaging/compare/v3.5.0...v3.x/staging) in the `zowe-install-packaging` repository. On the **Files changed** tab, review the changes to `example-zowe.yaml` and `files/defaults.yaml`.
 
 Proceed to the [**Upgrading the runtime**](#upgrading-the-runtime) section to complete your upgrade to v3.6.
 
