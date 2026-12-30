@@ -8,7 +8,7 @@ To enable observability in the Zowe API Mediation Layer (API ML), you must confi
 ## Prerequisites
 
 * Administrative access to your `zowe.yaml` configuration file.
-* Access to an OTel Collector. An OTel Collector is a vendor-agnostic proxy that receives, processes, and exports your telemetry data to an observability backend or visualization tool (such as [Prometheus](https://prometheus.io/), [Grafana](https://grafana.io/), or [Jaeger](https://www.jaegertracing.io/)).  
+* Access to an OTel Collector. An OTel Collector is a vendor-agnostic proxy that receives, processes, and exports your telemetry data to an observability backend or visualization tool (such as [Prometheus](https://prometheus.io/), [Grafana](https://grafana.com/), or [Jaeger](https://www.jaegertracing.io/)).  
 For more information about the OTel collector, see [Collector](https://opentelemetry.io/docs/collector/) in the _OpenTelemetry_ documentation.
 * The URL of your OTel Collector. API ML can export telemetry data to the OTel Collector only when the collector URL (host and port) is specified in the API ML configuration. For procedural details, see [Specify the OTel Collector URL](#specify-the-otel-collector-url).
 
