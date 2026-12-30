@@ -9,6 +9,7 @@ module.exports = {
       link: { type: "doc", id: "whats-new/release-notes/release-notes-overview" },
       collapsed: false,
       items: [
+        "whats-new/release-notes/v4_0_0",
         "whats-new/release-notes/v3_7_1", 
         {
           type: "category", // doc(default), 'link'(external links), 'ref'(page without without sidebar)
@@ -114,6 +115,12 @@ module.exports = {
     "getting-started/zowe-resources",
     "getting-started/zowe_faq",
     "appendix/zowe-glossary",
+    {
+      type: "category", // doc(default), 'link'(external links), 'ref'(page without without sidebar)
+      label: "Zowe V4",
+      link: { type: "doc", id: "whats-new/breaking-changes-v4" },
+      items: [],
+    },
     {
       type: "category", // doc(default), 'link'(external links), 'ref'(page without without sidebar)
       label: "Zowe V3",
@@ -1060,7 +1067,7 @@ module.exports = {
     {
       type: "link",
       label: "Third Party Software Requirements",
-      href: "https://github.com/zowe/docs-site/tree/master/tpsr/tpsr-v3.7.1.md",
+      href: "https://github.com/zowe/docs-site/tree/master/tpsr/tpsr-v4.0.x.md",
     },
   ],
 }
